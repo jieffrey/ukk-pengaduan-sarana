@@ -36,7 +36,7 @@ export function TabelAspirasi({ daftar }: { daftar: Aspirasi[] }) {
             <td className={`${SEL} md:max-w-xs`}>
               <Link
                 href={`/admin/aspirasi/${aspirasi.id_aspirasi}`}
-                className="font-bold break-words text-utama underline underline-offset-4"
+                className="inline-block max-w-full py-1 font-bold break-words text-utama underline underline-offset-4 md:py-0"
               >
                 {aspirasi.lokasi}
               </Link>
