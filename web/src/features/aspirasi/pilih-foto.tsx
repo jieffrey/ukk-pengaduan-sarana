@@ -6,7 +6,7 @@ import { PesanGagal } from "@/components/pesan";
 import { Tombol } from "@/components/tombol";
 
 const TIPE_FOTO = ["image/jpeg", "image/png", "image/webp"];
-const UKURAN_MAKS = 5 * 1024 * 1024;
+const UKURAN_MAKS = 8 * 1024 * 1024;
 
 function periksaFoto(file: File): string | null {
   // Browser juga mengirim file 0 byte saat tidak ada foto, jadi backend tidak bisa membedakannya.
@@ -14,7 +14,7 @@ function periksaFoto(file: File): string | null {
   if (!TIPE_FOTO.includes(file.type)) return "Foto harus berupa file JPG, PNG, atau WebP.";
   if (file.size > UKURAN_MAKS) {
     const ukuran = (file.size / 1024 / 1024).toLocaleString("id-ID", { maximumFractionDigits: 1 });
-    return `Ukuran foto ${ukuran} MB, maksimal 5 MB. Pilih foto yang lebih kecil.`;
+    return `Ukuran foto ${ukuran} MB, maksimal 8 MB. Pilih foto yang lebih kecil.`;
   }
   return null;
 }
@@ -75,7 +75,7 @@ export function PilihFoto() {
           onChange={pilih}
           className="block w-full text-sm file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-garis-tegas file:bg-permukaan file:px-4 file:font-semibold file:text-teks"
         />
-        <span className="mt-1 block text-sm text-redup">JPG, PNG, atau WebP, maksimal 5 MB.</span>
+        <span className="mt-1 block text-sm text-redup">JPG, PNG, atau WebP, maksimal 8 MB.</span>
       </label>
       <PesanGagal pesan={gagal} />
       {pratinjau && (

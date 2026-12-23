@@ -30,7 +30,7 @@ Kolom "Hasil sebenarnya" berisi yang tampil di layar atau isi database.
 | --- | -------------------------- | ----------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------ |
 | S1  | Siswa baru                 | Masuk dengan akun yang baru dibuat admin                          | Ada penjelasan dan ajakan mengirim aspirasi | "Belum ada aspirasi." dan tombol Kirim aspirasi                                                                   | Lolos  |
 | S2  | Form kosong                | Tekan Kirim aspirasi tanpa mengisi apa pun                        | Tidak terkirim                              | Browser menahan di isian kategori                                                                                 | Lolos  |
-| S3  | Foto tidak memenuhi syarat | Pilih file PDF, lalu foto 6 MB                                    | Ditolak dengan alasannya                    | "Foto harus berupa file JPG, PNG, atau WebP." dan "Ukuran foto 6 MB, maksimal 5 MB. Pilih foto yang lebih kecil." | Lolos  |
+| S3  | Foto tidak memenuhi syarat | Pilih file PDF, lalu foto 6 MB (batas saat itu 5 MB)              | Ditolak dengan alasannya                    | "Foto harus berupa file JPG, PNG, atau WebP." dan "Ukuran foto 6 MB, maksimal 5 MB. Pilih foto yang lebih kecil." | Lolos  |
 | S4  | Kirim aspirasi             | Isi kategori, lokasi, keterangan, dan foto, lalu kirim            | Tersimpan dan terbuka halaman detailnya     | Terbuka `/siswa/aspirasi/16`, foto tampil, status Menunggu                                                        | Lolos  |
 | S5  | Melihat progres            | Buka detail setelah admin mengubah ke Proses dan menambah catatan | Umpan balik dan catatan tampil              | Keduanya tampil, langkah Selesai bertuliskan "Belum sampai tahap ini"                                             | Lolos  |
 | S6  | Melihat hasil akhir        | Buka detail setelah admin menyelesaikan                           | Status Selesai dan histori lengkap          | Selesai, 4 baris histori dengan waktu dan nama petugas                                                            | Lolos  |
@@ -79,6 +79,19 @@ restore `database.sql`. Semuanya lolos. Kasus yang tadinya gagal:
 | K3  | "File foto ini kosong atau rusak. Pilih foto lain."                                | [Bug 8](debugging.md#ringkasan)  |
 | K4  | "Belum login atau sesi sudah habis. Masuk lagi untuk melanjutkan", isian tetap ada | [Bug 9](debugging.md#ringkasan)  |
 | K5  | Semua halaman tetap selebar layar, juga saat semua kolom diisi teks terpanjang     | [Bug 10](debugging.md#ringkasan) |
+
+### Batas foto 8 MB
+
+Batas foto dinaikkan dari 5 MB menjadi 8 MB setelah pengujian di atas. Kasusnya
+diuji lagi di Microsoft Edge lewat port 3000, dengan `bun run start` dan
+`bun run dev`:
+
+| No  | Kasus                            | Hasil yang diharapkan    | Hasil sebenarnya                                                                 | Status |
+| --- | -------------------------------- | ------------------------ | -------------------------------------------------------------------------------- | ------ |
+| F1  | Kirim foto 7,5 MB lewat form     | Terkirim dan tampil      | Terkirim, tampil di detail, isi file sama dengan aslinya                         | Lolos  |
+| F2  | Kirim foto tepat 8 MB lewat form | Terkirim dan tampil      | Terkirim, tampil di detail, isi file sama dengan aslinya                         | Lolos  |
+| F3  | Pilih foto 8,5 MB di form        | Ditolak dengan alasannya | "Ukuran foto 8,5 MB, maksimal 8 MB. Pilih foto yang lebih kecil."                | Lolos  |
+| F4  | Kirim 8 MB + 1 byte tanpa form   | Ditolak backend          | 413, "Foto maksimal 8 MB. Pilih foto yang lebih kecil", tidak ada yang tersimpan | Lolos  |
 
 ## Test otomatis
 

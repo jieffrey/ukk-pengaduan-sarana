@@ -28,7 +28,7 @@ flowchart TD
   C -- Ya --> E{Teks valid?}
   E -- Tidak --> F[/Tampilkan pesan dan cara memperbaikinya/] --> B
   E -- Ya --> G{Ada foto?}
-  G -- Ya --> H{Isi file JPG, PNG, atau WebP dan maksimal 5 MB?}
+  G -- Ya --> H{Isi file JPG, PNG, atau WebP dan maksimal 8 MB?}
   H -- Tidak --> F
   H -- Ya --> I[Simpan foto dengan nama acak]
   G -- Tidak --> J

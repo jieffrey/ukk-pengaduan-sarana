@@ -90,7 +90,7 @@ Kalau belum ada aspirasi, tampil satu kalimat dan tautan ke form.
 | [                      0/500 ] |
 | Foto (opsional)                |
 | [ Pilih foto ]                 |
-| JPG, PNG, atau WebP, maks 5 MB |
+| JPG, PNG, atau WebP, maks 8 MB |
 | +----------------------------+ |
 | | pratinjau      [Hapus foto]| |
 | +----------------------------+ |

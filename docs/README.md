@@ -38,3 +38,17 @@ Supaya aplikasi memakainya, ganti nama database di `DATABASE_URL` pada
 Tanggal aspirasi di file ini tetap, yaitu November dan Desember 2026. Di bulan
 lain, dashboard menampilkan angka 0. Untuk data dengan tanggal bulan ini, pakai
 `bun run migrate` dan `bun run seed`.
+
+### Export ulang
+
+Jalankan dari folder utama project di Git Bash:
+
+```
+pg_dump -h localhost -U postgres --no-owner --no-privileges --column-inserts --encoding=UTF8 pengaduan_sarana > docs/database.sql
+sed -i -E '/^SET transaction_timeout/d; /^\\(un)?restrict /d' docs/database.sql
+```
+
+Baris kedua wajib dijalankan setiap kali export ulang. `pg_dump` versi 17 ke atas
+menulis `SET transaction_timeout`, yang ditolak PostgreSQL 16 ke bawah. Baris
+`\restrict` dan `\unrestrict` hanya dikenal `psql` versi baru, jadi gagal di
+pgAdmin.

@@ -65,7 +65,7 @@ Tidak ada pendaftaran mandiri. Akun siswa dibuat oleh admin.
    waktu dan nama adminnya.
 6. Siswa hanya bisa melihat aspirasi dan foto miliknya sendiri.
 7. Aspirasi yang sudah terkirim tidak bisa diedit atau dihapus siswa.
-8. Foto berformat JPG, PNG, atau WebP, maksimal 5 MB.
+8. Foto berformat JPG, PNG, atau WebP, maksimal 8 MB.
 9. Kategori dan siswa yang masih dipakai aspirasi tidak bisa dihapus.
 10. Batas hari dan bulan mengikuti zona waktu Asia/Jakarta (WIB).
 

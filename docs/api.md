@@ -23,7 +23,7 @@ dipanggil lewat `http://localhost:3000/api/v1`.
 | 403  | Role tidak berhak                                                    |
 | 404  | Data tidak ada, atau bukan milik siswa yang login                    |
 | 409  | Bentrok dengan data yang ada, misalnya nama dobel atau masih dipakai |
-| 413  | Foto lebih dari 5 MB                                                 |
+| 413  | Foto lebih dari 8 MB                                                 |
 | 500  | Kesalahan di server                                                  |
 
 ## Daftar endpoint
@@ -190,7 +190,7 @@ Response 200: `{ "data": null }`. Siswa yang punya aspirasi dibalas 409.
 | `id_kategori` | Ya    | Kategori yang terdaftar            |
 | `lokasi`      | Ya    | Maksimal 50 karakter               |
 | `ket`         | Ya    | Maksimal 500 karakter              |
-| `foto`        | Tidak | JPG, PNG, atau WebP, maksimal 5 MB |
+| `foto`        | Tidak | JPG, PNG, atau WebP, maksimal 8 MB |
 
 Response 201:
 
