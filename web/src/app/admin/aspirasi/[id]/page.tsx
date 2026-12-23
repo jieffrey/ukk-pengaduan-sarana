@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Memuat } from "@/components/pesan";
 import { IsiAspirasi } from "@/features/aspirasi/isi-aspirasi";
+import { FormProgres } from "@/features/umpan-balik/form-progres";
+import { FormStatus } from "@/features/umpan-balik/form-status";
 import { ambil } from "@/lib/api-server";
 import type { DetailAspirasi } from "@/lib/tipe";
 
@@ -21,8 +23,16 @@ async function Detail({ params }: Props) {
       <p className="mb-1">
         {data.nama_siswa}, {data.kelas} (NIS {data.nis})
       </p>
-      <div className="max-w-2xl">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <IsiAspirasi aspirasi={data} />
+        {data.status === "Selesai" ? (
+          <p className="text-redup">Aspirasi sudah Selesai, jadi tidak bisa diubah lagi.</p>
+        ) : (
+          <div className="space-y-10">
+            <FormStatus id={data.id_aspirasi} statusSekarang={data.status} />
+            <FormProgres id={data.id_aspirasi} />
+          </div>
+        )}
       </div>
     </>
   );
