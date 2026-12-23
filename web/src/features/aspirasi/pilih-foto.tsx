@@ -23,30 +23,42 @@ function periksaFoto(file: File): string | null {
  */
 export function PilihFoto() {
   const input = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
   const [pratinjau, setPratinjau] = useState<string | null>(null);
   const [gagal, setGagal] = useState<string | null>(null);
 
-  // Alamat blob memakai memori sampai dilepas.
+  // Alamat blob memakai memori sampai dilepas. Dibuat di dalam efek, supaya dibuat lagi saat siswa
+  // pindah halaman lalu kembali, karena Next.js menyimpan halaman ini di memori.
   useEffect(() => {
+    if (!file) return;
+    const alamat = URL.createObjectURL(file);
+    setPratinjau(alamat);
     return () => {
-      if (pratinjau) URL.revokeObjectURL(pratinjau);
+      URL.revokeObjectURL(alamat);
+      setPratinjau(null);
     };
-  }, [pratinjau]);
+  }, [file]);
 
   function kosongkan() {
     if (input.current) input.current.value = "";
-    setPratinjau(null);
+    setFile(null);
+  }
+
+  function hapus() {
+    kosongkan();
+    // Tombol Hapus ikut hilang, jadi fokus keyboard dikembalikan ke isian foto.
+    input.current?.focus();
   }
 
   function pilih(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    const masalah = file ? periksaFoto(file) : null;
+    const dipilih = event.target.files?.[0];
+    const masalah = dipilih ? periksaFoto(dipilih) : null;
     setGagal(masalah);
-    if (!file || masalah) {
+    if (!dipilih || masalah) {
       kosongkan();
       return;
     }
-    setPratinjau(URL.createObjectURL(file));
+    setFile(dipilih);
   }
 
   return (
@@ -75,7 +87,7 @@ export function PilihFoto() {
               className="object-contain"
             />
           </div>
-          <Tombol onClick={kosongkan}>Hapus foto</Tombol>
+          <Tombol onClick={hapus}>Hapus foto</Tombol>
         </div>
       )}
     </div>
