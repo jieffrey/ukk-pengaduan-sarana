@@ -2,11 +2,15 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { authRoutes } from "./modules/auth/auth.routes";
 import { healthRoutes } from "./modules/health/health.routes";
+import { kategoriRoutes } from "./modules/kategori/kategori.routes";
+import { siswaRoutes } from "./modules/siswa/siswa.routes";
 
 export const app = new Hono().basePath("/api/v1");
 
 app.route("/health", healthRoutes);
 app.route("/auth", authRoutes);
+app.route("/kategori", kategoriRoutes);
+app.route("/siswa", siswaRoutes);
 
 app.notFound((c) => c.json({ message: "Endpoint tidak ditemukan" }, 404));
 
