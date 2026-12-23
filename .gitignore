@@ -1,0 +1,27 @@
+# Dependency
+node_modules/
+
+# Hasil build
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment (yang boleh di-commit cuma .env.example)
+.env
+.env.*
+!.env.example
+
+# Log
+*.log
+
+# Test
+coverage/
+
+# OS dan editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
