@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { IsianTeks } from "@/components/isian";
 import { Memuat, PesanGagal } from "@/components/pesan";
-import { kelasTombol, Tombol } from "@/components/tombol";
+import { TeksTautan, TombolCari } from "@/components/tanda-memuat";
+import { kelasTombol } from "@/components/tombol";
 import { KelolaSiswa } from "@/features/siswa/kelola-siswa";
 import { ambilAtauPesan } from "@/lib/api-server";
 import type { Siswa } from "@/lib/tipe";
@@ -30,10 +31,10 @@ async function Isi({ searchParams }: Props) {
             maxLength={100}
           />
         </div>
-        <Tombol type="submit">Cari</Tombol>
+        <TombolCari teks="Cari" />
         {cari && (
           <Link href="/admin/siswa" className={kelasTombol("biasa")}>
-            Tampilkan semua
+            <TeksTautan teks="Tampilkan semua" />
           </Link>
         )}
       </Form>
