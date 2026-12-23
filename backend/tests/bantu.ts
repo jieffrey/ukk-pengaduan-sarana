@@ -49,3 +49,19 @@ export async function panggil(method: string, path: string, opsi: Opsi = {}) {
   const isi: any = await res.json();
   return { status: res.status, isi, headers: res.headers };
 }
+
+/** Menjalankan sebuah aksi saat penyimpanan histori_aspirasi sengaja dibuat gagal. */
+export async function denganHistoriGagal(aksi: () => Promise<void>): Promise<void> {
+  await sql`
+    CREATE FUNCTION tes_gagal() RETURNS trigger LANGUAGE plpgsql
+    AS $$ BEGIN RAISE EXCEPTION 'sengaja digagalkan test'; END $$
+  `;
+  await sql`
+    CREATE TRIGGER tes_gagal BEFORE INSERT ON histori_aspirasi EXECUTE FUNCTION tes_gagal()
+  `;
+  try {
+    await aksi();
+  } finally {
+    await sql`DROP FUNCTION tes_gagal CASCADE`;
+  }
+}
