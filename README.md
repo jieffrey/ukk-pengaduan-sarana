@@ -4,8 +4,7 @@ Aplikasi untuk melaporkan kerusakan atau masalah sarana sekolah dan memantau
 penanganannya. Dibuat untuk Uji Kompetensi Keahlian (UKK) Rekayasa Perangkat
 Lunak, Paket 3.
 
-Status: tahap setup, belum ada fitur. Halaman awal baru menampilkan status
-backend dan database.
+Dokumen analisis dan desain ada di folder `docs/`.
 
 ## Struktur
 
@@ -65,6 +64,25 @@ Isi `web/.env` sudah cocok kalau backend memakai port 4000.
 
 File `.env` tidak ikut ter-commit.
 
+Setelah itu buat tabel dan isi data demo:
+
+```
+cd backend
+bun run migrate
+bun run seed
+cd ..
+```
+
+Dua perintah ini aman dijalankan berulang. Migrasi yang sudah jalan dilewati,
+dan data yang sudah ada tidak ditimpa.
+
+Akun demo:
+
+| Role  | Login                            | Password   |
+| ----- | -------------------------------- | ---------- |
+| Admin | `admin`                          | `admin123` |
+| Siswa | `0051234501` sampai `0051234505` | `siswa123` |
+
 ### 5. Jalankan
 
 Butuh dua terminal, dua-duanya dimulai dari folder utama project.
@@ -105,9 +123,28 @@ bun run start
 | Gejala                                 | Penyebab dan solusi                                                                                               |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Status Backend "Mati"                  | Backend belum jalan, atau `BACKEND_URL` di `web/.env` salah                                                       |
+| `relation ... does not exist`          | Tabel belum dibuat, jalankan `bun run migrate` di `backend/`                                                      |
 | Status Database "Terputus"             | PostgreSQL belum jalan, database belum dibuat, atau `DATABASE_URL` salah. Detail errornya ada di terminal backend |
 | `Environment variable ... belum diisi` | File `.env` belum dibuat (langkah 4)                                                                              |
 | `EADDRINUSE`                           | Port 3000 atau 4000 sedang dipakai program lain                                                                   |
+
+## Test
+
+Test backend memakai database terpisah. Buat sekali saja:
+
+```
+psql -h localhost -U postgres -c "CREATE DATABASE pengaduan_sarana_test;"
+```
+
+Pastikan `TEST_DATABASE_URL` di `backend/.env` sudah benar, lalu:
+
+```
+cd backend
+bun test
+```
+
+Isi database test dihapus tiap kali test jalan. Test menolak jalan kalau nama
+databasenya tidak berakhiran `_test`.
 
 ## Lint dan format
 
