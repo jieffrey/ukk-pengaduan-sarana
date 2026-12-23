@@ -25,22 +25,22 @@ export function TabelAspirasi({ daftar }: { daftar: Aspirasi[] }) {
             <td className={`${SEL} text-sm whitespace-nowrap text-redup md:text-base md:text-teks`}>
               {formatTanggal(aspirasi.dibuat_pada)}
             </td>
-            <td className={SEL}>
+            <td className={`${SEL} wrap-anywhere md:min-w-28`}>
               {aspirasi.nama_siswa}
               <span className="text-sm text-redup md:block">
                 <span className="md:hidden">, </span>
                 {aspirasi.kelas}
               </span>
             </td>
-            <td className={SEL}>{aspirasi.ket_kategori}</td>
-            <td className={`${SEL} md:max-w-xs`}>
+            <td className={`${SEL} wrap-anywhere md:min-w-28`}>{aspirasi.ket_kategori}</td>
+            <td className={`${SEL} wrap-anywhere md:max-w-xs`}>
               <Link
                 href={`/admin/aspirasi/${aspirasi.id_aspirasi}`}
-                className="inline-block max-w-full py-1 font-bold break-words text-utama underline underline-offset-4 md:py-0"
+                className="inline-block max-w-full py-1 font-bold text-utama underline underline-offset-4 md:py-0"
               >
                 {aspirasi.lokasi}
               </Link>
-              <span className="line-clamp-2 text-sm break-words">{aspirasi.ket}</span>
+              <span className="line-clamp-2 text-sm">{aspirasi.ket}</span>
             </td>
             <td className={SEL}>
               <JejakRingkas status={aspirasi.status} />

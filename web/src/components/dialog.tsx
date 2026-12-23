@@ -28,7 +28,7 @@ export function Dialog({ judul, tutup, children }: Props) {
       }}
       className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-garis bg-permukaan p-5 text-teks backdrop:bg-teks/50"
     >
-      <h2 id={idJudul} className="mb-4 text-xl font-bold break-words">
+      <h2 id={idJudul} className="mb-4 text-xl font-bold">
         {judul}
       </h2>
       {children}

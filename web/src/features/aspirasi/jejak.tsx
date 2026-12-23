@@ -82,9 +82,7 @@ export function JejakLengkap({ histori }: { histori: Histori[] }) {
                         {formatTanggalJam(baris.dibuat_pada)}
                         {baris.nama_admin && `, oleh ${baris.nama_admin}`}
                       </p>
-                      {baris.catatan && (
-                        <p className="whitespace-pre-line break-words">{baris.catatan}</p>
-                      )}
+                      {baris.catatan && <p className="whitespace-pre-line">{baris.catatan}</p>}
                     </li>
                   ))}
                 </ul>

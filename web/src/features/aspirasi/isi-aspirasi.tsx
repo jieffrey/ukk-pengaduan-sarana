@@ -9,14 +9,14 @@ export function IsiAspirasi({ aspirasi }: { aspirasi: DetailAspirasi }) {
     <div className="space-y-8">
       <section className="space-y-3">
         <p className="text-sm text-redup">Dikirim {formatTanggalJam(aspirasi.dibuat_pada)}</p>
-        <p className="whitespace-pre-line break-words">{aspirasi.ket}</p>
+        <p className="whitespace-pre-line">{aspirasi.ket}</p>
         {aspirasi.ada_foto && <FotoAspirasi id={aspirasi.id_aspirasi} lokasi={aspirasi.lokasi} />}
       </section>
 
       <section>
         <h2 className="mb-2 text-lg font-bold">Umpan balik</h2>
         {aspirasi.feedback ? (
-          <p className="whitespace-pre-line break-words">{aspirasi.feedback}</p>
+          <p className="whitespace-pre-line">{aspirasi.feedback}</p>
         ) : (
           <p className="text-redup">Belum ada umpan balik dari petugas.</p>
         )}

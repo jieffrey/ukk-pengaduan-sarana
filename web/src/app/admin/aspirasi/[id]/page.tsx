@@ -17,13 +17,13 @@ async function Detail({ params }: Props) {
   const { data } = await ambil<{ data: DetailAspirasi }>(`/aspirasi/${encodeURIComponent(id)}`);
   return (
     <>
-      <h1 className="text-2xl font-bold break-words">
+      <h1 className="text-2xl font-bold">
         {data.ket_kategori}, {data.lokasi}
       </h1>
       <p className="mb-1">
         {data.nama_siswa}, {data.kelas} (NIS {data.nis})
       </p>
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <IsiAspirasi aspirasi={data} />
         {data.status === "Selesai" ? (
           <p className="text-redup">Aspirasi sudah Selesai, jadi tidak bisa diubah lagi.</p>
