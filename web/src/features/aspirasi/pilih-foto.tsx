@@ -9,6 +9,8 @@ const TIPE_FOTO = ["image/jpeg", "image/png", "image/webp"];
 const UKURAN_MAKS = 5 * 1024 * 1024;
 
 function periksaFoto(file: File): string | null {
+  // Browser juga mengirim file 0 byte saat tidak ada foto, jadi backend tidak bisa membedakannya.
+  if (file.size === 0) return "File foto ini kosong atau rusak. Pilih foto lain.";
   if (!TIPE_FOTO.includes(file.type)) return "Foto harus berupa file JPG, PNG, atau WebP.";
   if (file.size > UKURAN_MAKS) {
     const ukuran = (file.size / 1024 / 1024).toLocaleString("id-ID", { maximumFractionDigits: 1 });
