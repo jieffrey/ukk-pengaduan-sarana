@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { aspirasiRoutes } from "./modules/aspirasi/aspirasi.routes";
 import { authRoutes } from "./modules/auth/auth.routes";
+import { dashboardRoutes } from "./modules/dashboard/dashboard.routes";
 import { healthRoutes } from "./modules/health/health.routes";
 import { historiRoutes } from "./modules/histori/histori.routes";
 import { kategoriRoutes } from "./modules/kategori/kategori.routes";
@@ -17,6 +18,7 @@ app.route("/siswa", siswaRoutes);
 app.route("/aspirasi", aspirasiRoutes);
 app.route("/aspirasi", umpanBalikRoutes);
 app.route("/aspirasi", historiRoutes);
+app.route("/dashboard", dashboardRoutes);
 
 app.notFound((c) => c.json({ message: "Endpoint tidak ditemukan" }, 404));
 
