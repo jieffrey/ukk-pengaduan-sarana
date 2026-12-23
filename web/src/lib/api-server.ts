@@ -17,18 +17,35 @@ async function panggil(path: string): Promise<Response | null> {
   });
 }
 
+async function panggilSebagaiPengguna(path: string): Promise<Response> {
+  const res = await panggil(path);
+  if (!res || res.status === 401) redirect("/login");
+  if (res.status === 403) redirect("/");
+  return res;
+}
+
 /**
  * Mengambil data dari backend untuk Server Component, atas nama pengguna yang login.
  * Input: path API, misalnya "/aspirasi/saya". Output: isi response.
  * Belum login diarahkan ke /login, salah role ke /, dan data yang tidak ada ke halaman 404.
  */
 export async function ambil<T>(path: string): Promise<T> {
-  const res = await panggil(path);
-  if (!res || res.status === 401) redirect("/login");
-  if (res.status === 403) redirect("/");
+  const res = await panggilSebagaiPengguna(path);
   if (res.status === 404) notFound();
   if (!res.ok) throw new Error(`Backend membalas ${res.status} untuk ${path}`);
   return res.json() as Promise<T>;
+}
+
+/**
+ * Sama seperti ambil, untuk path yang berisi masukan pengguna seperti filter di alamat halaman.
+ * Output: isi response, atau { message } dari backend kalau masukannya salah.
+ */
+export async function ambilAtauPesan<T>(path: string): Promise<T | { message: string }> {
+  const res = await panggilSebagaiPengguna(path);
+  if (!res.ok && res.status !== 400) {
+    throw new Error(`Backend membalas ${res.status} untuk ${path}`);
+  }
+  return res.json() as Promise<T | { message: string }>;
 }
 
 /**

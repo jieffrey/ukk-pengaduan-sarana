@@ -40,3 +40,5 @@ export type DaftarAspirasi = {
   data: Aspirasi[];
   meta: { total: number; halaman: number; per_halaman: number };
 };
+
+export type Siswa = { nis: string; nama: string; kelas: string };
