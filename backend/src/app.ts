@@ -1,13 +1,19 @@
 import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+import { authRoutes } from "./modules/auth/auth.routes";
 import { healthRoutes } from "./modules/health/health.routes";
 
 export const app = new Hono().basePath("/api/v1");
 
 app.route("/health", healthRoutes);
+app.route("/auth", authRoutes);
 
 app.notFound((c) => c.json({ message: "Endpoint tidak ditemukan" }, 404));
 
 app.onError((error, c) => {
+  if (error instanceof HTTPException) {
+    return c.json({ message: error.message }, error.status);
+  }
   console.error(error);
   return c.json({ message: "Terjadi kesalahan di server" }, 500);
 });
