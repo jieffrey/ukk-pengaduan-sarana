@@ -20,9 +20,9 @@ const DATABASE_LABEL: Record<Health["database"], Label> = {
 };
 
 const TONE_CLASS: Record<Tone, string> = {
-  good: "bg-green-100 text-green-800",
-  bad: "bg-red-100 text-red-800",
-  neutral: "bg-slate-100 text-slate-700",
+  good: "bg-selesai-muda text-selesai",
+  bad: "bg-bahaya-muda text-bahaya",
+  neutral: "bg-latar text-redup",
 };
 
 function problemOf(health: Health | null) {
@@ -67,14 +67,14 @@ export function HealthStatus() {
   }
 
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-6">
+    <section className="rounded-lg border border-garis bg-permukaan p-6">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-lg font-semibold">Status sistem</h2>
         <button
           type="button"
           onClick={recheck}
           disabled={health === null}
-          className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50 disabled:opacity-50"
+          className="rounded-md border border-garis-tegas px-3 py-1.5 text-sm font-medium hover:bg-utama-muda disabled:opacity-50"
         >
           Cek lagi
         </button>
@@ -82,12 +82,12 @@ export function HealthStatus() {
 
       <div aria-live="polite">
         {problem && (
-          <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-4 text-red-900">
+          <div className="mt-4 rounded-md bg-bahaya-muda p-4 text-bahaya">
             <p className="font-semibold">{problem.title}</p>
             <p className="mt-1 text-sm">{problem.hint}</p>
           </div>
         )}
-        <dl className="mt-4 divide-y divide-slate-100">
+        <dl className="mt-4 divide-y divide-garis">
           <StatusRow name="Backend" label={health ? BACKEND_LABEL[health.backend] : CHECKING} />
           <StatusRow name="Database" label={health ? DATABASE_LABEL[health.database] : CHECKING} />
         </dl>
