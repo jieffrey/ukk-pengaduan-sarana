@@ -26,6 +26,7 @@ async function NamaSiswa() {
   }
 }
 
+/** Kerangka halaman siswa: nama, menu, dan tombol keluar. Hanya bisa dibuka siswa. */
 export default function LayoutSiswa({ children }: { children: ReactNode }) {
   return (
     <>
@@ -33,7 +34,7 @@ export default function LayoutSiswa({ children }: { children: ReactNode }) {
       <header className="border-b border-garis bg-permukaan">
         <div className="mx-auto max-w-2xl px-4 py-3">
           <div className="flex items-center justify-between gap-4">
-            <div className="min-h-11">
+            <div className="min-h-11 min-w-0 wrap-anywhere">
               <p className="font-bold">Pengaduan Sarana</p>
               <Suspense fallback={<p className="text-sm">&nbsp;</p>}>
                 <NamaSiswa />

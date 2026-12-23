@@ -27,7 +27,7 @@ async function Ringkasan() {
         {total} aspirasi dikirim pada {formatBulan(data.bulan)}.
       </p>
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <GrafikBatang
           judul="Per status bulan ini"
           baris={data.per_status.map((baris) => ({
@@ -58,12 +58,12 @@ async function Ringkasan() {
               <li key={aspirasi.id_aspirasi}>
                 <Link
                   href={`/admin/aspirasi/${aspirasi.id_aspirasi}`}
-                  className="grid gap-x-4 px-3 py-3 hover:bg-utama-muda sm:grid-cols-[minmax(0,1fr)_12rem_7rem]"
+                  className="grid grid-cols-1 gap-x-4 px-3 py-3 hover:bg-utama-muda sm:grid-cols-[minmax(0,1fr)_12rem_7rem]"
                 >
-                  <span className="font-bold break-words">
+                  <span className="font-bold">
                     {aspirasi.ket_kategori}, {aspirasi.lokasi}
                   </span>
-                  <span className="break-words">{aspirasi.nama_siswa}</span>
+                  <span>{aspirasi.nama_siswa}</span>
                   <span className="text-redup sm:text-right">
                     {formatTanggal(aspirasi.dibuat_pada)}
                   </span>
@@ -77,6 +77,7 @@ async function Ringkasan() {
   );
 }
 
+/** Dashboard admin: ringkasan bulan ini dan status sistem. */
 export default function HalamanDashboard() {
   return (
     <>

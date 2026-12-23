@@ -15,6 +15,7 @@ async function FormDenganKategori() {
   return <FormAspirasi daftarKategori={data} />;
 }
 
+/** Halaman form kirim aspirasi. */
 export default function HalamanKirim() {
   return (
     <>

@@ -9,6 +9,7 @@ async function ArahkanSesuaiRole(): Promise<null> {
   redirect(akun ? BERANDA[akun.role] : "/login");
 }
 
+/** Halaman `/`. Mengarahkan pengguna ke beranda sesuai role, atau ke halaman masuk. */
 export default function HalamanAwal() {
   return (
     <main className="mx-auto max-w-sm px-4 py-10">

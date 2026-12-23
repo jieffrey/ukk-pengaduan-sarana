@@ -25,13 +25,14 @@ async function NamaAdmin() {
   }
 }
 
+/** Kerangka halaman admin: nama, menu, dan tombol keluar. Hanya bisa dibuka admin. */
 export default function LayoutAdmin({ children }: { children: ReactNode }) {
   return (
     <div className="lg:flex">
       <LewatiMenu />
       <header className="border-b border-garis bg-permukaan px-4 py-3 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0 lg:py-6">
         <div className="flex items-center justify-between gap-4 lg:mb-6 lg:block lg:px-3">
-          <div className="min-h-11">
+          <div className="min-h-11 min-w-0 wrap-anywhere">
             <p className="font-bold">Pengaduan Sarana</p>
             <Suspense fallback={<p className="text-sm">&nbsp;</p>}>
               <NamaAdmin />

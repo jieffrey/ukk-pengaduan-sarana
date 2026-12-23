@@ -47,6 +47,7 @@ async function Isi({ searchParams }: Props) {
   );
 }
 
+/** Halaman kelola siswa. Input: kata pencarian dari alamat. */
 export default function HalamanSiswaAdmin({ searchParams }: Props) {
   return (
     <>

@@ -15,7 +15,7 @@ async function Detail({ params }: Props) {
   const { data } = await ambil<{ data: DetailAspirasi }>(`/aspirasi/${encodeURIComponent(id)}`);
   return (
     <>
-      <h1 className="mb-1 text-2xl font-bold break-words">
+      <h1 className="mb-1 text-2xl font-bold">
         {data.ket_kategori}, {data.lokasi}
       </h1>
       <IsiAspirasi aspirasi={data} />
@@ -23,6 +23,7 @@ async function Detail({ params }: Props) {
   );
 }
 
+/** Detail aspirasi untuk siswa pemiliknya. Input: id dari alamat. */
 export default function HalamanDetail({ params }: Props) {
   return (
     <>

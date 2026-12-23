@@ -37,7 +37,7 @@ export function KelolaSiswa({ daftar, cari }: { daftar: Siswa[]; cari: string })
       </Tombol>
       <PesanBerhasil pesan={berhasil} />
       {daftar.length === 0 ? (
-        <p className="border-y border-garis py-6 break-words">
+        <p className="border-y border-garis py-6">
           {cari ? `Tidak ada siswa yang cocok dengan "${cari}".` : "Belum ada siswa."}
         </p>
       ) : (
@@ -56,7 +56,7 @@ export function KelolaSiswa({ daftar, cari }: { daftar: Siswa[]; cari: string })
               {daftar.map((siswa) => (
                 <tr key={siswa.nis} className="block space-y-1 p-3 md:table-row md:p-0">
                   <td className={SEL}>{siswa.nis}</td>
-                  <td className={`${SEL} font-bold break-words`}>{siswa.nama}</td>
+                  <td className={`${SEL} font-bold wrap-anywhere`}>{siswa.nama}</td>
                   <td className={SEL}>{siswa.kelas}</td>
                   <td className={SEL}>
                     <span className="flex gap-2">

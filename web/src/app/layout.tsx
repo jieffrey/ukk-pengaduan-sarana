@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   description: "Aplikasi pelaporan kerusakan dan masalah sarana sekolah",
 };
 
+/** Kerangka semua halaman: bahasa, font, dan warna dasar. */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id" className={plusJakartaSans.variable}>

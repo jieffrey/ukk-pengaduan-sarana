@@ -44,7 +44,7 @@ export function KelolaKategori({ daftar }: { daftar: Kategori[] }) {
               key={kategori.id_kategori}
               className="flex flex-wrap items-center justify-between gap-3 px-3 py-2"
             >
-              <span className="min-w-0 break-words">{kategori.ket_kategori}</span>
+              <span className="min-w-0">{kategori.ket_kategori}</span>
               <span className="flex gap-2">
                 <Tombol
                   aria-label={`Ubah ${kategori.ket_kategori}`}

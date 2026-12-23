@@ -41,10 +41,10 @@ async function Daftar({ searchParams }: Props) {
               href={`/siswa/aspirasi/${aspirasi.id_aspirasi}`}
               className="block space-y-1 px-1 py-4 hover:bg-utama-muda"
             >
-              <span className="block font-bold break-words">
+              <span className="block font-bold">
                 {aspirasi.ket_kategori}, {aspirasi.lokasi}
               </span>
-              <span className="line-clamp-2 break-words">{aspirasi.ket}</span>
+              <span className="line-clamp-2">{aspirasi.ket}</span>
               <span className="flex flex-wrap items-center justify-between gap-x-4 pt-1 text-sm">
                 <JejakRingkas status={aspirasi.status} />
                 <span className="text-redup">{formatTanggal(aspirasi.dibuat_pada)}</span>
@@ -58,6 +58,7 @@ async function Daftar({ searchParams }: Props) {
   );
 }
 
+/** Daftar aspirasi milik siswa. Input: nomor halaman dari alamat. */
 export default function HalamanSiswa({ searchParams }: Props) {
   return (
     <>

@@ -19,7 +19,7 @@ export function GrafikBatang({ judul, baris }: { judul: string; baris: Baris[] }
               href={satu.href}
               className="grid min-h-11 grid-cols-[7rem_minmax(0,1fr)_2.5rem] items-center gap-3 px-3 py-2 hover:bg-utama-muda"
             >
-              <span className="break-words">{satu.label}</span>
+              <span>{satu.label}</span>
               <span aria-hidden="true" className="border-l border-garis-tegas">
                 <span
                   className={`block h-4 rounded-r ${satu.warna}`}
