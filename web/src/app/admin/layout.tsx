@@ -6,6 +6,8 @@ import { wajibRole } from "@/lib/api-server";
 const MENU = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/aspirasi", label: "Aspirasi" },
+  { href: "/admin/kategori", label: "Kategori" },
+  { href: "/admin/siswa", label: "Siswa" },
 ];
 const KELAS_MENU = "flex flex-wrap gap-1 lg:flex-col";
 
