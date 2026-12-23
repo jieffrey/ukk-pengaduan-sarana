@@ -3,7 +3,10 @@ import { DaftarTautan, Navigasi } from "@/components/navigasi";
 import { TombolKeluar } from "@/features/auth/tombol-keluar";
 import { wajibRole } from "@/lib/api-server";
 
-const MENU = [{ href: "/siswa", label: "Aspirasi saya" }];
+const MENU = [
+  { href: "/siswa", label: "Aspirasi saya" },
+  { href: "/siswa/kirim", label: "Kirim aspirasi" },
+];
 
 async function NamaSiswa() {
   const siswa = await wajibRole("siswa");
