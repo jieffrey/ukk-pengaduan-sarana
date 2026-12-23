@@ -68,7 +68,17 @@ Kolom "Hasil sebenarnya" berisi yang tampil di layar atau isi database.
 
 ## Hasil
 
-31 kasus dijalankan: 28 lolos dan 3 gagal.
+Pengujian pertama: 31 kasus, 28 lolos dan 3 gagal. Tabel di atas berisi hasil
+pengujian pertama.
+
+Setelah diperbaiki, 31 kasus itu dijalankan ulang dari awal di database hasil
+restore `database.sql`. Semuanya lolos. Kasus yang tadinya gagal:
+
+| No  | Hasil setelah diperbaiki                                                           | Perbaikan                        |
+| --- | ---------------------------------------------------------------------------------- | -------------------------------- |
+| K3  | "File foto ini kosong atau rusak. Pilih foto lain."                                | [Bug 8](debugging.md#ringkasan)  |
+| K4  | "Belum login atau sesi sudah habis. Masuk lagi untuk melanjutkan", isian tetap ada | [Bug 9](debugging.md#ringkasan)  |
+| K5  | Semua halaman tetap selebar layar, juga saat semua kolom diisi teks terpanjang     | [Bug 10](debugging.md#ringkasan) |
 
 ## Test otomatis
 
