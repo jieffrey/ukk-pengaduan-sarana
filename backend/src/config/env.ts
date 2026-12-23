@@ -17,7 +17,16 @@ function port(name: string, fallback: number): number {
   return parsed;
 }
 
+function secret(name: string): string {
+  const value = required(name);
+  if (value.length < 32) {
+    throw new Error(`Environment variable ${name} minimal 32 karakter`);
+  }
+  return value;
+}
+
 export const env = {
   databaseUrl: required("DATABASE_URL"),
   port: port("PORT", 4000),
+  jwtSecret: secret("JWT_SECRET"),
 };

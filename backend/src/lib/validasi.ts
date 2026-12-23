@@ -1,0 +1,46 @@
+import type { Context } from "hono";
+import { HTTPException } from "hono/http-exception";
+
+/**
+ * Membuat error 400 yang pesannya dikirim ke pengguna.
+ * Input: pesan. Output: HTTPException untuk di-throw.
+ */
+export function inputSalah(pesan: string): HTTPException {
+  return new HTTPException(400, { message: pesan });
+}
+
+/**
+ * Membaca body JSON dan memastikan bentuknya objek.
+ * Input: context Hono. Output: isi body. Gagal: 400.
+ */
+export async function bacaJson(c: Context): Promise<Record<string, unknown>> {
+  const body: unknown = await c.req.json().catch(() => null);
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    throw inputSalah("Body harus berupa objek JSON");
+  }
+  return body as Record<string, unknown>;
+}
+
+/**
+ * Memeriksa teks yang wajib diisi, sekaligus membuang spasi di ujungnya.
+ * Input: nilai mentah, nama kolom untuk pesan, dan panjang maksimal. Output: teks bersih. Gagal: 400.
+ */
+export function teksWajib(nilai: unknown, label: string, maks: number): string {
+  const teks = typeof nilai === "string" ? nilai.trim() : "";
+  if (teks === "") throw inputSalah(`${label} wajib diisi`);
+  if (teks.length > maks) throw inputSalah(`${label} maksimal ${maks} karakter`);
+  // PostgreSQL menolak karakter NUL di dalam teks.
+  if (teks.includes("\0")) throw inputSalah(`${label} berisi karakter yang tidak didukung`);
+  return teks;
+}
+
+/**
+ * Memeriksa password tanpa mengubah isinya, karena spasi di password bisa disengaja.
+ * Input: nilai mentah dan panjang minimal. Output: password. Gagal: 400.
+ */
+export function passwordWajib(nilai: unknown, min = 1): string {
+  if (typeof nilai !== "string" || nilai === "") throw inputSalah("Password wajib diisi");
+  if (nilai.length < min) throw inputSalah(`Password minimal ${min} karakter`);
+  if (nilai.length > 100) throw inputSalah("Password maksimal 100 karakter");
+  return nilai;
+}
