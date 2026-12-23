@@ -163,7 +163,8 @@ Query `cari` (opsional) mencocokkan sebagian NIS, nama, atau kelas.
 }
 ```
 
-Response 201 berisi data siswa tanpa password. NIS yang sudah terdaftar dibalas 409.
+Password minimal 8 karakter. Response 201 berisi data siswa tanpa password. NIS
+yang sudah terdaftar dibalas 409.
 
 ### PUT /siswa/:nis
 
