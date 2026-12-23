@@ -1,18 +1,20 @@
-import Link from "next/link";
-import { kelasTombol } from "@/components/tombol";
-import { HealthStatus } from "@/features/health/health-status";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { Memuat } from "@/components/pesan";
+import { ambilAkun, BERANDA } from "@/lib/api-server";
 
-export default function HomePage() {
+async function ArahkanSesuaiRole(): Promise<null> {
+  // Kalau backend mati, pengguna diarahkan ke form login dan pesannya muncul di sana.
+  const akun = await ambilAkun().catch(() => null);
+  redirect(akun ? BERANDA[akun.role] : "/login");
+}
+
+export default function HalamanAwal() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="text-2xl font-bold">Aplikasi Pengaduan Sarana Sekolah</h1>
-      <p className="mt-2 text-redup">
-        Laporkan kerusakan atau masalah sarana sekolah dan pantau penanganannya.
-      </p>
-      <Link href="/login" className={`my-6 ${kelasTombol("utama")}`}>
-        Masuk
-      </Link>
-      <HealthStatus />
+    <main className="mx-auto max-w-sm px-4 py-10">
+      <Suspense fallback={<Memuat />}>
+        <ArahkanSesuaiRole />
+      </Suspense>
     </main>
   );
 }
