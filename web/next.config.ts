@@ -9,6 +9,9 @@ const backendOrigin = new URL(backendUrl).origin;
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Cegah next dev membuat AGENTS.md otomatis.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   turbopack: {
     rules: {
       "*.css": {
