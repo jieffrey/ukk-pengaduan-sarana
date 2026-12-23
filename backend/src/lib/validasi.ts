@@ -22,15 +22,28 @@ export async function bacaJson(c: Context): Promise<Record<string, unknown>> {
 }
 
 /**
- * Memeriksa teks yang wajib diisi, sekaligus membuang spasi di ujungnya.
- * Input: nilai mentah, nama kolom untuk pesan, dan panjang maksimal. Output: teks bersih. Gagal: 400.
+ * Memeriksa teks yang boleh kosong, sekaligus membuang spasi di ujungnya.
+ * Input: nilai mentah, nama kolom untuk pesan, dan panjang maksimal.
+ * Output: teks bersih, atau teks kosong kalau tidak diisi. Gagal: 400.
  */
-export function teksWajib(nilai: unknown, label: string, maks: number): string {
-  const teks = typeof nilai === "string" ? nilai.trim() : "";
-  if (teks === "") throw inputSalah(`${label} wajib diisi`);
+export function teksOpsional(nilai: unknown, label: string, maks: number): string {
+  if (nilai === undefined || nilai === null) return "";
+  if (typeof nilai !== "string") throw inputSalah(`${label} harus berupa teks`);
+
+  const teks = nilai.trim();
   if (teks.length > maks) throw inputSalah(`${label} maksimal ${maks} karakter`);
   // PostgreSQL menolak karakter NUL di dalam teks.
   if (teks.includes("\0")) throw inputSalah(`${label} berisi karakter yang tidak didukung`);
+  return teks;
+}
+
+/**
+ * Memeriksa teks yang wajib diisi, dengan aturan yang sama seperti teksOpsional.
+ * Input: nilai mentah, nama kolom untuk pesan, dan panjang maksimal. Output: teks bersih. Gagal: 400.
+ */
+export function teksWajib(nilai: unknown, label: string, maks: number): string {
+  const teks = teksOpsional(nilai, label, maks);
+  if (teks === "") throw inputSalah(`${label} wajib diisi`);
   return teks;
 }
 

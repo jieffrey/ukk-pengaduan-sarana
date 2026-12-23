@@ -1,24 +1,32 @@
-import { Hono } from "hono";
-import { bacaJson, inputSalah, passwordWajib, teksWajib } from "../../lib/validasi";
+import { type Context, Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+import { bacaJson, inputSalah, passwordWajib, teksOpsional, teksWajib } from "../../lib/validasi";
 import { type EnvSesi, wajibLogin } from "../../middleware/wajib-login";
 import { ambilSemuaSiswa } from "./siswa.repository";
 import { hapusSiswa, tambahSiswa, ubahSiswa } from "./siswa.service";
 
 const PASSWORD_MINIMAL = 8;
+const POLA_NIS = /^[0-9]{1,10}$/;
 
 export const siswaRoutes = new Hono<EnvSesi>();
 
 siswaRoutes.use(wajibLogin("admin"));
 
+function nisDariPath(c: Context): string {
+  const nis = c.req.param("nis") ?? "";
+  if (!POLA_NIS.test(nis)) throw new HTTPException(404, { message: "Siswa tidak ditemukan" });
+  return nis;
+}
+
 siswaRoutes.get("/", async (c) => {
-  const cari = (c.req.query("cari") ?? "").trim();
+  const cari = teksOpsional(c.req.query("cari"), "Kata pencarian", 100);
   return c.json({ data: await ambilSemuaSiswa(cari) });
 });
 
 siswaRoutes.post("/", async (c) => {
   const body = await bacaJson(c);
   const nis = teksWajib(body.nis, "NIS", 10);
-  if (!/^[0-9]+$/.test(nis)) throw inputSalah("NIS hanya boleh berisi angka");
+  if (!POLA_NIS.test(nis)) throw inputSalah("NIS hanya boleh berisi angka");
 
   const siswa = {
     nis,
@@ -32,7 +40,7 @@ siswaRoutes.post("/", async (c) => {
 siswaRoutes.put("/:nis", async (c) => {
   const body = await bacaJson(c);
   const siswa = {
-    nis: c.req.param("nis"),
+    nis: nisDariPath(c),
     nama: teksWajib(body.nama, "Nama", 100),
     kelas: teksWajib(body.kelas, "Kelas", 10),
   };
@@ -42,6 +50,6 @@ siswaRoutes.put("/:nis", async (c) => {
 });
 
 siswaRoutes.delete("/:nis", async (c) => {
-  await hapusSiswa(c.req.param("nis"));
+  await hapusSiswa(nisDariPath(c));
   return c.json({ data: null });
 });
