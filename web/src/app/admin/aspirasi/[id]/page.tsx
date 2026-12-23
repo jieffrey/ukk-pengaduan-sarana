@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { Memuat } from "@/components/pesan";
+import { TautanKembali } from "@/components/tautan-kembali";
 import { IsiAspirasi } from "@/features/aspirasi/isi-aspirasi";
 import { FormProgres } from "@/features/umpan-balik/form-progres";
 import { FormStatus } from "@/features/umpan-balik/form-status";
@@ -17,7 +17,7 @@ async function Detail({ params }: Props) {
   const { data } = await ambil<{ data: DetailAspirasi }>(`/aspirasi/${encodeURIComponent(id)}`);
   return (
     <>
-      <h1 className="mt-2 text-2xl font-bold break-words">
+      <h1 className="text-2xl font-bold break-words">
         {data.ket_kategori}, {data.lokasi}
       </h1>
       <p className="mb-1">
@@ -41,12 +41,7 @@ async function Detail({ params }: Props) {
 export default function HalamanDetailAdmin({ params }: Props) {
   return (
     <>
-      <Link
-        href="/admin/aspirasi"
-        className="font-semibold text-utama underline underline-offset-4"
-      >
-        Kembali ke daftar aspirasi
-      </Link>
+      <TautanKembali href="/admin/aspirasi" teks="Kembali ke daftar aspirasi" />
       <Suspense fallback={<Memuat />}>
         <Detail params={params} />
       </Suspense>

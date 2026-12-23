@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Tombol } from "@/components/tombol";
 import { getHealth, type Health } from "./get-health";
 
 type Tone = "good" | "bad" | "neutral";
@@ -52,6 +53,7 @@ function StatusRow({ name, label }: { name: string; label: Label }) {
   );
 }
 
+/** Kartu status backend dan database. Dicek saat tampil dan saat tombol "Cek lagi" ditekan. */
 export function HealthStatus() {
   // null berarti masih mengecek.
   const [health, setHealth] = useState<Health | null>(null);
@@ -67,17 +69,12 @@ export function HealthStatus() {
   }
 
   return (
-    <section className="rounded-lg border border-garis bg-permukaan p-6">
+    <section className="rounded-lg border border-garis bg-permukaan p-4">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-lg font-semibold">Status sistem</h2>
-        <button
-          type="button"
-          onClick={recheck}
-          disabled={health === null}
-          className="rounded-md border border-garis-tegas px-3 py-1.5 text-sm font-medium hover:bg-utama-muda disabled:opacity-50"
-        >
+        <h2 className="text-lg font-bold">Status sistem</h2>
+        <Tombol onClick={recheck} disabled={health === null}>
           Cek lagi
-        </button>
+        </Tombol>
       </div>
 
       <div aria-live="polite">

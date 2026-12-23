@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Memuat } from "@/components/pesan";
 import { GrafikBatang } from "@/features/dashboard/grafik-batang";
+import { HealthStatus } from "@/features/health/health-status";
 import { ambil } from "@/lib/api-server";
 import { formatBulan, formatTanggal } from "@/lib/format";
 import type { Dashboard, Status } from "@/lib/tipe";
@@ -83,6 +84,9 @@ export default function HalamanDashboard() {
       <Suspense fallback={<Memuat />}>
         <Ringkasan />
       </Suspense>
+      <div className="mt-8 max-w-md">
+        <HealthStatus />
+      </div>
     </>
   );
 }

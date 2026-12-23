@@ -14,6 +14,7 @@ function isHealthResponse(body: unknown): body is HealthResponse {
   );
 }
 
+/** Mengecek backend dan database lewat /health. Output: status keduanya, tidak pernah gagal. */
 export async function getHealth(): Promise<Health> {
   try {
     const response = await fetch("/api/v1/health", {

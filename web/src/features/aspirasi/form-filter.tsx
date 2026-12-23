@@ -1,7 +1,8 @@
 import Form from "next/form";
 import Link from "next/link";
 import { Isian, IsianTeks, KELAS_ISIAN } from "@/components/isian";
-import { kelasTombol, Tombol } from "@/components/tombol";
+import { TeksTautan, TombolCari } from "@/components/tanda-memuat";
+import { kelasTombol } from "@/components/tombol";
 import type { Kategori, Siswa } from "@/lib/tipe";
 import type { NilaiFilter } from "./filter";
 
@@ -54,11 +55,9 @@ export function FormFilter({ filter, daftarSiswa, daftarKategori }: Props) {
         </Isian>
       </div>
       <div className="mt-4 flex flex-wrap gap-3">
-        <Tombol type="submit" gaya="utama">
-          Terapkan filter
-        </Tombol>
+        <TombolCari teks="Terapkan filter" gaya="utama" />
         <Link href="/admin/aspirasi" className={kelasTombol("biasa")}>
-          Hapus filter
+          <TeksTautan teks="Hapus filter" />
         </Link>
       </div>
     </Form>

@@ -9,6 +9,9 @@ export const metadata: Metadata = { title: "Kirim aspirasi" };
 
 async function FormDenganKategori() {
   const { data } = await ambil<{ data: Kategori[] }>("/kategori");
+  if (data.length === 0) {
+    return <p>Aspirasi belum bisa dikirim karena belum ada kategori. Hubungi petugas sarana.</p>;
+  }
   return <FormAspirasi daftarKategori={data} />;
 }
 

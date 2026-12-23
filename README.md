@@ -102,8 +102,9 @@ cd web
 bun run dev
 ```
 
-Buka <http://localhost:3000>. Kalau berhasil, status Backend "Aktif" dan
-Database "Terhubung".
+Buka <http://localhost:3000> dan masuk dengan akun demo admin. Kalau berhasil,
+kartu "Status sistem" di dashboard menampilkan Backend "Aktif" dan Database
+"Terhubung".
 
 ### Mode produksi
 
@@ -123,6 +124,7 @@ bun run start
 
 | Gejala                                 | Penyebab dan solusi                                                                                               |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| "Data tidak bisa dimuat"               | Backend atau database mati. Cek dengan dua baris di bawah ini                                                     |
 | Status Backend "Mati"                  | Backend belum jalan, atau `BACKEND_URL` di `web/.env` salah                                                       |
 | `relation ... does not exist`          | Tabel belum dibuat, jalankan `bun run migrate` di `backend/`                                                      |
 | Status Database "Terputus"             | PostgreSQL belum jalan, database belum dibuat, atau `DATABASE_URL` salah. Detail errornya ada di terminal backend |

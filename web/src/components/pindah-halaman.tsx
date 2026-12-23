@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TeksTautan } from "./tanda-memuat";
 import { kelasTombol } from "./tombol";
 
 type Props = {
@@ -16,7 +17,7 @@ export function PindahHalaman({ meta, buatHref }: Props) {
     <nav aria-label="Pindah halaman" className="mt-6 flex items-center justify-between gap-3">
       {meta.halaman > 1 ? (
         <Link href={buatHref(meta.halaman - 1)} className={kelasTombol("biasa")}>
-          Sebelumnya
+          <TeksTautan teks="Sebelumnya" />
         </Link>
       ) : (
         <span />
@@ -26,7 +27,7 @@ export function PindahHalaman({ meta, buatHref }: Props) {
       </span>
       {meta.halaman < jumlahHalaman ? (
         <Link href={buatHref(meta.halaman + 1)} className={kelasTombol("biasa")}>
-          Berikutnya
+          <TeksTautan teks="Berikutnya" />
         </Link>
       ) : (
         <span />
