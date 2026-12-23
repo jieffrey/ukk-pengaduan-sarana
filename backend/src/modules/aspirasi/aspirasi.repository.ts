@@ -61,6 +61,20 @@ export async function simpanAspirasi(data: AspirasiBaru): Promise<number> {
   });
 }
 
+// Kolom dan gabungan tabel yang sama untuk daftar dan detail.
+function pilihAspirasi() {
+  return sql`
+    SELECT
+      a.id_aspirasi, i.nis, s.nama AS nama_siswa, s.kelas, i.id_kategori, k.ket_kategori,
+      i.lokasi, i.ket, i.foto IS NOT NULL AS ada_foto, i.dibuat_pada,
+      a.status, a.feedback, a.diperbarui_pada
+    FROM input_aspirasi i
+    JOIN aspirasi a USING (id_pelaporan)
+    JOIN siswa s USING (nis)
+    JOIN kategori k USING (id_kategori)
+  `;
+}
+
 // Tiap filter menjadi potongan SQL sendiri, jadi bisa digabung bebas. Waktu dibandingkan sebagai
 // rentang, bukan lewat fungsi seperti date_trunc, supaya index tanggal tetap terpakai.
 function syaratFilter(filter: FilterAspirasi) {
@@ -88,14 +102,7 @@ function syaratFilter(filter: FilterAspirasi) {
 export async function cariAspirasi(filter: FilterAspirasi, halaman: number, perHalaman: number) {
   const [baris, [jumlah]] = await Promise.all([
     sql<Aspirasi[]>`
-      SELECT
-        a.id_aspirasi, i.nis, s.nama AS nama_siswa, s.kelas, i.id_kategori, k.ket_kategori,
-        i.lokasi, i.ket, i.foto IS NOT NULL AS ada_foto, i.dibuat_pada,
-        a.status, a.feedback, a.diperbarui_pada
-      FROM input_aspirasi i
-      JOIN aspirasi a USING (id_pelaporan)
-      JOIN siswa s USING (nis)
-      JOIN kategori k USING (id_kategori)
+      ${pilihAspirasi()}
       ${syaratFilter(filter)}
       ORDER BY i.dibuat_pada DESC, i.id_pelaporan DESC
       LIMIT ${perHalaman} OFFSET ${(halaman - 1) * perHalaman}
@@ -108,6 +115,18 @@ export async function cariAspirasi(filter: FilterAspirasi, halaman: number, perH
     `,
   ]);
   return { baris, total: jumlah?.total ?? 0 };
+}
+
+/**
+ * Mengambil satu aspirasi.
+ * Input: id_aspirasi. Output: data aspirasi, atau undefined kalau tidak ada.
+ */
+export async function ambilAspirasi(idAspirasi: number) {
+  const [aspirasi] = await sql<Aspirasi[]>`
+    ${pilihAspirasi()}
+    WHERE a.id_aspirasi = ${idAspirasi}
+  `;
+  return aspirasi;
 }
 
 /**
