@@ -25,3 +25,18 @@ export type Aspirasi = {
   feedback: string | null;
   diperbarui_pada: string;
 };
+
+export type Histori = {
+  id_histori: number;
+  status: Status;
+  catatan: string | null;
+  nama_admin: string | null;
+  dibuat_pada: string;
+};
+
+export type DetailAspirasi = Aspirasi & { histori: Histori[] };
+
+export type DaftarAspirasi = {
+  data: Aspirasi[];
+  meta: { total: number; halaman: number; per_halaman: number };
+};
