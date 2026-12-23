@@ -25,6 +25,7 @@ async function NamaAdmin() {
   }
 }
 
+/** Kerangka halaman admin: nama, menu, dan tombol keluar. Hanya bisa dibuka admin. */
 export default function LayoutAdmin({ children }: { children: ReactNode }) {
   return (
     <div className="lg:flex">

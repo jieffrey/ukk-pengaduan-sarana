@@ -23,6 +23,7 @@ async function Detail({ params }: Props) {
   );
 }
 
+/** Detail aspirasi untuk siswa pemiliknya. Input: id dari alamat. */
 export default function HalamanDetail({ params }: Props) {
   return (
     <>

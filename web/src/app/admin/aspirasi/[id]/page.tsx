@@ -38,6 +38,7 @@ async function Detail({ params }: Props) {
   );
 }
 
+/** Detail aspirasi untuk admin, dengan form status dan catatan. Input: id dari alamat. */
 export default function HalamanDetailAdmin({ params }: Props) {
   return (
     <>

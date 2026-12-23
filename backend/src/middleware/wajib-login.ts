@@ -16,10 +16,14 @@ export function wajibLogin(...roleBoleh: Role[]): MiddlewareHandler<EnvSesi> {
     const token = getCookie(c, NAMA_COOKIE);
     const sesi = token ? await bacaToken(token) : null;
     if (!sesi) {
-      throw new HTTPException(401, { message: "Belum login atau sesi sudah habis. Masuk lagi untuk melanjutkan" });
+      throw new HTTPException(401, {
+        message: "Belum login atau sesi sudah habis. Masuk lagi untuk melanjutkan",
+      });
     }
     if (!roleBoleh.includes(sesi.role)) {
-      throw new HTTPException(403, { message: "Akun ini tidak berhak membuka data tersebut. Masuk dengan akun yang sesuai" });
+      throw new HTTPException(403, {
+        message: "Akun ini tidak berhak membuka data tersebut. Masuk dengan akun yang sesuai",
+      });
     }
     c.set("sesi", sesi);
     await next();

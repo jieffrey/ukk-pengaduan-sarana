@@ -77,6 +77,7 @@ async function Ringkasan() {
   );
 }
 
+/** Dashboard admin: ringkasan bulan ini dan status sistem. */
 export default function HalamanDashboard() {
   return (
     <>

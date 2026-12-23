@@ -13,6 +13,7 @@ async function LewatiKalauSudahMasuk() {
   return null;
 }
 
+/** Halaman masuk. Pengguna yang sudah masuk diarahkan ke berandanya. */
 export default function HalamanLogin() {
   return (
     <main className="mx-auto max-w-sm px-4 py-10">

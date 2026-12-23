@@ -61,6 +61,7 @@ async function Isi({ searchParams }: Props) {
   );
 }
 
+/** Daftar aspirasi untuk admin. Input: filter dan nomor halaman dari alamat. */
 export default function HalamanAspirasi({ searchParams }: Props) {
   return (
     <>

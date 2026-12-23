@@ -58,6 +58,7 @@ async function Daftar({ searchParams }: Props) {
   );
 }
 
+/** Daftar aspirasi milik siswa. Input: nomor halaman dari alamat. */
 export default function HalamanSiswa({ searchParams }: Props) {
   return (
     <>

@@ -12,6 +12,7 @@ async function Isi() {
   return <KelolaKategori daftar={data} />;
 }
 
+/** Halaman kelola kategori. */
 export default function HalamanKategori() {
   return (
     <>

@@ -26,6 +26,7 @@ async function NamaSiswa() {
   }
 }
 
+/** Kerangka halaman siswa: nama, menu, dan tombol keluar. Hanya bisa dibuka siswa. */
 export default function LayoutSiswa({ children }: { children: ReactNode }) {
   return (
     <>
