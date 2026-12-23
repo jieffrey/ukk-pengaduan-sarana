@@ -8,6 +8,7 @@
 | [api.md](api.md)             | Endpoint, role, contoh request dan response             |
 | [wireframe.md](wireframe.md) | Susunan tiap halaman                                    |
 | [postman/](postman/)         | Postman collection semua endpoint                       |
+| [pengujian.md](pengujian.md) | Kasus uji, langkah, dan hasilnya                        |
 
 ## Memakai Postman collection
 
