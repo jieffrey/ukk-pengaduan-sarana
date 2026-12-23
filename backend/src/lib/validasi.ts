@@ -44,3 +44,17 @@ export function passwordWajib(nilai: unknown, min = 1): string {
   if (nilai.length > 100) throw inputSalah("Password maksimal 100 karakter");
   return nilai;
 }
+
+/**
+ * Membaca id angka dari alamat, misalnya /kategori/3.
+ * Input: context Hono dan nama data untuk pesan. Output: id. Gagal: 404, karena data dengan id
+ * seperti itu pasti tidak ada.
+ */
+export function idDariPath(c: Context, label: string): number {
+  const teks = c.req.param("id") ?? "";
+  // Sembilan digit selalu muat di kolom INT.
+  if (!/^\d{1,9}$/.test(teks)) {
+    throw new HTTPException(404, { message: `${label} tidak ditemukan` });
+  }
+  return Number(teks);
+}
