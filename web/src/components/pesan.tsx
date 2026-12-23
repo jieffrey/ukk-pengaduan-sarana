@@ -7,6 +7,15 @@ export function PesanGagal({ pesan }: { pesan: string | null }) {
   );
 }
 
+/** Pesan berhasil di dalam form. Dibacakan pembaca layar tanpa memotong yang sedang dibaca. */
+export function PesanBerhasil({ pesan }: { pesan: string | null }) {
+  return (
+    <div role="status">
+      {pesan && <p className="rounded-md bg-selesai-muda px-3 py-2 text-selesai">{pesan}</p>}
+    </div>
+  );
+}
+
 /** Penanda bahwa isi halaman sedang diambil. */
 export function Memuat({ teks = "Memuat..." }: { teks?: string }) {
   return (

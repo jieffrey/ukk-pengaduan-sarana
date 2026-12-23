@@ -47,3 +47,11 @@ export async function kirim<T>(
 export function pesanError(error: unknown): string {
   return error instanceof GagalApi ? error.message : "Terjadi kesalahan. Muat ulang halaman ini.";
 }
+
+/**
+ * Memeriksa apakah permintaan ditolak karena datanya sudah berubah atau masih dipakai (409).
+ * Input: error dari blok catch. Output: true kalau bentrok.
+ */
+export function bentrok(error: unknown): boolean {
+  return error instanceof GagalApi && error.status === 409;
+}
