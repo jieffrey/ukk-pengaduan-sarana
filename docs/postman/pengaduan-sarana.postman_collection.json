@@ -1,0 +1,1337 @@
+{
+  "info": {
+    "name": "Pengaduan Sarana Sekolah",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Jalankan request dari atas ke bawah. Cookie login disimpan otomatis oleh Postman, jadi tiap folder diawali login sesuai role yang dibutuhkan."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:4000/api/v1"
+    },
+    {
+      "key": "nis",
+      "value": "0051234501"
+    },
+    {
+      "key": "password_siswa",
+      "value": "siswa123"
+    },
+    {
+      "key": "username",
+      "value": "admin"
+    },
+    {
+      "key": "password_admin",
+      "value": "admin123"
+    },
+    {
+      "key": "id_aspirasi",
+      "value": "1"
+    },
+    {
+      "key": "id_kategori",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Umum",
+      "item": [
+        {
+          "name": "Cek backend dan database",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"database hidup\", () => pm.expect(pm.response.json().database).to.eql(\"up\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Autentikasi",
+      "item": [
+        {
+          "name": "Login gagal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nis\": \"{{nis}}\",\n  \"password\": \"salah\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/siswa",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login",
+                "siswa"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login siswa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"password tidak ikut dikirim\", () => pm.expect(pm.response.text()).to.not.include(\"password\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nis\": \"{{nis}}\",\n  \"password\": \"{{password_siswa}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/siswa",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login",
+                "siswa"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Akun yang sedang login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"role siswa\", () => pm.expect(pm.response.json().data.role).to.eql(\"siswa\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Setelah logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Siswa mengirim aspirasi",
+      "item": [
+        {
+          "name": "Login siswa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"password tidak ikut dikirim\", () => pm.expect(pm.response.text()).to.not.include(\"password\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nis\": \"{{nis}}\",\n  \"password\": \"{{password_siswa}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/siswa",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login",
+                "siswa"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daftar kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"id_kategori\", pm.response.json().data[0].id_kategori);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kategori",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kategori"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Kirim aspirasi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"id_aspirasi\", pm.response.json().data.id_aspirasi);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id_kategori",
+                  "value": "{{id_kategori}}",
+                  "type": "text"
+                },
+                {
+                  "key": "lokasi",
+                  "value": "Lab RPL 1",
+                  "type": "text"
+                },
+                {
+                  "key": "ket",
+                  "value": "Lampu di baris belakang mati",
+                  "type": "text"
+                },
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/aspirasi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "aspirasi"
+              ]
+            },
+            "description": "Untuk mencoba foto, aktifkan field foto lalu pilih file JPG, PNG, atau WebP."
+          }
+        },
+        {
+          "name": "Kirim aspirasi tanpa lokasi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id_kategori",
+                  "value": "{{id_kategori}}",
+                  "type": "text"
+                },
+                {
+                  "key": "ket",
+                  "value": "Lampu mati",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/aspirasi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "aspirasi"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daftar aspirasi saya",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/aspirasi/saya?halaman=1&per_halaman=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "aspirasi",
+                "saya"
+              ],
+              "query": [
+                {
+                  "key": "halaman",
+                  "value": "1",
+                  "description": "Mulai dari 1",
+                  "disabled": false
+                },
+                {
+                  "key": "per_halaman",
+                  "value": "10",
+                  "description": "1 sampai 100",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail aspirasi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"punya histori\", () => pm.expect(pm.response.json().data.histori).to.have.lengthOf(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/aspirasi/{{id_aspirasi}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "aspirasi",
+                "{{id_aspirasi}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Foto aspirasi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/aspirasi/{{id_aspirasi}}/foto",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "aspirasi",
+                "{{id_aspirasi}}",
+                "foto"
+              ]
+            },
+            "description": "Dibalas 404 kalau aspirasinya dikirim tanpa foto, dan 200 berupa gambar kalau ada fotonya."
+          }
+        },
+        {
+          "name": "Siswa membuka daftar admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/aspirasi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "aspirasi"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Admin menindaklanjuti",
+      "item": [
+        {
+          "name": "Login admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password_admin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/admin",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login",
+                "admin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daftar aspirasi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/aspirasi?nis={{nis}}&status=Menunggu",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "aspirasi"
+              ],
+              "query": [
+                {
+                  "key": "tanggal",
+                  "value": "2026-12-05",
+                  "description": "Dikirim pada tanggal itu",
+                  "disabled": true
+                },
+                {
+                  "key": "bulan",
+                  "value": "2026-12",
+                  "description": "Dikirim pada bulan itu",
+                  "disabled": true
+                },
+                {
+                  "key": "nis",
+                  "value": "{{nis}}",
+                  "description": "Dikirim siswa itu",
+                  "disabled": false
+                },
+                {
+                  "key": "id_kategori",
+                  "value": "{{id_kategori}}",
+                  "description": "Berkategori itu",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "Menunggu",
+                  "description": "Menunggu, Proses, atau Selesai",
+                  "disabled": false
+                },
+                {
+                  "key": "halaman",
+                  "value": "1",
+                  "description": "Mulai dari 1",
+                  "disabled": true
+                },
+                {
+                  "key": "per_halaman",
+                  "value": "10",
+                  "description": "1 sampai 100",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ubah status ke Proses",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Proses\",\n  \"feedback\": \"Teknisi datang besok\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/aspirasi/{{id_aspirasi}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "aspirasi",
+                "{{id_aspirasi}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tambah catatan progres",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"catatan\": \"Lampu pengganti sudah dibeli\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/aspirasi/{{id_aspirasi}}/progres",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "aspirasi",
+                "{{id_aspirasi}}",
+                "progres"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Selesai tanpa umpan balik",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Selesai\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/aspirasi/{{id_aspirasi}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "aspirasi",
+                "{{id_aspirasi}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ubah status ke Selesai",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Selesai\",\n  \"feedback\": \"Lampu sudah diganti\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/aspirasi/{{id_aspirasi}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "aspirasi",
+                "{{id_aspirasi}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ubah aspirasi yang sudah Selesai",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Proses\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/aspirasi/{{id_aspirasi}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "aspirasi",
+                "{{id_aspirasi}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail dan histori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"histori lengkap\", () => pm.expect(pm.response.json().data.histori).to.have.lengthOf(4));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/aspirasi/{{id_aspirasi}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "aspirasi",
+                "{{id_aspirasi}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Admin mengelola kategori",
+      "item": [
+        {
+          "name": "Login admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password_admin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/admin",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login",
+                "admin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tambah kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"id_kategori\", pm.response.json().data.id_kategori);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ket_kategori\": \"Papan Tulis\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/kategori",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kategori"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tambah kategori dobel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ket_kategori\": \"Papan Tulis\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/kategori",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kategori"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ubah kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ket_kategori\": \"Papan Tulis Kaca\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/kategori/{{id_kategori}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kategori",
+                "{{id_kategori}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hapus kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kategori/{{id_kategori}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kategori",
+                "{{id_kategori}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Admin mengelola siswa",
+      "item": [
+        {
+          "name": "Login admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password_admin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/admin",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login",
+                "admin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daftar siswa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/siswa?",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "siswa"
+              ],
+              "query": [
+                {
+                  "key": "cari",
+                  "value": "RPL",
+                  "description": "Potongan NIS, nama, atau kelas",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tambah siswa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nis\": \"0051234599\",\n  \"nama\": \"Fajar Hidayat\",\n  \"kelas\": \"XI TKJ 2\",\n  \"password\": \"siswa123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/siswa",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "siswa"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ubah siswa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Fajar Hidayat\",\n  \"kelas\": \"XII TKJ 2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/siswa/0051234599",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "siswa",
+                "0051234599"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hapus siswa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/siswa/0051234599",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "siswa",
+                "0051234599"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hapus siswa yang punya aspirasi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/siswa/{{nis}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "siswa",
+                "{{nis}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
