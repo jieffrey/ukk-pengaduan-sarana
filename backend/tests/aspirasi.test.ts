@@ -3,7 +3,7 @@ import { readdir, rm } from "node:fs/promises";
 import { app } from "../src/app";
 import { env } from "../src/config/env";
 import { sql } from "../src/db/client";
-import { cookieLogin, isiAkunTes, panggil } from "./bantu";
+import { cookieLogin, denganHistoriGagal, isiAkunTes, panggil } from "./bantu";
 
 const admin = await cookieLogin("admin", "1");
 const ani = await cookieLogin("siswa", "0011");
@@ -142,25 +142,16 @@ describe("kirim aspirasi", () => {
   });
 
   test("kalau histori gagal disimpan, semuanya dibatalkan dan fotonya dihapus", async () => {
-    await sql`
-      CREATE FUNCTION tes_gagal() RETURNS trigger LANGUAGE plpgsql
-      AS $$ BEGIN RAISE EXCEPTION 'sengaja digagalkan test'; END $$
-    `;
-    await sql`
-      CREATE TRIGGER tes_gagal BEFORE INSERT ON histori_aspirasi EXECUTE FUNCTION tes_gagal()
-    `;
-    try {
+    await denganHistoriGagal(async () => {
       const { status, isi } = await panggil("POST", "/aspirasi", {
         cookie: ani,
         form: form({ foto: file(PNG) }),
       });
       expect(status).toBe(500);
       expect(isi).toEqual({ message: "Terjadi kesalahan di server" });
-      expect(await jumlahBaris()).toEqual({ input: 0, aspirasi: 0, histori: 0 });
-      expect(await daftarFoto()).toEqual([]);
-    } finally {
-      await sql`DROP FUNCTION tes_gagal CASCADE`;
-    }
+    });
+    expect(await jumlahBaris()).toEqual({ input: 0, aspirasi: 0, histori: 0 });
+    expect(await daftarFoto()).toEqual([]);
   });
 
   test("belum login dibalas 401, admin dibalas 403, akun yang sudah dihapus dibalas 401", async () => {
