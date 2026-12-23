@@ -30,7 +30,9 @@ export function teksOpsional(nilai: unknown, label: string, maks: number): strin
   if (nilai === undefined || nilai === null) return "";
   if (typeof nilai !== "string") throw inputSalah(`${label} harus berupa teks`);
 
-  const teks = nilai.trim();
+  // Browser mengirim baris baru sebagai \r\n. Tanpa ini tiap baris terhitung dua karakter, dan teks
+  // yang pas di batas maksimal menurut form ditolak di sini.
+  const teks = nilai.replaceAll("\r\n", "\n").trim();
   if (teks.length > maks) throw inputSalah(`${label} maksimal ${maks} karakter`);
   // PostgreSQL menolak karakter NUL di dalam teks.
   if (teks.includes("\0")) throw inputSalah(`${label} berisi karakter yang tidak didukung`);

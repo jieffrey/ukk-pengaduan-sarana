@@ -119,6 +119,18 @@ describe("kirim aspirasi", () => {
     expect(await kirim(batas * 2)).toBe(413);
   });
 
+  test("baris baru dari browser dihitung satu karakter", async () => {
+    const ket = `${"x".repeat(249)}\n${"y".repeat(250)}`;
+    expect(ket).toHaveLength(500);
+    const { status } = await panggil("POST", "/aspirasi", {
+      cookie: ani,
+      form: form({ ket: ket.replace("\n", "\r\n") }),
+    });
+    expect(status).toBe(201);
+    const [baris] = await sql`SELECT ket FROM input_aspirasi`;
+    expect(baris?.ket).toBe(ket);
+  });
+
   test("input salah dibalas 400", async () => {
     const salah: IsiForm[] = [
       { id_kategori: null },
