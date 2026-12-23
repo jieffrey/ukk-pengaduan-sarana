@@ -42,3 +42,14 @@ export type DaftarAspirasi = {
 };
 
 export type Siswa = { nis: string; nama: string; kelas: string };
+
+export type Dashboard = {
+  /** Bulan yang dihitung, berformat YYYY-MM. */
+  bulan: string;
+  per_status: { status: Status; jumlah: number }[];
+  per_kategori: { id_kategori: number; ket_kategori: string; jumlah: number }[];
+  menunggu_terlama: Pick<
+    Aspirasi,
+    "id_aspirasi" | "lokasi" | "ket_kategori" | "nama_siswa" | "dibuat_pada"
+  >[];
+};
