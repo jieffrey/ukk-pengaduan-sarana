@@ -3,7 +3,10 @@ import { DaftarTautan, Navigasi } from "@/components/navigasi";
 import { TombolKeluar } from "@/features/auth/tombol-keluar";
 import { wajibRole } from "@/lib/api-server";
 
-const MENU = [{ href: "/admin", label: "Dashboard" }];
+const MENU = [
+  { href: "/admin", label: "Dashboard" },
+  { href: "/admin/aspirasi", label: "Aspirasi" },
+];
 const KELAS_MENU = "flex flex-wrap gap-1 lg:flex-col";
 
 async function NamaAdmin() {
