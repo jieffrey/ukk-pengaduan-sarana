@@ -59,7 +59,8 @@ cp backend/.env.example backend/.env
 cp web/.env.example web/.env
 ```
 
-Buka `backend/.env`, lalu ganti `ganti_password` dengan password PostgreSQL.
+Buka `backend/.env`, ganti `ganti_password` dengan password PostgreSQL, dan isi
+`JWT_SECRET` dengan teks acak.
 Isi `web/.env` sudah cocok kalau backend memakai port 4000.
 
 File `.env` tidak ikut ter-commit.

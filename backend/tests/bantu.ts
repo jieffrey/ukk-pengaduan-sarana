@@ -1,4 +1,7 @@
+import { app } from "../src/app";
 import { sql } from "../src/db/client";
+import { buatToken, type Role } from "../src/lib/token";
+import { NAMA_COOKIE } from "../src/middleware/wajib-login";
 
 /** Mengosongkan semua tabel data. Menolak jalan di database yang namanya tidak berakhiran _test. */
 export async function kosongkanDatabase(): Promise<void> {
@@ -9,4 +12,40 @@ export async function kosongkanDatabase(): Promise<void> {
   await sql`
     TRUNCATE histori_aspirasi, aspirasi, input_aspirasi, kategori, siswa, admin RESTART IDENTITY
   `;
+}
+
+export const PASSWORD_TES = "rahasia123";
+// Dihitung sekali karena hash password sengaja lambat.
+const HASH_TES = await Bun.password.hash(PASSWORD_TES);
+
+/** Mengisi 1 admin (id 1) dan 2 siswa (NIS 0011 dan 0022) dengan password PASSWORD_TES. */
+export async function isiAkunTes(): Promise<void> {
+  await kosongkanDatabase();
+  await sql`
+    INSERT INTO admin (username, nama, password) VALUES ('petugas', 'Petugas Tes', ${HASH_TES})
+  `;
+  await sql`
+    INSERT INTO siswa (nis, nama, kelas, password)
+    VALUES ('0011', 'Ani', 'X RPL', ${HASH_TES}), ('0022', 'Budi', 'XI TKJ', ${HASH_TES})
+  `;
+}
+
+/** Membuat header Cookie untuk pengguna yang sudah login. */
+export async function cookieLogin(role: Role, id: string): Promise<string> {
+  return `${NAMA_COOKIE}=${await buatToken({ role, id })}`;
+}
+
+type Opsi = { cookie?: string; json?: unknown; form?: FormData };
+
+/** Memanggil API tanpa membuka port. Output: status, body JSON, dan header. */
+export async function panggil(method: string, path: string, opsi: Opsi = {}) {
+  const headers = new Headers();
+  if (opsi.cookie) headers.set("Cookie", opsi.cookie);
+  if (opsi.json !== undefined) headers.set("Content-Type", "application/json");
+  const body = opsi.form ?? (opsi.json !== undefined ? JSON.stringify(opsi.json) : undefined);
+
+  const res = await app.request(`/api/v1${path}`, { method, headers, body });
+  // biome-ignore lint/suspicious/noExplicitAny: isi response diperiksa langsung oleh tiap test.
+  const isi: any = await res.json();
+  return { status: res.status, isi, headers: res.headers };
 }
