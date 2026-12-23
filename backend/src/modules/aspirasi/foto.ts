@@ -3,7 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import { env } from "../../config/env";
 import { inputSalah } from "../../lib/validasi";
 
-export const UKURAN_FOTO_MAKS = 5 * 1024 * 1024;
+export const UKURAN_FOTO_MAKS = 8 * 1024 * 1024;
 
 const TIPE_FOTO = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
 type Ekstensi = keyof typeof TIPE_FOTO;
@@ -25,7 +25,7 @@ export function kenaliFoto(isi: Uint8Array): Ekstensi | null {
 
 /** Membuat error 413 untuk foto yang terlalu besar. Output: HTTPException untuk di-throw. */
 export function fotoTerlaluBesar(): HTTPException {
-  return new HTTPException(413, { message: "Foto maksimal 5 MB. Pilih foto yang lebih kecil" });
+  return new HTTPException(413, { message: "Foto maksimal 8 MB. Pilih foto yang lebih kecil" });
 }
 
 /**

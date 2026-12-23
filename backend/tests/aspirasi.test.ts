@@ -106,14 +106,14 @@ describe("kirim aspirasi", () => {
     expect(await jumlahBaris()).toEqual({ input: 0, aspirasi: 0, histori: 0 });
   });
 
-  test("batas ukuran foto tepat 5 MB", async () => {
+  test("batas ukuran foto tepat 8 MB", async () => {
     const kirim = async (ukuran: number) => {
       const isi = new Uint8Array(ukuran);
       isi.set(PNG);
       const foto = new File([isi], "besar.png");
       return (await panggil("POST", "/aspirasi", { cookie: ani, form: form({ foto }) })).status;
     };
-    const batas = 5 * 1024 * 1024;
+    const batas = 8 * 1024 * 1024;
     expect(await kirim(batas)).toBe(201);
     expect(await kirim(batas + 1)).toBe(413);
     expect(await kirim(batas * 2)).toBe(413);
