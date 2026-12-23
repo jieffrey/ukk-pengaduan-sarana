@@ -98,6 +98,13 @@ describe("siswa", () => {
     }
   });
 
+  test("karakter NUL ditolak, tidak sampai membuat server error", async () => {
+    const json = { nama: "X", kelas: "X" };
+    expect((await panggil("GET", "/siswa?cari=%00", { cookie: admin })).status).toBe(400);
+    expect((await panggil("PUT", "/siswa/%00", { cookie: admin, json })).status).toBe(404);
+    expect((await panggil("DELETE", "/siswa/%00", { cookie: admin })).status).toBe(404);
+  });
+
   test("belum login dibalas 401, siswa dibalas 403", async () => {
     for (const [method, path] of [
       ["GET", "/siswa"],

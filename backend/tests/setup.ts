@@ -11,6 +11,7 @@ if (!namaDatabase.endsWith("_test")) {
 // Diisi sebelum client database dimuat, supaya test tidak pernah menyentuh database asli.
 process.env.DATABASE_URL = url;
 process.env.JWT_SECRET = "kunci-khusus-test-bukan-untuk-dipakai-asli";
+process.env.UPLOAD_DIR = `${import.meta.dir}/../uploads/test`;
 
 const { sql } = await import("../src/db/client");
 const { jalankanMigrasi } = await import("../src/db/migrate");
