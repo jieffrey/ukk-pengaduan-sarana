@@ -5,3 +5,23 @@ export type Role = "siswa" | "admin";
 export type Akun =
   | { role: "siswa"; nis: string; nama: string; kelas: string }
   | { role: "admin"; id_admin: number; username: string; nama: string };
+
+export type Kategori = { id_kategori: number; ket_kategori: string };
+
+export type Status = "Menunggu" | "Proses" | "Selesai";
+
+export type Aspirasi = {
+  id_aspirasi: number;
+  nis: string;
+  nama_siswa: string;
+  kelas: string;
+  id_kategori: number;
+  ket_kategori: string;
+  lokasi: string;
+  ket: string;
+  ada_foto: boolean;
+  dibuat_pada: string;
+  status: Status;
+  feedback: string | null;
+  diperbarui_pada: string;
+};
