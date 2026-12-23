@@ -1,5 +1,42 @@
 @import "tailwindcss";
 
+/*
+ * Semua warna aplikasi ada di sini. Ganti nilainya untuk mengubah tampilan seluruh halaman.
+ * Akhiran -muda dipakai sebagai latar, pasangannya dipakai sebagai teks di atasnya.
+ */
+@theme {
+  /* Warna bawaan Tailwind dimatikan, supaya tidak ada warna yang dipakai di luar daftar ini. */
+  --color-*: initial;
+
+  --color-latar: #f7f8f6;
+  --color-permukaan: #ffffff;
+  --color-teks: #1b2420;
+  --color-redup: #56615b;
+  --color-garis: #d9ded9;
+  --color-garis-tegas: #87928b;
+
+  --color-utama: #1f4b3f;
+  --color-utama-gelap: #16372e;
+  --color-utama-muda: #e6eeea;
+
+  --color-menunggu: #7a5200;
+  --color-menunggu-muda: #fbf1d9;
+  --color-proses: #1f5796;
+  --color-proses-muda: #e5eef8;
+  --color-selesai: #1e6b3c;
+  --color-selesai-muda: #e3f2e8;
+
+  --color-bahaya: #a12a22;
+  --color-bahaya-muda: #fbe9e7;
+}
+
 @theme inline {
   --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-utama);
+    outline-offset: 2px;
+  }
 }
