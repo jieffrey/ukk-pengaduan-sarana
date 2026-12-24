@@ -16,16 +16,19 @@ async function ambilLaporanAktif(idRuangan: number) {
   };
 }
 
-/** Lembar bawah di denah siswa: laporan aktif di ruangan yang dipilih, dan tombol lapor. */
+/** Lembar bawah di denah siswa, atau panel di sampingnya di layar lebar: laporan aktif di ruangan yang dipilih, dan tombol lapor. */
 export async function LembarRuangan({ ruangan }: { ruangan: RuanganDenah }) {
   const laporan = ruangan.status ? await ambilLaporanAktif(ruangan.id_ruangan) : null;
   return (
     <section
       key={ruangan.id_ruangan}
       aria-label="Ruangan yang dipilih"
-      className="-mx-4.5 -mb-28 flex animate-in flex-col gap-3.5 rounded-t-xl border-t bg-permukaan px-4.5 pt-2.5 pb-28 shadow-lembar duration-200 slide-in-from-bottom-4"
+      className="-mx-4.5 -mb-28 flex animate-in flex-col gap-3.5 rounded-t-xl border-t bg-permukaan px-4.5 pt-2.5 pb-28 shadow-lembar duration-200 slide-in-from-bottom-4 md:m-0 md:rounded-xl md:border md:p-5.5 md:shadow-none"
     >
-      <span aria-hidden="true" className="h-1 w-9 self-center rounded-full bg-garis-tombol" />
+      <span
+        aria-hidden="true"
+        className="h-1 w-9 self-center rounded-full bg-garis-tombol md:hidden"
+      />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="max-w-full text-lg leading-snug font-semibold wrap-anywhere">
           {ruangan.nama}
@@ -59,7 +62,7 @@ export async function LembarRuangan({ ruangan }: { ruangan: RuanganDenah }) {
       )}
       <Link
         href={`/siswa/lapor?ruangan=${ruangan.id_ruangan}`}
-        className={buttonVariants({ className: "min-h-13 text-[15px]" })}
+        className={buttonVariants({ className: "min-h-13 text-[15px] lg:mt-auto" })}
       >
         {laporan ? "Lapor kerusakan lain" : "Lapor kerusakan"}
       </Link>
