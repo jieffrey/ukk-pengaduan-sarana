@@ -39,12 +39,13 @@ export async function perbaruiAspirasi(
 
 /**
  * Menambah satu baris jejak perubahan.
- * Input: transaksi, id_aspirasi, id_admin, status saat itu, dan catatan. Output: baris histori.
+ * Input: transaksi, id_aspirasi, id_admin (null kalau dari siswa), status saat itu, dan catatan.
+ * Output: baris histori.
  */
 export async function tambahHistori(
   tx: TransactionSql,
   idAspirasi: number,
-  idAdmin: number,
+  idAdmin: number | null,
   status: Status,
   catatan: string | null,
 ) {

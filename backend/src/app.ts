@@ -7,6 +7,7 @@ import { dukunganRoutes } from "./modules/dukungan/dukungan.routes";
 import { healthRoutes } from "./modules/health/health.routes";
 import { historiRoutes } from "./modules/histori/histori.routes";
 import { kategoriRoutes } from "./modules/kategori/kategori.routes";
+import { penilaianRoutes } from "./modules/penilaian/penilaian.routes";
 import { ruanganRoutes } from "./modules/ruangan/ruangan.routes";
 import { siswaRoutes } from "./modules/siswa/siswa.routes";
 import { umpanBalikRoutes } from "./modules/umpan-balik/umpan-balik.routes";
@@ -21,6 +22,7 @@ app.route("/ruangan", ruanganRoutes);
 app.route("/aspirasi", aspirasiRoutes);
 app.route("/aspirasi", dukunganRoutes);
 app.route("/aspirasi", umpanBalikRoutes);
+app.route("/aspirasi", penilaianRoutes);
 app.route("/aspirasi", historiRoutes);
 app.route("/dashboard", dashboardRoutes);
 
