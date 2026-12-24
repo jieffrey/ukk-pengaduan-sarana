@@ -18,10 +18,23 @@ menyimpan histori penanganannya.
 
 Tidak ada pendaftaran mandiri. Akun siswa dibuat oleh admin.
 
+Orang yang membuka web sebelum login disebut **pengunjung**. Dia hanya melihat
+halaman depan (landing), dan tidak bisa membaca data sekolah.
+
 Web siswa punya fitur yang sama dengan aplikasi HP. Gunanya sebagai cadangan
 kalau aplikasi HP tidak bisa dipakai.
 
 ## Kebutuhan fungsional
+
+### Pengunjung
+
+| Kode | Kebutuhan                                                                           |
+| ---- | ----------------------------------------------------------------------------------- |
+| P1   | Membaca kegunaan aplikasi di halaman depan web, lalu masuk dari sana                |
+| P2   | Mencoba menekan ruangan di denah contoh                                             |
+| P3   | Mengikuti perjalanan satu laporan: Menunggu, Diproses, lalu dinilai oleh pelapornya |
+| P4   | Mencoba tombol "Saya juga" di contoh laporan                                        |
+| P5   | Melihat tampilan aplikasi siswa dan admin, dan membaca jawaban pertanyaan yang umum |
 
 ### Siswa
 
@@ -37,6 +50,7 @@ kalau aplikasi HP tidak bisa dipakai.
 | S8   | Ikut mendukung aspirasi siswa lain lewat tombol "Saya juga", supaya tidak ada laporan dobel |
 | S9   | Menilai hasil perbaikan: "Sudah beres" atau "Masih rusak"                                   |
 | S10  | Menerima kabar perubahan pada aspirasi miliknya dan yang dia dukung                         |
+| S11  | Melihat pengenalan tiga langkah saat aplikasi HP pertama dibuka, dan membukanya dari Akun   |
 
 ### Admin
 
@@ -63,6 +77,10 @@ kalau aplikasi HP tidak bisa dipakai.
 - Halaman siswa nyaman dipakai di layar 360px.
 - Pencarian aspirasi memakai index database.
 - Halaman admin memperbarui datanya sendiri kalau ada laporan baru.
+- Halaman depan tetap tampil walaupun backend mati, dan isinya tetap lengkap
+  tanpa JavaScript.
+- Kalau pengguna meminta gerakan dikurangi, halaman depan dan pengenalan langsung
+  menampilkan keadaan akhirnya.
 
 ## Aturan bisnis
 
@@ -126,6 +144,19 @@ Di database nilainya `Proses`, di tampilan tertulis **Diproses**.
 19. Nama ruangan tidak boleh dobel dalam satu gedung.
 20. Batas hari dan bulan mengikuti zona waktu Asia/Jakarta (WIB).
 
+### Halaman depan dan pengenalan
+
+21. Pengguna web yang sudah login tidak melihat halaman depan. Dia langsung
+    diarahkan ke beranda sesuai role-nya.
+22. Halaman depan terbuka untuk umum, jadi isinya data contoh yang tetap. Tidak
+    ada data yang diambil dari database, dan tidak ada yang terkirim saat
+    contohnya ditekan.
+23. Pengenalan di HP muncul sekali, hanya untuk siswa yang belum masuk. Menekan
+    "Lewati" atau "Masuk" menandainya sudah dilihat.
+24. Kalau penanda itu gagal dibaca, aplikasi langsung membuka halaman masuk.
+    Pengenalan tidak boleh menahan siswa yang mau melapor.
+25. Dari Akun, pengenalan bisa dibuka lagi kapan saja tanpa keluar dari akun.
+
 ## Metode pengembangan
 
 Memakai **Waterfall**. Kebutuhannya sudah ditentukan di awal, dan pengerjanya
@@ -139,6 +170,8 @@ satu orang, jadi tahap yang berurutan cukup.
 | Pengujian    | Test otomatis backend dan uji alur tiap aplikasi    | `docs/pengujian.md`, `docs/debugging.md`                |
 | Pemeliharaan | Memperbaiki bug yang ditemukan saat pengujian       | Commit perbaikan                                        |
 
-Tahapan ini dijalankan dua kali. Putaran pertama menghasilkan versi 1.0 dengan
-semua fitur yang diminta soal. Putaran kedua menambah denah, "Saya juga",
-penilaian, kabar, dan aplikasi HP, dimulai lagi dari analisis.
+Tahapan ini dijalankan tiga kali, dan tiap putaran dimulai lagi dari analisis:
+
+1. Versi 1.0 dengan semua fitur yang diminta soal.
+2. Denah, "Saya juga", penilaian, kabar, dan aplikasi HP.
+3. Halaman depan web dan pengenalan di aplikasi HP.

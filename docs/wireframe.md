@@ -16,7 +16,49 @@ memakai gaya yang sama.
 | Bayangan     | Hanya untuk menu pil, lembar bawah, dan pilihan aktif di tombol pilihan                                                   |
 | Status       | Selalu memakai teks. Menunggu kuning, Diproses biru, Selesai hijau                                                        |
 | Animasi      | Memilih ruangan, membuka lembar bawah, dan pindah halaman. Di bawah 250 ms, mati kalau pengguna meminta gerakan dikurangi |
+| Warna bidang | Di halaman depan dan pengenalan, seluruh bidang layar memakai warna status: kuning menunggu, biru diproses, putih aman    |
 | Sumber warna | Semua warna berupa token: `web/src/app/globals.css` dan `mobile/src/lib/warna.ts`                                         |
+
+## Halaman depan (web)
+
+Alamatnya `/`, untuk pengunjung yang belum login. Gambar utamanya denah lantai 3
+Gedung 1 dari `gambarDenah`, dengan data contoh yang tetap.
+
+```
+| BIRU TUA                                                         |
+| Pengaduan Sarana              Cara kerja   Tanya jawab   [Masuk] |
+|                                                                  |
+| Ada yang                          /\                             |
+| rusak?                      /  22    23  \                       |
+| Tunjuk                 /   denah lantai 3    \                   |
+| ruangannya.                 \    12    13  /                     |
+| Pilih ruangan di denah...         \/                             |
+| [Lapor sekarang]  Lihat cara kerjanya   Coba tekan satu ruangan  |
+|------------------------------------------------------------------|
+| KUNING   Kamu lapor Ruang 22.         denah yang sama, 22 kuning |
+| BIRU     Petugas menanganinya.        denah yang sama, 22 biru   |
+| PUTIH    Kamu yang memastikan.        denah yang sama, 22 putih  |
+|          [Sudah beres] [Masih rusak]                             |
+|------------------------------------------------------------------|
+| KUNING   AC yang sama tidak perlu dilaporkan lima kali.          |
+|          AC, Ruang 9, 4 siswa lain             [Saya juga]       |
+|------------------------------------------------------------------|
+| PUTIH    Tampilan denah admin, dengan aplikasi HP di depannya    |
+|          Tanya jawab                                             |
+|------------------------------------------------------------------|
+| BIRU     Ruangan mana yang rusak hari ini?   [Lapor sekarang]    |
+| Pengaduan Sarana   Masuk   Proyek UKK siswa SMK Taruna Bhakti    |
+```
+
+- Dari layar pertama sampai bab ketiga, denahnya diam di tempat yang sama. Yang
+  bergerak adalah bidang warnanya, naik dari bawah mengikuti guliran.
+- Di HP, denah menempel di bagian atas layar dan tulisannya lewat di bawahnya.
+  Navigasinya cukup nama aplikasi dan Masuk.
+- Menekan ruangan di layar pertama membuatnya terangkat dan kuning, lalu muncul
+  keterangan pendek di dekatnya, contoh "Ruang 22, menunggu petugas".
+- "Masih rusak" di bab ketiga membuat ruangan dan bidangnya kuning lagi.
+- Kalau gerakan dikurangi atau layarnya terlalu pendek, denah tidak ditahan. Tiap
+  bab tampil berurutan dengan denahnya sendiri.
 
 ## Admin (web)
 
@@ -111,7 +153,8 @@ Form tambah dan ubah muncul di dialog. Hapus selalu meminta konfirmasi.
 | Kabar   | `/kabar`         | `/siswa/kabar`         | Perubahan dari admin                                 |
 | Akun    | `/akun`          | `/siswa/akun`          | Nama, NIS, kelas, dan tombol keluar                  |
 
-Menu bawah berbentuk pil: Beranda, Denah, Riwayat, Akun.
+Menu bawah berbentuk pil: Beranda, Denah, Riwayat, Akun. Di aplikasi HP, Akun
+punya satu baris tambahan: "Lihat pengenalan".
 
 | Beranda                                   | Denah                                 |
 | ----------------------------------------- | ------------------------------------- |
@@ -147,10 +190,41 @@ Dua hal di gambar yang sengaja dibuat berbeda di aplikasi:
 
 Tanda bulat menunjukkan kabar yang belum dibaca.
 
+### Pengenalan (aplikasi HP)
+
+Alamatnya `/pengenalan`. Muncul sekali sebelum login, dan bisa dibuka lagi dari
+Akun.
+
+```
++------------------+  +------------------+  +------------------+
+| BIRU TUA         |  | KUNING           |  | BIRU             |
+|           Lewati |  |           Lewati |  |                  |
+|       /\         |  |       /\         |  |       /\         |
+|   /  denah   \   |  |   / 22 kuning \  |  |   /  22 biru  \  |
+|       \/         |  |       \/         |  |       \/         |
+|                  |  |                  |  |                  |
+| Tunjuk           |  | Kirim, atau ikut |  | Pantau sampai    |
+| ruangannya.      |  | Saya juga.       |  | beres.           |
+| penjelasan       |  | penjelasan       |  | penjelasan       |
+| === --- ---      |  | --- === ---      |  | --- --- ===      |
+| [    Lanjut    ] |  | [    Lanjut    ] |  | [    Masuk     ] |
++------------------+  +------------------+  +------------------+
+```
+
+- Denahnya satu dan tidak berpindah. Yang berganti adalah warna layar, keadaan
+  ruangan, dan tulisannya.
+- Di langkah pertama ruangannya bisa ditekan. Kalau dilewati, contohnya Ruang 22.
+- Pindah langkah dengan menggeser layar atau menekan "Lanjut". Tombol kembali
+  Android mundur satu langkah.
+- Kalau dibuka dari Akun, tombol terakhirnya "Selesai" dan kembali ke Akun.
+- Di layar kecil atau saat huruf HP diperbesar, denahnya yang mengecil, bukan
+  tulisannya.
+
 ## Login
 
 ```
 +--------------------------------+
+| < Halaman awal                 |
 | Pengaduan Sarana               |
 |                                |
 | [ Siswa      |      Admin    ] |
@@ -164,8 +238,8 @@ Tanda bulat menunjukkan kabar yang belum dibaca.
 +--------------------------------+
 ```
 
-Pilihan role hanya ada di web. Label NIS berganti menjadi Username saat Admin
-dipilih. Pesan gagal muncul di atas tombol.
+Pilihan role dan tautan ke halaman awal hanya ada di web. Label NIS berganti
+menjadi Username saat Admin dipilih. Pesan gagal muncul di atas tombol.
 
-`/` di web mengarahkan ke halaman sesuai role, atau ke `/login` kalau belum
-login.
+Pengguna yang sudah login dan membuka `/` atau `/login` di web diarahkan ke
+beranda sesuai role-nya.
