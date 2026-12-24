@@ -18,10 +18,11 @@
 1. Jalankan backend dan isi data demo (`bun run seed`).
 2. Di Postman, pilih Import, lalu pilih
    `postman/pengaduan-sarana.postman_collection.json`.
-3. Jalankan request dari atas ke bawah. Cookie login disimpan otomatis.
+3. Jalankan request dari atas ke bawah. Cookie login dan id yang dibutuhkan
+   request berikutnya disimpan otomatis.
 
 Folder "Siswa mengirim aspirasi" menambah satu aspirasi ke database setiap kali
-dijalankan.
+dijalankan. Kategori, siswa, dan ruangan yang dibuat dihapus lagi.
 
 ## Memulihkan database.sql
 
@@ -48,6 +49,9 @@ Jalankan dari folder utama project di Git Bash:
 pg_dump -h localhost -U postgres --no-owner --no-privileges --column-inserts --encoding=UTF8 pengaduan_sarana > docs/database.sql
 sed -i -E '/^SET transaction_timeout/d; /^\\(un)?restrict /d' docs/database.sql
 ```
+
+Laporan yang dibuat sendiri ikut terekspor, tapi fotonya tidak. File di repository
+ini diekspor dari database baru yang hanya berisi data demo.
 
 Baris kedua wajib dijalankan setiap kali export ulang. `pg_dump` versi 17 ke atas
 menulis `SET transaction_timeout`, yang ditolak PostgreSQL 16 ke bawah. Baris
