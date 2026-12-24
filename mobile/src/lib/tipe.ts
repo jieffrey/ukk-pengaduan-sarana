@@ -49,6 +49,7 @@ export type AspirasiSekitar = Pick<
   | "id_kategori"
   | "ket_kategori"
   | "ket"
+  | "dibuat_pada"
   | "jumlah_dukungan"
 > & { status: Exclude<Status, "Selesai">; sudah_ikut: boolean };
 

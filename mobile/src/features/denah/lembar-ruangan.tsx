@@ -7,25 +7,11 @@ import { LabelStatus } from "@/components/label-status";
 import { KeadaanMuat } from "@/components/pesan";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import { ambilLaporanAktif } from "@/features/aspirasi/laporan-aktif";
 import { BarisRuangan } from "@/features/dukungan/baris-dukungan";
 import { useMuat } from "@/hooks/use-muat";
-import { panggil } from "@/lib/api";
-import type { Aspirasi, AspirasiSekitar, DaftarAspirasi, RuanganDenah } from "@/lib/tipe";
+import type { Aspirasi, RuanganDenah } from "@/lib/tipe";
 import { bayangan } from "@/lib/warna";
-
-async function ambilLaporanAktif(idRuangan: number) {
-  const [saya, sekitar] = await Promise.all([
-    panggil<DaftarAspirasi>("GET", "/aspirasi/saya?per_halaman=100"),
-    panggil<{ data: AspirasiSekitar[] }>(
-      "GET",
-      `/aspirasi/sekitar?id_ruangan=${idRuangan}&per_halaman=100`,
-    ),
-  ]);
-  return {
-    milikSaya: saya.data.filter((a) => a.id_ruangan === idRuangan && a.status !== "Selesai"),
-    milikSiswaLain: sekitar.data,
-  };
-}
 
 function BarisSaya({ aspirasi }: { aspirasi: Aspirasi }) {
   return (
