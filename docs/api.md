@@ -288,7 +288,7 @@ satu. Ruangan baru masuk ke urutan terakhir.
 Response 201 berisi ruangan yang tersimpan. Response 409 menyebut nama yang dobel:
 
 ```json
-{ "message": "Lab RPL sudah ada di Gedung 1. Pakai nama lain" }
+{ "message": "Lab RPL sudah ada di Gedung 1. Ganti nama atau nomornya" }
 ```
 
 ### POST /ruangan/kelas
@@ -303,7 +303,9 @@ Response 201 berisi daftar ruangan baru, bernama `Ruang 28` dan `Ruang 29`. Kala
 satu nomor saja sudah ada, tidak ada yang disimpan:
 
 ```json
-{ "message": "Ruang 28, Ruang 29 sudah ada di Gedung 1. Ganti nomornya" }
+{
+  "message": "Ruang 28, Ruang 29 sudah ada di Gedung 1. Ganti nama atau nomornya"
+}
 ```
 
 ### POST /ruangan/lorong
@@ -320,7 +322,8 @@ Response 201 berisi petak lorong yang baru.
 { "nama": "Perpustakaan Baru", "label": "Perpus" }
 ```
 
-`lokasi` di aspirasi yang sudah terkirim tidak ikut berubah.
+`lokasi` di aspirasi yang sudah terkirim tidak ikut berubah. Lorong yang diberi
+nama berubah jadi ruangan biasa.
 
 ### PATCH /ruangan/:id/urutan
 
