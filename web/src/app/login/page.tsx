@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { TautanKembali } from "@/components/tautan-kembali";
 import { FormLogin } from "@/features/auth/form-login";
 import { ambilAkun, BERANDA } from "@/lib/api-server";
 
@@ -21,7 +22,8 @@ export default function HalamanLogin() {
         <LewatiKalauSudahMasuk />
       </Suspense>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Pengaduan Sarana</h1>
+        <TautanKembali href="/" teks="Halaman awal" />
+        <h1 className="mt-2 text-2xl font-bold tracking-tight">Pengaduan Sarana</h1>
         <p className="mt-1 text-redup">
           Laporkan sarana sekolah yang rusak, lalu pantau perbaikannya.
         </p>

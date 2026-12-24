@@ -14,7 +14,11 @@ const WARNA: Record<"aman" | "Menunggu" | "Proses", Record<Muka, string>> = {
   Proses: { atas: "fill-proses", depan: "fill-proses-depan", samping: "fill-proses-samping" },
 };
 
-function warnaBidang(muka: Muka, ruangan: RuanganDenah | null): string {
+/** Warna satu bidang. Input: muka balok dan ruangannya, atau null untuk atap. Output: kelas warna. */
+export function warnaBidang(
+  muka: Muka,
+  ruangan: Pick<RuanganDenah, "status" | "datar" | "sisi"> | null,
+): string {
   if (ruangan?.status) return WARNA[ruangan.status][muka];
   // Atap sisi yang tidak sampai ke lantai ini.
   if (!ruangan) return muka === "atas" ? "fill-lembut" : WARNA.aman[muka];
@@ -22,8 +26,8 @@ function warnaBidang(muka: Muka, ruangan: RuanganDenah | null): string {
   return WARNA.aman[muka];
 }
 
-// Satu balok terdiri dari beberapa bidang yang berurutan. Digabung supaya jadi satu tautan.
-function gabungPerRuangan(bidang: Bidang[]): Bidang[][] {
+/** Mengumpulkan bidang yang berurutan dari ruangan yang sama, supaya satu balok jadi satu tautan. */
+export function gabungPerRuangan(bidang: Bidang[]): Bidang[][] {
   const hasil: Bidang[][] = [];
   for (const satu of bidang) {
     const sebelumnya = hasil.at(-1);
