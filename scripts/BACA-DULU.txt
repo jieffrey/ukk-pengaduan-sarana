@@ -5,8 +5,8 @@ ISI PAKET
 
   1-kode-program       Backend, web, aplikasi HP, dan server tebakan kategori
   2-database           database.sql, berisi tabel dan data demo
-  3-dokumentasi        Mulai dari README.md, lalu deskripsi.md
-  4-laporan-evaluasi   evaluasi.md
+  3-dokumentasi        Dokumentasi.docx. Sumber dan dokumen lainnya mulai dari README.md
+  4-laporan-evaluasi   Laporan Evaluasi.docx
 
 YANG HARUS TERPASANG
 
