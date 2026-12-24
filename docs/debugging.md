@@ -5,37 +5,39 @@ Detail tiap perbaikan bisa dilihat dengan `git show <commit>`.
 
 ## Ringkasan
 
-| No  | Bug                                                     | Bagian  | Ditemukan lewat           | Commit               |
-| --- | ------------------------------------------------------- | ------- | ------------------------- | -------------------- |
-| 1   | `bun test` tidak selesai                                | Test    | Menjalankan test pertama  | `8c6e1ec`            |
-| 2   | Karakter NUL di alamat membuat server error 500         | Backend | Memeriksa kode sebelumnya | `fdd51e5`            |
-| 3   | Aspirasi tanpa foto ditolak                             | Backend | Test otomatis             | `34efc10`            |
-| 4   | Keterangan 500 karakter ditolak kalau berisi baris baru | Backend | Mencoba form di browser   | `89b63b0`            |
-| 5   | Umpan balik yang diketik hilang saat backend mati       | Web     | Tes browser               | `3e74e40`            |
-| 6   | Pratinjau foto rusak setelah pindah halaman             | Web     | Audit semua halaman       | `e87ad91`            |
-| 7   | Halaman error berbahasa Inggris dan menunya hilang      | Web     | Audit semua halaman       | `8a40998`, `9f768cd` |
-| 8   | Foto kosong terkirim tanpa pesan                        | Web     | Pengujian, kasus K3       | `69404d0`            |
-| 9   | Pesan sesi habis tidak menyebut cara melanjutkan        | Backend | Pengujian, kasus K4       | `99f1890`            |
-| 10  | Teks panjang tanpa spasi melebarkan halaman             | Web     | Pengujian, kasus K5       | `b8d3684`            |
-| 11  | Dialog dan data lama muncul lagi setelah tombol Back    | Web     | Tes browser               | `97ebb78`, `c7d7464` |
-| 12  | Ruangan di denah berpindah sendiri dan ketikan hilang   | Web     | Tes browser               | `156f01f`            |
-| 13  | Aplikasi HP berhenti saat dibuka di browser             | HP      | Menjalankan pertama kali  | `5baefb1`            |
-| 14  | Denah hilang setelah ruangannya jadi tombol             | HP      | Tes browser               | `ba697f0`            |
-| 15  | Ruangan yang terpilih bukan yang ditekan                | HP      | Tes browser               | `ba697f0`            |
-| 16  | Beranda HP tidak mengambil data setelah login           | HP      | Pengujian, kasus H1       | `f1eface`            |
-| 17  | Nama yang panjang terpotong di layar kecil              | Web, HP | Pengujian, kasus T3       | `aeda6cf`, `21db70f` |
-| 18  | Ruang 11 tidak bisa ditekan di halaman depan            | Web     | Tes browser               | `b11735e`            |
-| 19  | Keterangan ruangan keluar layar dan menimpa tulisan     | Web     | Tangkapan layar           | `b11735e`            |
-| 20  | Judul pengenalan patah di tengah kata                   | HP      | Tangkapan layar           | `7c54ee7`            |
-| 21  | Garis tipis di tepi denah pengenalan                    | HP      | Tangkapan layar           | `7c54ee7`            |
-| 22  | Pengenalan tidak bisa digeser dengan mouse              | HP      | Tes browser               | `7c54ee7`            |
-| 23  | Potongan huruf di samping gambar HP                     | Web     | Pemeriksaan akhir         | `11d5404`            |
-| 24  | Denah halaman depan terpotong di layar laptop           | Web     | Dipakai di laptop         | `d2eea5e`            |
-| 25  | Judul halaman depan hilang di atas denah                | Web     | Dipakai di laptop         | `dd72fe2`            |
-| 26  | Barang yang berbeda dianggap gambar kembar              | ML      | Melihat pasangan gambar   | `3b62556`            |
-| 27  | Batas ragu selalu 0                                     | ML      | Memeriksa hasil latihan   | `6da76d1`, `913c9f7` |
-| 28  | Model gagal diekspor                                    | ML      | Menjalankan pertama kali  | `0ab3904`            |
-| 29  | Keterangan tebakan terpotong di tengah kalimat          | Web     | Tangkapan layar           | `48dfa6f`            |
+| No  | Bug                                                     | Bagian  | Ditemukan lewat            | Commit               |
+| --- | ------------------------------------------------------- | ------- | -------------------------- | -------------------- |
+| 1   | `bun test` tidak selesai                                | Test    | Menjalankan test pertama   | `8c6e1ec`            |
+| 2   | Karakter NUL di alamat membuat server error 500         | Backend | Memeriksa kode sebelumnya  | `fdd51e5`            |
+| 3   | Aspirasi tanpa foto ditolak                             | Backend | Test otomatis              | `34efc10`            |
+| 4   | Keterangan 500 karakter ditolak kalau berisi baris baru | Backend | Mencoba form di browser    | `89b63b0`            |
+| 5   | Umpan balik yang diketik hilang saat backend mati       | Web     | Tes browser                | `3e74e40`            |
+| 6   | Pratinjau foto rusak setelah pindah halaman             | Web     | Audit semua halaman        | `e87ad91`            |
+| 7   | Halaman error berbahasa Inggris dan menunya hilang      | Web     | Audit semua halaman        | `8a40998`, `9f768cd` |
+| 8   | Foto kosong terkirim tanpa pesan                        | Web     | Pengujian, kasus K3        | `69404d0`            |
+| 9   | Pesan sesi habis tidak menyebut cara melanjutkan        | Backend | Pengujian, kasus K4        | `99f1890`            |
+| 10  | Teks panjang tanpa spasi melebarkan halaman             | Web     | Pengujian, kasus K5        | `b8d3684`            |
+| 11  | Dialog dan data lama muncul lagi setelah tombol Back    | Web     | Tes browser                | `97ebb78`, `c7d7464` |
+| 12  | Ruangan di denah berpindah sendiri dan ketikan hilang   | Web     | Tes browser                | `156f01f`            |
+| 13  | Aplikasi HP berhenti saat dibuka di browser             | HP      | Menjalankan pertama kali   | `5baefb1`            |
+| 14  | Denah hilang setelah ruangannya jadi tombol             | HP      | Tes browser                | `ba697f0`            |
+| 15  | Ruangan yang terpilih bukan yang ditekan                | HP      | Tes browser                | `ba697f0`            |
+| 16  | Beranda HP tidak mengambil data setelah login           | HP      | Pengujian, kasus H1        | `f1eface`            |
+| 17  | Nama yang panjang terpotong di layar kecil              | Web, HP | Pengujian, kasus T3        | `aeda6cf`, `21db70f` |
+| 18  | Ruang 11 tidak bisa ditekan di halaman depan            | Web     | Tes browser                | `b11735e`            |
+| 19  | Keterangan ruangan keluar layar dan menimpa tulisan     | Web     | Tangkapan layar            | `b11735e`            |
+| 20  | Judul pengenalan patah di tengah kata                   | HP      | Tangkapan layar            | `7c54ee7`            |
+| 21  | Garis tipis di tepi denah pengenalan                    | HP      | Tangkapan layar            | `7c54ee7`            |
+| 22  | Pengenalan tidak bisa digeser dengan mouse              | HP      | Tes browser                | `7c54ee7`            |
+| 23  | Potongan huruf di samping gambar HP                     | Web     | Pemeriksaan akhir          | `11d5404`            |
+| 24  | Denah halaman depan terpotong di layar laptop           | Web     | Dipakai di laptop          | `d2eea5e`            |
+| 25  | Judul halaman depan hilang di atas denah                | Web     | Dipakai di laptop          | `dd72fe2`            |
+| 26  | Barang yang berbeda dianggap gambar kembar              | ML      | Melihat pasangan gambar    | `3b62556`            |
+| 27  | Batas ragu selalu 0                                     | ML      | Memeriksa hasil latihan    | `6da76d1`, `913c9f7` |
+| 28  | Model gagal diekspor                                    | ML      | Menjalankan pertama kali   | `0ab3904`            |
+| 29  | Keterangan tebakan terpotong di tengah kalimat          | Web     | Tangkapan layar            | `48dfa6f`            |
+| 30  | Pesan gagal "Saya juga" tertutup tombol kirim           | Web     | Tangkapan layar            | `0d5f660`            |
+| 31  | Foto yang sama ada di data latih dan data uji           | ML      | Membandingkan sidik gambar | `2e610e4`            |
 
 Bug nomor 1, 3, 5, 11 sampai 15, 18 sampai 22, dan 26 sampai 29 diperbaiki sebelum
 kodenya di-commit, jadi commit yang ditulis sudah berisi versi yang benar.
@@ -304,3 +306,23 @@ kodenya di-commit, jadi commit yang ditulis sudah berisi versi yang benar.
   tempatnya habis.
 - **Solusi:** keterangannya diberi `inline-block`, jadi pindah ke baris kedua dalam
   keadaan utuh.
+
+## 30. Pesan gagal "Saya juga" tertutup tombol kirim
+
+- **Gejala:** di layar 360px, laporannya sudah Selesai saat siswa menekan "Saya juga"
+  di pengingat. Tidak terjadi apa-apa, padahal pesannya sebenarnya ada.
+- **Sebab:** pesannya ditaruh di bawah daftar laporan. Di layar kecil, bagian itu
+  tertutup tombol "Kirim laporan" yang selalu menempel di bawah layar.
+- **Solusi:** pesannya dipindah ke bawah judul pengingat, di atas tombol yang ditekan.
+  Aplikasi HP memakai susunan yang sama.
+
+## 31. Foto yang sama ada di data latih dan data uji
+
+- **Gejala:** 13 foto latih dan validasi ternyata mirip dengan foto uji, padahal gambar
+  kembar sudah dibuang.
+- **Sebab:** kembarannya dicari di foto asli. Beberapa foto diunggah lebih dari sekali
+  dengan zoom yang berbeda, jadi baru terlihat sama setelah dipotong ke bendanya.
+- **Solusi:** setelah dipotong, foto latih dan validasi dibandingkan sekali lagi dengan
+  foto uji, dan yang mirip dibuang. Data ujinya tidak diubah. Model yang dipakai server
+  dilatih sebelum ini, jadi catatannya ditulis di
+  [ml/README.md](../ml/README.md#cara-data-disiapkan).

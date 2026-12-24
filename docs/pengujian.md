@@ -1,8 +1,54 @@
 # Pengujian
 
-Aplikasi diuji dalam empat putaran. Putaran keempat menguji tebakan kategori dari
-foto. Putaran ketiga menguji halaman depan dan pengenalan di aplikasi HP. Putaran kedua menguji denah, "Saya juga", penilaian,
-kabar, dan aplikasi HP. Putaran pertama menguji versi 1.0.
+Aplikasi diuji dalam lima putaran, ditulis dari yang terbaru:
+
+- Putaran kelima: pengingat laporan yang sama dan laporan yang berulang
+- Putaran keempat: tebakan kategori dari foto
+- Putaran ketiga: halaman depan dan pengenalan di aplikasi HP
+- Putaran kedua: denah, "Saya juga", penilaian, kabar, dan aplikasi HP
+- Putaran pertama: versi 1.0
+
+## Putaran kelima: pengingat dan laporan berulang
+
+Dijalankan pada 24 Desember 2026 dengan data demo di database khusus pengujian. Web
+dan aplikasi HP memakai hasil build dan dibuka di Microsoft Edge dengan script
+Playwright. Semua kasus dijalankan saat sambungan ke luar komputer diblokir, dan tidak
+ada permintaan ke internet dari browser, web, backend, maupun server ML.
+
+### Pengingat di form lapor
+
+Semua kasus dijalankan di web dan aplikasi HP, di lebar 360.
+
+| No  | Kasus                          | Langkah                                                      | Hasil yang diharapkan                  | Hasil sebenarnya                                                                               | Status |
+| --- | ------------------------------ | ------------------------------------------------------------ | -------------------------------------- | ---------------------------------------------------------------------------------------------- | ------ |
+| G1  | Laporan siswa lain             | Pilih kategori yang sudah dilaporkan di ruangan itu          | Pengingat muncul                       | Tampil keterangannya, tanggal, status, dan jumlah siswanya                                     | Lolos  |
+| G2  | Ikut lewat pengingat           | Tekan Saya juga, lalu tombol kembali                         | Tersimpan, dan form tidak terbuka lagi | Denah terbuka di ruangan itu dengan tulisan Sudah ikut. Form yang dibuka lagi kosong           | Lolos  |
+| G3  | Sudah pernah ikut              | Pilih kategori yang laporannya sudah didukung                | Tidak bisa ikut dua kali               | "Kamu sudah ikut di laporan ini", tanpa tombol Saya juga                                       | Lolos  |
+| G4  | Laporan milik sendiri          | Pilih kategori yang sudah dilaporkan sendiri                 | Diarahkan ke laporannya                | "Kamu sudah melaporkan ini", dan Lihat progres membuka laporannya                              | Lolos  |
+| G5  | Beberapa laporan               | Pilih kategori yang punya tiga laporan                       | Semuanya tampil                        | Milik sendiri paling atas, lalu yang paling banyak didukung. Tombol Bukan, ini beda hanya satu | Lolos  |
+| G6  | Pengingat ditutup              | Tekan Bukan, ini beda, lalu ganti kategorinya dan kembali    | Tertutup sampai kategorinya diganti    | Isian tetap ada. Menekan kategori yang sama tidak membukanya, menggantinya membuka lagi        | Lolos  |
+| G7  | Laporan yang sudah Selesai     | Pilih kategori yang semua laporannya Selesai, lalu kirim     | Tidak ada pengingat                    | Tidak muncul, laporannya terkirim, dan laporan baru itu langsung diingatkan                    | Lolos  |
+| G8  | Selesai saat pengingat terbuka | Admin menyelesaikan laporannya, lalu siswa menekan Saya juga | Ada pesan, form tetap terbuka          | "Aspirasi ini sudah Selesai. Kalau masih rusak, kirim laporan baru", dan laporan baru terkirim | Lolos  |
+| G9  | Tanpa pengingat                | Pilih Lainnya, lalu kategori yang belum dilaporkan           | Tidak ada pengingat                    | Tidak muncul di keduanya                                                                       | Lolos  |
+| G10 | Pengingat diabaikan            | Kirim laporan saat pengingat masih terbuka                   | Tetap terkirim                         | Terkirim                                                                                       | Lolos  |
+| G11 | Kategori dari foto             | Pilih foto AC di ruangan yang AC-nya sudah dilaporkan        | Pengingat muncul                       | Kategorinya terpilih dari foto, lalu pengingatnya muncul                                       | Lolos  |
+| G12 | Data pengingat gagal diambil   | Backend dibuat membalas 500 untuk daftar laporan             | Form seperti biasa                     | Tidak ada pengingat dan tidak ada pesan                                                        | Lolos  |
+| G13 | Server ML mati                 | Pilih foto, lalu tekan kategorinya sendiri                   | Pengingat tetap muncul                 | Tidak ada tebakan dan tidak ada pesan, dan pengingatnya muncul setelah kategori ditekan        | Lolos  |
+| G14 | Pembaca layar                  | Periksa halaman saat pengingat muncul                        | Dibacakan tanpa memindah fokus         | Ada di dalam `aria-live="polite"`, dan fokus tidak berpindah                                   | Lolos  |
+
+### Laporan berulang di web admin
+
+| No  | Kasus           | Langkah                                               | Hasil yang diharapkan             | Hasil sebenarnya                                                                        | Status |
+| --- | --------------- | ----------------------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------- | ------ |
+| B1  | Detail aspirasi | Buka laporan kedua, laporan pertama, dan laporan lain | Keterangan hanya di laporan kedua | "Meja/Kursi di Ruang 7 sudah 2 kali dilaporkan dalam 6 bulan." Di dua lainnya tidak ada | Lolos  |
+| B2  | Riwayatnya      | Tekan Lihat riwayatnya                                | Daftar yang sudah disaring        | Berisi kedua laporannya                                                                 | Lolos  |
+| B3  | Panel denah     | Pilih Ruang 7 di denah, lebar 1366 dan 360            | Keterangan yang sama              | Muncul, dan halamannya tidak bergeser ke samping                                        | Lolos  |
+
+### Hasil putaran kelima
+
+17 kasus, semuanya lolos. Satu bug ditemukan dan diperbaiki sebelum putaran ini, yaitu
+[Bug 30](debugging.md#ringkasan). Bug 31 terjadi saat menyusun data untuk
+[percobaan kelas kelima](../ml/README.md#percobaan-kelas-kelima).
 
 ## Putaran keempat: tebakan kategori dari foto
 
@@ -297,16 +343,16 @@ diuji lagi di Microsoft Edge lewat port 3000, dengan `bun run start` dan
 
 ## Test otomatis
 
-Dijalankan lagi di putaran keempat, kecuali axe untuk 16 halaman, yang dijalankan di
-putaran kedua.
+Dijalankan lagi di putaran kelima. Untuk axe, yang diperiksa lagi hanya form lapor dan
+detail aspirasi admin. Hasil 16 halaman lainnya dari putaran kedua.
 
-| Test                  | Cakupan                                                                                                                                                                    | Hasil                            |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| `bun test` di backend | Migrasi, seed, login web dan HP, hak akses, validasi, ruangan, dukungan, penilaian, kabar, statistik, CSV, tebakan kategori, dan data yang tidak boleh bocor ke siswa lain | 176 lolos                        |
-| Postman lewat Newman  | Semua endpoint, termasuk yang harus ditolak                                                                                                                                | 74 request, 97 pemeriksaan lolos |
-| `pytest` di ml        | Foto tiap kelas, PNG, WebP, foto miring, saat ragu, foto rusak, bukan foto, dan foto terlalu besar                                                                         | 16 lolos                         |
-| axe (WCAG A dan AA)   | 16 halaman siswa di web dan aplikasi HP, lalu form lapor setelah ada tebakan                                                                                               | Tidak ada pelanggaran            |
-| Build tanpa internet  | Web dan aplikasi HP di-build saat semua sambungan ke luar komputer diblokir                                                                                                | Keduanya berhasil                |
+| Test                  | Cakupan                                                                                                                                                                                      | Hasil                             |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `bun test` di backend | Migrasi, seed, login web dan HP, hak akses, validasi, ruangan, dukungan, penilaian, kabar, statistik, CSV, tebakan kategori, laporan berulang, dan data yang tidak boleh bocor ke siswa lain | 182 lolos                         |
+| Postman lewat Newman  | Semua endpoint, termasuk yang harus ditolak                                                                                                                                                  | 74 request, 100 pemeriksaan lolos |
+| `pytest` di ml        | Foto tiap kelas, PNG, WebP, foto miring, saat ragu, benda lain, foto rusak, bukan foto, dan foto terlalu besar                                                                               | 17 lolos                          |
+| axe (WCAG A dan AA)   | 16 halaman siswa di web dan aplikasi HP, form lapor setelah ada tebakan dan saat pengingat terbuka, dan detail aspirasi admin                                                                | Tidak ada pelanggaran             |
+| Build tanpa internet  | Web dan aplikasi HP di-build saat semua sambungan ke luar komputer diblokir                                                                                                                  | Keduanya berhasil                 |
 
 Area tekan di halaman siswa juga diukur: semuanya minimal 44 x 44.
 
@@ -320,6 +366,8 @@ Area tekan di halaman siswa juga diukur: semuanya minimal 44 x 44.
 - Pengenalan di HP sungguhan: tombol kembali Android, warna ikon status bar,
   TalkBack, kelancaran geserannya, dan ukuran huruf dari pengaturan HP. Semua kasus
   P dijalankan di browser
+- Pengingat di HP sungguhan, termasuk dibacakan TalkBack. Semua kasus G dijalankan di
+  browser
 - Browser selain Microsoft Edge
 - Banyak pengguna bersamaan. Yang sudah diuji hanya beberapa permintaan bersamaan
   pada aspirasi yang sama
