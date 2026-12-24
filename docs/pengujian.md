@@ -54,6 +54,20 @@ Setelah itu ditemukan [Bug 24](debugging.md#ringkasan) saat halamannya dipakai d
 laptop. Perbaikannya diuji di Chromium pada 11 ukuran layar dari 1024 x 768 sampai
 2560 x 1300: Ruang 20 terlihat utuh dan bisa ditekan di semuanya.
 
+[Bug 25](debugging.md#ringkasan) diperbaiki sesudahnya dan diuji di 11 ukuran layar
+yang sama: ruangan tidak lagi tertimpa judul, dan Ruang 11, Ruang 20, serta Lab RPL
+bisa ditekan di semuanya.
+
+### Web siswa di layar lebar
+
+Diuji pada 24 Desember 2026 di Chromium dengan hasil `bun run build`:
+
+- Di lebar 360, delapan halaman siswa sama persis dengan versi sebelumnya
+- Di lebar 768, 1024, dan 1521 tidak ada halaman yang melebar ke samping
+- Alur penuh di 1366 x 700: login, Saya juga, pilih ruangan, lapor dengan foto,
+  lalu progresnya terbuka
+- Batang gulir tidak tampil, dan halamannya tetap bisa digulir
+
 ## Putaran kedua: denah dan aplikasi HP
 
 Dijalankan pada 24 Desember 2026 di instalasi baru: repository di-clone ulang,

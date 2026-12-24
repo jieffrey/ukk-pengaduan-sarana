@@ -57,6 +57,8 @@ Gedung 1 dari `gambarDenah`, dengan data contoh yang tetap.
 - Menekan ruangan di layar pertama membuatnya terangkat dan kuning, lalu muncul
   keterangan pendek di atas Lapangan, contoh "Ruang 22, menunggu petugas".
 - "Masih rusak" di bab ketiga membuat ruangan dan bidangnya kuning lagi.
+- Di layar lebar, denah mulai di sebelah kanan baris judul terpanjang, supaya judul
+  tidak lewat di atas ruangan saat digulir.
 - Kalau gerakan dikurangi atau layarnya terlalu pendek, denah tidak ditahan. Tiap
   bab tampil berurutan dengan denahnya sendiri.
 
@@ -155,6 +157,35 @@ Form tambah dan ubah muncul di dialog. Hapus selalu meminta konfirmasi.
 
 Menu bawah berbentuk pil: Beranda, Denah, Riwayat, Akun. Di aplikasi HP, Akun
 punya satu baris tambahan: "Lihat pengenalan".
+
+### Web di layar lebar
+
+Web memakai tampilan HP di layar sempit. Mulai dari lebar 768, menunya pindah ke
+atas dan isinya memakai lebar layar. Mulai dari lebar 1024, isinya jadi dua kolom:
+
+```
++------------------------------------------------------------------+
+| Pengaduan Sarana      Beranda  [Denah]  Riwayat  Kabar  Akun     |
+|------------------------------------------------------------------|
+| Ruang mana?                              [Gedung 1 | Gedung 2]   |
+| +--------------------------------------+ +---------------------+ |
+| | [Lantai 1 | 2 | 3 | 4]     warna     | | Lab RPL   Diproses  | |
+| |                                      | | laporan di ruangan  | |
+| |               denah                  | |                     | |
+| |                                      | | [ Lapor kerusakan ] | |
+| +--------------------------------------+ +---------------------+ |
++------------------------------------------------------------------+
+```
+
+| Halaman | Kolom kiri                      | Kolom kanan                 |
+| ------- | ------------------------------- | --------------------------- |
+| Beranda | Laporan berjalan dan penilaian  | Laporan siswa lain          |
+| Denah   | Denah                           | Ruangan yang dipilih        |
+| Lapor   | Foto                            | Kategori, keterangan, kirim |
+| Progres | Foto, keterangan, dan penilaian | Garis waktu                 |
+
+Riwayat, Kabar, dan Akun tetap satu kolom. Menu Kabar hanya ada di menu atas. Di
+HP, Kabar dibuka dari lonceng di Beranda.
 
 | Beranda                                   | Denah                                 |
 | ----------------------------------------- | ------------------------------------- |

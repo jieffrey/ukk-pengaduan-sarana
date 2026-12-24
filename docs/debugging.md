@@ -31,6 +31,7 @@ Detail tiap perbaikan bisa dilihat dengan `git show <commit>`.
 | 22  | Pengenalan tidak bisa digeser dengan mouse              | HP      | Tes browser               | `7c54ee7`            |
 | 23  | Potongan huruf di samping gambar HP                     | Web     | Pemeriksaan akhir         | `11d5404`            |
 | 24  | Denah halaman depan terpotong di layar laptop           | Web     | Dipakai di laptop         | `d2eea5e`            |
+| 25  | Judul halaman depan hilang di atas denah                | Web     | Dipakai di laptop         | `dd72fe2`            |
 
 Bug nomor 1, 3, 5, 11 sampai 15, dan 18 sampai 22 diperbaiki sebelum kodenya
 di-commit, jadi commit yang ditulis sudah berisi versi yang benar.
@@ -253,3 +254,13 @@ di-commit, jadi commit yang ditulis sudah berisi versi yang benar.
   bagian atasnya. Pengujian sebelumnya tidak memakai ukuran layar seperti ini.
 - **Solusi:** lebar denah dibatasi supaya ruangan paling atas selalu berjarak
   3,5rem dari atas layar. Bagian kosong di menu tidak lagi menerima tekanan.
+
+## 25. Judul halaman depan hilang di atas denah
+
+- **Gejala:** di laptop, saat halaman depan digulir, kata "ruangannya." lewat di
+  atas Ruang 11. Tulisan dan ruangannya sama-sama putih, jadi tidak terbaca.
+- **Sebab:** denah diam di tempat sedangkan judulnya bergerak. Tepi kiri denah
+  sengaja masuk ke celah di samping baris judul yang pendek, jadi baris yang
+  panjang pasti menabraknya saat digulir.
+- **Solusi:** ruangan di denah sekarang mulai di sebelah kanan baris judul
+  terpanjang. Denahnya ditaruh di tengah layar, jadi bisa sedikit lebih besar.
