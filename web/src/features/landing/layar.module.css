@@ -65,7 +65,11 @@
     /* Jarak judul dari atas layar. */
     --atas: max(6.5rem, 50svh - 17rem);
     --kiri-denah: calc(5vw + 4.7 * var(--judul));
-    --lebar-denah: min((100vw - var(--kiri-denah)) * 1.22, 160svh);
+    --muat-kanan: calc((100vw - var(--kiri-denah)) * 1.22);
+    /* Ruangan paling atas tetap 3,5rem dari atas layar, di bawah menu. Titik atasnya ada di 4% lebar
+       denah, jadi pembaginya 0,3 dari rumus top di bawah dikurangi 0,04. */
+    --muat-atas: calc((var(--atas) + 2.16 * var(--judul) - 3.5rem) / 0.26);
+    --lebar-denah: min(var(--muat-kanan), var(--muat-atas), 160svh);
   }
 
   .panggung {

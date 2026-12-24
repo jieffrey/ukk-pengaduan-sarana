@@ -13,11 +13,12 @@ const TOMBOL_UTAMA =
 // Garis fokus bawaan berwarna biru, jadi di atas bidang biru diganti putih.
 const BIDANG_GELAP = "text-permukaan [&_a:focus-visible]:outline-permukaan";
 
+// Bagian kosong menu tidak menerima tekanan, supaya ruangan di belakangnya tetap bisa ditekan.
 function Navigasi() {
   return (
     <header
       className={cn(
-        "absolute inset-x-0 top-0 z-10 flex h-14 items-center justify-between gap-4 px-[5vw] lg:h-18",
+        "pointer-events-none absolute inset-x-0 top-0 z-10 flex h-14 items-center justify-between gap-4 px-[5vw] lg:h-18 [&_a]:pointer-events-auto",
         BIDANG_GELAP,
       )}
     >
