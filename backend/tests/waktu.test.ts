@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { rentangBulan, rentangHari } from "../src/lib/waktu";
+import {
+  bulanTerakhir,
+  rentangBulan,
+  rentangHari,
+  rentangMinggu,
+  waktuWib,
+} from "../src/lib/waktu";
 
 const iso = (rentang: ReturnType<typeof rentangHari>) =>
   rentang && [rentang.mulai.toISOString(), rentang.akhir.toISOString()];
@@ -32,4 +38,26 @@ describe("rentang waktu WIB", () => {
       expect(rentangBulan(teks)).toBeNull();
     }
   });
+});
+
+test("bulan terakhir melewati pergantian tahun dan memakai WIB", () => {
+  // 31 Januari 2027, 23.30 UTC sudah 1 Februari di WIB.
+  expect(bulanTerakhir(new Date("2027-01-31T23:30:00Z"), 3)).toEqual([
+    "2026-12",
+    "2027-01",
+    "2027-02",
+  ]);
+});
+
+test("minggu berjalan dari Senin sampai Senin berikutnya", () => {
+  const senin = "2026-12-13T17:00:00.000Z"; // Senin, 14 Desember 00.00 WIB
+  for (const waktu of [senin, "2026-12-20T16:59:59Z"]) {
+    const { mulai, akhir } = rentangMinggu(new Date(waktu));
+    expect(mulai.toISOString()).toBe(senin);
+    expect(akhir.toISOString()).toBe("2026-12-20T17:00:00.000Z");
+  }
+});
+
+test("waktu WIB untuk Excel", () => {
+  expect(waktuWib(new Date("2026-12-31T17:05:00Z"))).toBe("2027-01-01 00:05");
 });

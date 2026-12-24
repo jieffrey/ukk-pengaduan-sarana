@@ -8,10 +8,15 @@ import {
   teksOpsional,
   teksWajib,
 } from "../../lib/validasi";
-import { type Rentang, rentangBulan, rentangHari } from "../../lib/waktu";
+import { type Rentang, rentangBulan, rentangHari, tanggalWib } from "../../lib/waktu";
 import { type EnvSesi, wajibLogin } from "../../middleware/wajib-login";
-import { cariAspirasi, DAFTAR_STATUS, type FilterAspirasi } from "./aspirasi.repository";
-import { bukaFoto, kirimAspirasi } from "./aspirasi.service";
+import {
+  cariAspirasi,
+  DAFTAR_STATUS,
+  type FilterAspirasi,
+  hitungPenanda,
+} from "./aspirasi.repository";
+import { bukaFoto, kirimAspirasi, susunUnduhan } from "./aspirasi.service";
 import { fotoTerlaluBesar, UKURAN_FOTO_MAKS } from "./foto";
 
 // Sisa 1 MB untuk isian teks dan pembungkus multipart.
@@ -86,6 +91,17 @@ aspirasiRoutes.post(
 );
 
 aspirasiRoutes.get("/", wajibLogin("admin"), (c) => balasDaftar(c, bacaFilter(c)));
+
+aspirasiRoutes.get("/unduh", wajibLogin("admin"), async (c) => {
+  const csv = await susunUnduhan(bacaFilter(c));
+  c.header("Content-Type", "text/csv; charset=utf-8");
+  c.header("Content-Disposition", `attachment; filename="aspirasi-${tanggalWib(new Date())}.csv"`);
+  return c.body(csv);
+});
+
+aspirasiRoutes.get("/penanda", wajibLogin("admin"), async (c) => {
+  return c.json({ data: { penanda: await hitungPenanda() } });
+});
 
 // NIS diambil dari sesi, jadi siswa tidak bisa meminta daftar milik siswa lain.
 aspirasiRoutes.get("/saya", wajibLogin("siswa"), (c) => balasDaftar(c, { nis: c.get("sesi").id }));

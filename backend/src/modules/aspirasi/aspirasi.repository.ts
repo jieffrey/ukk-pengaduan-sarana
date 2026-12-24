@@ -113,6 +113,10 @@ function syaratFilter(filter: FilterAspirasi) {
   `;
 }
 
+function terbaruDulu() {
+  return sql`ORDER BY i.dibuat_pada DESC, i.id_pelaporan DESC`;
+}
+
 /**
  * Mencari aspirasi dari yang terbaru, dibagi per halaman.
  * Input: filter, nomor halaman mulai dari 1, dan jumlah baris per halaman.
@@ -123,7 +127,7 @@ export async function cariAspirasi(filter: FilterAspirasi, halaman: number, perH
     sql<Aspirasi[]>`
       ${pilihAspirasi()}
       ${syaratFilter(filter)}
-      ORDER BY i.dibuat_pada DESC, i.id_pelaporan DESC
+      ${terbaruDulu()}
       LIMIT ${perHalaman} OFFSET ${(halaman - 1) * perHalaman}
     `,
     sql<{ total: number }[]>`
@@ -134,6 +138,28 @@ export async function cariAspirasi(filter: FilterAspirasi, halaman: number, perH
     `,
   ]);
   return { baris, total: jumlah?.total ?? 0 };
+}
+
+/** Mengambil semua aspirasi yang cocok sekaligus, untuk diunduh atau dicetak. Input: filter. */
+export async function ambilSemuaAspirasi(filter: FilterAspirasi) {
+  return sql<Aspirasi[]>`${pilihAspirasi()} ${syaratFilter(filter)} ${terbaruDulu()}`;
+}
+
+/**
+ * Menghitung penanda yang berubah setiap ada aspirasi, status, catatan, penilaian, atau dukungan
+ * baru. Aspirasi, status, dan catatan selalu menambah satu baris histori, jadi cukup dihitung.
+ * Output: teks yang hanya untuk dibandingkan dengan penanda sebelumnya.
+ */
+export async function hitungPenanda(): Promise<string> {
+  const [baris] = await sql<{ penanda: string }[]>`
+    SELECT concat_ws('-',
+      (SELECT count(*) FROM histori_aspirasi),
+      (SELECT count(dinilai_beres_pada) FROM aspirasi),
+      (SELECT count(*) FROM dukungan),
+      (SELECT extract(epoch FROM max(dibuat_pada)) FROM dukungan)
+    ) AS penanda
+  `;
+  return baris?.penanda ?? "";
 }
 
 /**
