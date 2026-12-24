@@ -208,8 +208,8 @@ satu orang, jadi tahap yang berurutan cukup.
 | Analisis     | Menentukan role, kebutuhan, dan aturan bisnis       | `docs/analisis.md`                                      |
 | Desain       | Merancang database, alur program, API, dan tampilan | `docs/erd.md`, `flowchart.md`, `api.md`, `wireframe.md` |
 | Implementasi | Membuat database, backend, web, HP, lalu model ML   | Kode di `backend/`, `web/`, `mobile/`, dan `ml/`        |
-| Pengujian    | Test otomatis backend dan uji alur tiap aplikasi    | `docs/pengujian.md`, `docs/debugging.md`                |
-| Pemeliharaan | Memperbaiki bug yang ditemukan saat pengujian       | Commit perbaikan                                        |
+| Pengujian    | Test otomatis backend dan uji alur tiap aplikasi    | `docs/pengujian.md`, `docs/performa.md`                 |
+| Pemeliharaan | Memperbaiki bug yang ditemukan saat pengujian       | Commit perbaikan, `docs/debugging.md`                   |
 
 Tahapan ini dijalankan lima kali, dan tiap putaran dimulai lagi dari analisis:
 
@@ -218,3 +218,7 @@ Tahapan ini dijalankan lima kali, dan tiap putaran dimulai lagi dari analisis:
 3. Halaman depan web dan pengenalan di aplikasi HP.
 4. Tebakan kategori dari foto.
 5. Pengingat laporan yang sama, kerusakan yang berulang, dan latihan ulang model.
+
+Sesudah putaran kelima tidak ada fitur baru. Aplikasinya dicoba di HP sungguhan, kecepatan
+query diukur, semua test dijalankan ulang, lalu dokumentasinya dilengkapi. Hasil akhirnya
+ada di [evaluasi.md](evaluasi.md).

@@ -1,17 +1,21 @@
 # Dokumentasi
 
-| Dokumen                      | Isi                                                           |
-| ---------------------------- | ------------------------------------------------------------- |
-| [analisis.md](analisis.md)   | Kebutuhan tiap role, aturan bisnis, metode pengembangan       |
-| [erd.md](erd.md)             | ERD, penjelasan tabel, perbedaan dari gambar soal             |
-| [flowchart.md](flowchart.md) | Alur login, lapor, pengingat, tebakan, umpan balik, penilaian |
-| [api.md](api.md)             | Endpoint, role, contoh request dan response                   |
-| [wireframe.md](wireframe.md) | Aturan tampilan dan susunan tiap halaman                      |
-| [desain/](desain/)           | Gambar desain 8 layar                                         |
-| [postman/](postman/)         | Postman collection semua endpoint                             |
-| [pengujian.md](pengujian.md) | Kasus uji, langkah, dan hasilnya                              |
-| [debugging.md](debugging.md) | Bug yang terjadi, sebab, dan solusinya                        |
-| [database.sql](database.sql) | Skema dan data demo                                           |
+| Dokumen                      | Isi                                                                   |
+| ---------------------------- | --------------------------------------------------------------------- |
+| [deskripsi.md](deskripsi.md) | Kegunaan program, permintaan soal dan letaknya, bagian program, tools |
+| [analisis.md](analisis.md)   | Kebutuhan tiap role, aturan bisnis, metode pengembangan               |
+| [erd.md](erd.md)             | ERD, penjelasan tabel, perbedaan dari gambar soal                     |
+| [flowchart.md](flowchart.md) | Alur login, lapor, pengingat, tebakan, umpan balik, penilaian         |
+| [fungsi.md](fungsi.md)       | Input, proses, dan output tiap fungsi                                 |
+| [api.md](api.md)             | Endpoint, role, contoh request dan response                           |
+| [wireframe.md](wireframe.md) | Aturan tampilan dan susunan tiap halaman                              |
+| [desain/](desain/)           | Gambar desain 8 layar                                                 |
+| [postman/](postman/)         | Postman collection semua endpoint                                     |
+| [pengujian.md](pengujian.md) | Kasus uji, langkah, dan hasilnya                                      |
+| [debugging.md](debugging.md) | Bug yang terjadi, sebab, dan solusinya                                |
+| [performa.md](performa.md)   | Kecepatan query dengan index dan tanpa index                          |
+| [evaluasi.md](evaluasi.md)   | Laporan evaluasi: hasil, kelemahan, kesulitan, dan rencana            |
+| [database.sql](database.sql) | Skema dan data demo                                                   |
 
 ## Memakai Postman collection
 
