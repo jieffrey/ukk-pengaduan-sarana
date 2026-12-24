@@ -17,7 +17,7 @@ import "../global.css";
 SplashScreen.preventAutoHideAsync();
 
 function Halaman() {
-  const { siswa, siap } = useSesi();
+  const { siswa, siap, perluPengenalan } = useSesi();
   const kurangiGerak = useReducedMotion();
   const [hurufSiap] = useFonts({
     Poppins_400Regular,
@@ -48,7 +48,11 @@ function Halaman() {
         <Stack.Screen name="aspirasi/[id]" />
         <Stack.Screen name="kabar" />
       </Stack.Protected>
-      <Stack.Protected guard={siswa === null}>
+      {/* Tampil sebelum halaman masuk kalau belum pernah dilihat. Setelah masuk, dibuka dari Akun. */}
+      <Stack.Protected guard={siswa !== null || perluPengenalan}>
+        <Stack.Screen name="pengenalan" />
+      </Stack.Protected>
+      <Stack.Protected guard={siswa === null && !perluPengenalan}>
         <Stack.Screen name="login" />
       </Stack.Protected>
     </Stack>
