@@ -6,6 +6,7 @@ import { dashboardRoutes } from "./modules/dashboard/dashboard.routes";
 import { healthRoutes } from "./modules/health/health.routes";
 import { historiRoutes } from "./modules/histori/histori.routes";
 import { kategoriRoutes } from "./modules/kategori/kategori.routes";
+import { ruanganRoutes } from "./modules/ruangan/ruangan.routes";
 import { siswaRoutes } from "./modules/siswa/siswa.routes";
 import { umpanBalikRoutes } from "./modules/umpan-balik/umpan-balik.routes";
 
@@ -15,6 +16,7 @@ app.route("/health", healthRoutes);
 app.route("/auth", authRoutes);
 app.route("/kategori", kategoriRoutes);
 app.route("/siswa", siswaRoutes);
+app.route("/ruangan", ruanganRoutes);
 app.route("/aspirasi", aspirasiRoutes);
 app.route("/aspirasi", umpanBalikRoutes);
 app.route("/aspirasi", historiRoutes);
