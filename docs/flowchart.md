@@ -34,7 +34,11 @@ flowchart TD
   D -- Ya --> E[/Tekan Saya juga/] --> F[(Simpan dukungan)] --> Z([Selesai])
   D -- Tidak --> G
   C -- Tidak --> G[/Isi kategori, keterangan, dan foto/]
-  G --> H{Teks valid dan foto maksimal 8 MB?}
+  G --> T{Kategori yang sama sudah dilaporkan di ruangan itu?}
+  T -- Ya --> U[/Tampilkan pengingat/] --> V{Kerusakannya sama?}
+  V -- Ya --> E
+  V -- Tidak --> H
+  T -- Tidak --> H{Teks valid dan foto maksimal 8 MB?}
   H -- Tidak --> I[/Tampilkan pesan, isian tetap ada/] --> G
   H -- Ya --> J{Ada foto?}
   J -- Ya --> K[Simpan foto dengan nama acak]
@@ -49,8 +53,35 @@ flowchart TD
   R --> S[/Tampilkan progres aspirasi/] --> Z
 ```
 
-Setelah foto dipilih, kategorinya ditebak seperti di bagian berikut. Tebakan
-berjalan sendiri, jadi laporan bisa dikirim kapan saja.
+Setelah foto dipilih, kategorinya ditebak seperti di bagian berikut. Tebakan dan
+pengingat berjalan sendiri, jadi laporan bisa dikirim kapan saja.
+
+## Pengingat laporan yang sama
+
+```mermaid
+flowchart TD
+  A([Mulai]) --> B[(Ambil laporan yang belum Selesai di ruangan itu)]
+  B --> C{Berhasil diambil?}
+  C -- Tidak --> Z([Tidak ada pengingat])
+  C -- Ya --> D[/Kategori terpilih, dari foto atau ditekan siswa/]
+  D --> E{Kategorinya Lainnya?}
+  E -- Ya --> Z
+  E -- Tidak --> F{Ada laporan dengan kategori itu?}
+  F -- Tidak --> Z
+  F -- Ya --> G[/Tampilkan pengingat, milik sendiri lebih dulu/]
+  G --> H{Yang dilakukan siswa?}
+  H -- Bukan, ini beda --> I[/Pengingat ditutup, form tetap terisi/]
+  I --> J{Kategorinya diganti?}
+  J -- Ya --> D
+  J -- Tidak --> Y([Kirim laporan seperti biasa])
+  H -- Langsung kirim --> Y
+  H -- Saya juga --> K{Laporannya masih belum Selesai?}
+  K -- Tidak --> L[/Tampilkan pesan, siswa tetap di form/] --> H
+  K -- Ya --> M[(Simpan dukungan)] --> N[/Buka denah di ruangan itu/] --> X([Selesai])
+```
+
+Laporan yang sudah Selesai tidak pernah ikut diambil. Jadi barang yang rusak lagi
+dilaporkan seperti biasa, tanpa pengingat.
 
 ## Tebakan kategori
 
@@ -63,7 +94,7 @@ flowchart TD
   E --> F[Backend meneruskan foto ke server ML]
   F --> G{Dijawab dalam 5 detik?}
   G -- Tidak --> N
-  G -- Ya --> H{Keyakinan mencapai batas ragu?}
+  G -- Ya --> H{Bukan benda lain, dan keyakinan mencapai batas ragu?}
   H -- Tidak --> N
   H -- Ya --> I[(Cari kategori dengan nama itu)]
   I --> J{Kategorinya masih ada?}

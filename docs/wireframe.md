@@ -86,7 +86,8 @@ Menu ada di kiri. Di layar kecil, menu jadi panel geser yang dibuka lewat tombol
 ![Denah admin](desain/2-admin-denah.png)
 
 Klik ruangan membuka panel kanan. Kalau ada lebih dari satu laporan aktif,
-semuanya tampil berurutan di panel itu.
+semuanya tampil berurutan di panel itu. Laporan yang berulang diberi keterangan
+yang sama seperti di detail aspirasi.
 
 ### Daftar aspirasi
 
@@ -110,6 +111,10 @@ atau menghapusnya.
 | Adi Pratama, XII RPL 1              | [________________________] |
 | 2 siswa lain mengalami hal yang sama| [Tandai selesai]           |
 |                                     |                            |
+| Lampu di Lab RPL sudah 3 kali       |                            |
+| dilaporkan dalam 6 bulan.           |                            |
+| Lihat riwayatnya                    |                            |
+|                                     |                            |
 | Perjalanan laporan                  | Catatan progres            |
 | (x) Dikirim    5 Des 2026, 08.00    | [________________________] |
 | (x) Diproses   6 Des 2026, 10.00    | [Tambah catatan]           |
@@ -118,6 +123,9 @@ atau menghapusnya.
 
 Saat Menunggu, tombolnya "Mulai proses" dan "Langsung tandai selesai". Kedua
 form disembunyikan setelah status Selesai.
+
+Keterangan berulang hanya muncul kalau jumlahnya 2 atau lebih. "Lihat riwayatnya"
+membuka daftar aspirasi yang sudah disaring ke ruangan dan kategori itu.
 
 ### Kategori dan siswa
 
@@ -216,6 +224,35 @@ Judul di atas pilihan kategori mengikuti keadaan tebakannya:
 - Kalau fotonya dihapus atau diganti, tebakan yang lama dibatalkan. Pilihan yang
   dibuat siswa tidak ikut hilang.
 - Tombol "Kirim laporan" tidak menunggu tebakan.
+
+### Pengingat di Lapor
+
+Muncul di bawah pilihan kategori kalau kerusakan yang sama sudah dilaporkan dan
+belum Selesai:
+
+```
++----------------------------------+
+| AC di Ruang 13 sudah dilaporkan  |
+| "AC menyala tapi tidak dingin"   |
+| 3 Des 2026, menunggu, 4 siswa    |
+| [ Saya juga ] [ Bukan, ini beda ]|
++----------------------------------+
+```
+
+| Keadaan                 | Yang tampil                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| Laporan siswa lain      | Seperti di atas. "Saya juga" membuka denah di ruangan itu                         |
+| Sudah pernah ikut       | "Kamu sudah ikut di laporan ini" dan "Bukan, ini beda"                            |
+| Laporan milik sendiri   | "Kamu sudah melaporkan ini", "Lihat progres", dan "Bukan, ini beda"               |
+| Lebih dari satu laporan | Milik sendiri dulu, lalu yang paling banyak didukung. "Bukan, ini beda" satu saja |
+| Kategori Lainnya        | Tidak ada pengingat                                                               |
+| Datanya gagal diambil   | Tidak ada pengingat dan tidak ada pesan                                           |
+
+- "Bukan, ini beda" menutup pengingat. Pengingat muncul lagi kalau kategorinya
+  diganti.
+- Tombol "Kirim laporan" tetap bisa ditekan, dan isian yang sudah diketik tidak
+  hilang.
+- Kalau "Saya juga" gagal, pesannya muncul di pengingat dan siswa tetap di form.
 
 ### Kabar
 
