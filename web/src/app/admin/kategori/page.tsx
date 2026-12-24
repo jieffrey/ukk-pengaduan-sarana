@@ -16,11 +16,15 @@ async function Isi() {
 /** Halaman kelola kategori. */
 export default function HalamanKategori() {
   return (
-    <>
-      <KepalaHalaman judul="Kategori" />
-      <Suspense fallback={<Memuat />}>
-        <Isi />
-      </Suspense>
-    </>
+    <Suspense
+      fallback={
+        <>
+          <KepalaHalaman judul="Kategori" />
+          <Memuat />
+        </>
+      }
+    >
+      <Isi />
+    </Suspense>
   );
 }

@@ -1,21 +1,27 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import { KonfirmasiHapus } from "@/components/konfirmasi-hapus";
 import { PesanBerhasil } from "@/components/pesan";
 import { Button } from "@/components/ui/button";
+import { Table, TableCell, TableHead, TableRow } from "@/components/ui/table";
 import { useDialog } from "@/hooks/use-dialog";
 import type { Siswa } from "@/lib/tipe";
 import { FormSiswa } from "./form-siswa";
 
 type Dibuka = { aksi: "tambah" } | { aksi: "ubah" | "hapus"; siswa: Siswa };
 
-const KEPALA = "px-3 py-3 text-sm font-semibold text-redup";
-const SEL = "block md:table-cell md:px-3 md:py-2";
+type Props = {
+  daftar: Siswa[];
+  cari: string;
+  /** Form pencarian, ditaruh di antara judul dan tabel. */
+  children: ReactNode;
+};
 
-/** Tabel siswa beserta tombol tambah, ubah, dan hapus. Input: daftar siswa dan kata pencarian. */
-export function KelolaSiswa({ daftar, cari }: { daftar: Siswa[]; cari: string }) {
+/** Isi halaman siswa: tabel beserta tombol tambah, ubah, dan hapus. */
+export function KelolaSiswa({ daftar, cari, children }: Props) {
   const router = useRouter();
   const [dibuka, setDibuka] = useDialog<Dibuka>();
   const [berhasil, setBerhasil] = useState<string | null>(null);
@@ -32,53 +38,54 @@ export function KelolaSiswa({ daftar, cari }: { daftar: Siswa[]; cari: string })
   }
 
   return (
-    <div className="space-y-4">
-      <Button onClick={() => buka({ aksi: "tambah" })}>Tambah siswa</Button>
+    <>
+      <KepalaHalaman judul="Siswa">
+        <Button onClick={() => buka({ aksi: "tambah" })}>Tambah siswa</Button>
+      </KepalaHalaman>
+      {children}
       <PesanBerhasil pesan={berhasil} />
       {daftar.length === 0 ? (
-        <p className="border-y border-garis py-6">
+        <p className="rounded-xl border bg-permukaan px-5 py-6 wrap-anywhere">
           {cari ? `Tidak ada siswa yang cocok dengan "${cari}".` : "Belum ada siswa."}
         </p>
       ) : (
         <>
-          <p className="text-redup">{daftar.length} siswa</p>
-          <table className="block w-full border-y border-garis bg-permukaan md:table">
-            <thead className="sr-only md:not-sr-only md:table-header-group">
-              <tr className="border-b border-garis text-left">
-                <th className={KEPALA}>NIS</th>
-                <th className={KEPALA}>Nama</th>
-                <th className={KEPALA}>Kelas</th>
-                <th className={KEPALA}>Aksi</th>
-              </tr>
+          <Table className="min-w-160">
+            <thead>
+              <TableRow>
+                <TableHead className="w-[20%]">NIS</TableHead>
+                <TableHead>Nama</TableHead>
+                <TableHead className="w-[20%]">Kelas</TableHead>
+                <TableHead className="w-[24%]">Aksi</TableHead>
+              </TableRow>
             </thead>
-            <tbody className="block divide-y divide-garis md:table-row-group">
+            <tbody>
               {daftar.map((siswa) => (
-                <tr key={siswa.nis} className="block space-y-1 p-3 md:table-row md:p-0">
-                  <td className={SEL}>{siswa.nis}</td>
-                  <td className={`${SEL} font-bold wrap-anywhere`}>{siswa.nama}</td>
-                  <td className={SEL}>{siswa.kelas}</td>
-                  <td className={SEL}>
-                    <span className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        aria-label={`Ubah ${siswa.nama}`}
-                        onClick={() => buka({ aksi: "ubah", siswa })}
-                      >
-                        Ubah
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        aria-label={`Hapus ${siswa.nama}`}
-                        onClick={() => buka({ aksi: "hapus", siswa })}
-                      >
-                        Hapus
-                      </Button>
-                    </span>
-                  </td>
-                </tr>
+                <TableRow key={siswa.nis}>
+                  <TableCell className="text-redup">{siswa.nis}</TableCell>
+                  <TableCell className="font-semibold wrap-break-word">{siswa.nama}</TableCell>
+                  <TableCell>{siswa.kelas}</TableCell>
+                  <TableCell className="flex gap-2 py-2">
+                    <Button
+                      variant="outline"
+                      aria-label={`Ubah ${siswa.nama}`}
+                      onClick={() => buka({ aksi: "ubah", siswa })}
+                    >
+                      Ubah
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      aria-label={`Hapus ${siswa.nama}`}
+                      onClick={() => buka({ aksi: "hapus", siswa })}
+                    >
+                      Hapus
+                    </Button>
+                  </TableCell>
+                </TableRow>
               ))}
             </tbody>
-          </table>
+          </Table>
+          <p className="text-redup">{daftar.length} siswa</p>
         </>
       )}
 
@@ -97,6 +104,6 @@ export function KelolaSiswa({ daftar, cari }: { daftar: Siswa[]; cari: string })
           selesai={selesai}
         />
       )}
-    </div>
+    </>
   );
 }
