@@ -227,4 +227,5 @@ Untuk mengubah satu daftar jadi daftar lain, dipakai `map` dan `filter`. Contohn
 `tambahKelas`, file `backend/src/modules/ruangan/ruangan.service.ts`. Dari nomor awal
 28 dan nomor akhir 30, hasilnya "Ruang 28", "Ruang 29", dan "Ruang 30".
 
-Susunan tabel di database ada di [erd.md](erd.md).
+Susunan tabel di database ada di [erd.md](erd.md), dan penjelasan tiap fungsi ada di
+[fungsi.md](fungsi.md).

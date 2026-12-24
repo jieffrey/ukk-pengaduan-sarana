@@ -210,7 +210,7 @@ const ASPIRASI_DEMO: AspirasiDemo[] = [
 
 /**
  * Menghitung waktu demo di bulan lalu atau bulan ini, dalam WIB dan tidak pernah di masa depan.
- * Input: bulan, posisi hari (0 sampai 1), dan jam WIB. Output: objek Date.
+ * Input: bulan, posisi hari (0 sampai 1), jam WIB, dan waktu sekarang. Output: objek Date.
  */
 export function waktuDemo(bulan: Bulan, posisi: number, jam: number, sekarang = new Date()): Date {
   const [tahun = 0, bulanIni = 0, hariIni = 0] = tanggalWib(sekarang).split("-").map(Number);

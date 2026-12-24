@@ -2,7 +2,7 @@ import { sql } from "../../db/client";
 import type { Rentang } from "../../lib/waktu";
 import type { Status } from "../aspirasi/aspirasi.repository";
 
-/** Menghitung aspirasi yang sedang Menunggu dan sedang Proses, dari bulan apa pun. */
+/** Menghitung aspirasi yang belum Selesai, semua bulan. Output: jumlah Menunggu dan Proses. */
 export async function hitungYangAktif() {
   const [jumlah] = await sql<{ menunggu: number; proses: number }[]>`
     SELECT
@@ -13,7 +13,11 @@ export async function hitungYangAktif() {
   return { menunggu: jumlah?.menunggu ?? 0, proses: jumlah?.proses ?? 0 };
 }
 
-/** Mengambil aspirasi yang paling lama Menunggu. Input: waktu sekarang. Output: umurnya dalam hari. */
+/**
+ * Mengambil aspirasi yang paling lama Menunggu.
+ * Input: waktu sekarang. Output: id, ruangan, lokasi, dan umurnya dalam hari, atau null kalau tidak
+ * ada yang Menunggu.
+ */
 export async function ambilMenungguTerlama(sekarang: Date) {
   const [terlama] = await sql<
     { id_aspirasi: number; nama_ruangan: string | null; lokasi: string; hari: number }[]
@@ -107,7 +111,10 @@ export async function hitungPerKategori(rentang: Rentang) {
   `;
 }
 
-/** Mengambil ruangan yang paling sering dilaporkan. Input: rentang waktu kirim dan jumlah baris. */
+/**
+ * Mengambil ruangan yang paling sering dilaporkan.
+ * Input: rentang waktu kirim dan jumlah baris. Output: ruangan dan jumlah laporannya.
+ */
 export async function ambilRuanganTersering(rentang: Rentang, batas: number) {
   return sql<{ id_ruangan: number; nama: string; jumlah: number }[]>`
     SELECT r.id_ruangan, r.nama, count(*)::int AS jumlah
