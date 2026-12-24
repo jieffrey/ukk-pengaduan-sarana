@@ -8,17 +8,26 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { kirim, pesanError } from "@/lib/api-browser";
 import type { Kategori } from "@/lib/tipe";
+import type { LaporanAktif } from "./laporan-aktif";
+import { PengingatLaporan } from "./pengingat-laporan";
 import { PilihFoto } from "./pilih-foto";
 import { PilihKategori } from "./pilih-kategori";
 import { useTebakan } from "./use-tebakan";
 
-type Props = { idRuangan: number; daftarKategori: Kategori[] };
+type Props = {
+  ruangan: { id_ruangan: number; nama: string };
+  daftarKategori: Kategori[];
+  /** Laporan di ruangan ini yang belum Selesai, atau null kalau gagal diambil. */
+  laporanAktif: LaporanAktif | null;
+  /** Denah yang menampilkan ruangan ini. */
+  halamanDenah: string;
+};
 
 /**
  * Form lapor untuk ruangan yang sudah dipilih. Setelah terkirim, siswa diarahkan ke progresnya.
  * Kalau pengirimannya gagal, semua isian tetap ada.
  */
-export function FormLapor({ idRuangan, daftarKategori }: Props) {
+export function FormLapor({ ruangan, daftarKategori, laporanAktif, halamanDenah }: Props) {
   const router = useRouter();
   const [gagal, setGagal] = useState<string | null>(null);
   const [memproses, setMemproses] = useState(false);
@@ -26,25 +35,29 @@ export function FormLapor({ idRuangan, daftarKategori }: Props) {
   // Kategori yang ditekan siswa sendiri. Selama masih kosong, yang terpilih adalah tebakan dari foto.
   const [pilihan, setPilihan] = useState<number | null>(null);
   const { tebakan, menunggu } = useTebakan(foto);
-  // Diganti setelah terkirim supaya isian foto kembali kosong, termasuk pesan gagalnya.
+  const dipilih = pilihan ?? tebakan?.id_kategori ?? null;
+  const kategoriDipilih = daftarKategori.find((k) => k.id_kategori === dipilih);
+  // Diganti setelah selesai supaya semua isian kembali kosong, termasuk pesan gagalnya.
   const [urutanKirim, setUrutanKirim] = useState(0);
+
+  // Next.js menyimpan halaman ini di memori, jadi isinya dikosongkan sendiri. Alamatnya diganti dari
+  // riwayat browser, supaya tombol Back tidak kembali ke form kosong.
+  function pindahKe(alamat: string) {
+    setFoto(null);
+    setPilihan(null);
+    setUrutanKirim((urutan) => urutan + 1);
+    router.replace(alamat);
+  }
 
   async function kirimLaporan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = event.currentTarget;
-    const isi = new FormData(form);
-    isi.set("id_ruangan", String(idRuangan));
+    const isi = new FormData(event.currentTarget);
+    isi.set("id_ruangan", String(ruangan.id_ruangan));
     setGagal(null);
     setMemproses(true);
     try {
       const { id_aspirasi } = await kirim<{ id_aspirasi: number }>("POST", "/aspirasi", isi);
-      // Next.js menyimpan halaman ini di memori, jadi isinya dikosongkan sendiri.
-      form.reset();
-      setFoto(null);
-      setPilihan(null);
-      setUrutanKirim((urutan) => urutan + 1);
-      // Form ini diganti dari riwayat browser, supaya tombol Back tidak kembali ke form kosong.
-      router.replace(`/siswa/aspirasi/${id_aspirasi}`);
+      pindahKe(`/siswa/aspirasi/${id_aspirasi}`);
     } catch (error) {
       setGagal(pesanError(error));
     } finally {
@@ -54,18 +67,33 @@ export function FormLapor({ idRuangan, daftarKategori }: Props) {
 
   return (
     <form
+      key={urutanKirim}
       onSubmit={kirimLaporan}
       className="-mb-28 flex grow flex-col gap-4.5 md:mb-0 md:grow-0 md:rounded-xl md:border md:bg-permukaan md:p-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8"
     >
-      <PilihFoto key={urutanKirim} file={foto} ubah={setFoto} />
+      <PilihFoto file={foto} ubah={setFoto} />
       <div className="flex grow flex-col gap-4.5 md:gap-5">
-        <PilihKategori
-          daftar={daftarKategori}
-          dipilih={pilihan ?? tebakan?.id_kategori ?? null}
-          pilih={setPilihan}
-          tebakan={pilihan === null && tebakan ? tebakan.ket_kategori : null}
-          mengenaliFoto={pilihan === null && menunggu}
-        />
+        <div>
+          <PilihKategori
+            daftar={daftarKategori}
+            dipilih={dipilih}
+            pilih={setPilihan}
+            tebakan={pilihan === null && tebakan ? tebakan.ket_kategori : null}
+            mengenaliFoto={pilihan === null && menunggu}
+          />
+          <div aria-live="polite">
+            {laporanAktif && kategoriDipilih && (
+              // Kuncinya kategori, jadi pengingat yang sudah ditutup muncul lagi kalau diganti.
+              <PengingatLaporan
+                key={kategoriDipilih.id_kategori}
+                laporan={laporanAktif}
+                kategori={kategoriDipilih}
+                namaRuangan={ruangan.nama}
+                setelahIkut={() => pindahKe(halamanDenah)}
+              />
+            )}
+          </div>
+        </div>
         <Isian label="Ceritakan singkat">
           <Textarea
             name="ket"
