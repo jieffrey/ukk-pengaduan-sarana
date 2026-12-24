@@ -7,6 +7,8 @@ from PIL import Image, ImageOps
 
 # Ukuran input MobileNetV2.
 UKURAN = 224
+# Kelas untuk semua yang bukan AC, lampu, meja, kursi, atau proyektor. Tidak pernah ditampilkan.
+BENDA_LAIN = "benda_lain"
 EKSTENSI = {".jpg", ".jpeg", ".png", ".webp"}
 
 

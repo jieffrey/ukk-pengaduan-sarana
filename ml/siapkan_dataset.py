@@ -14,12 +14,13 @@ import shutil
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
 
-from gambar import siapkan_gambar
+from gambar import BENDA_LAIN, UKURAN, siapkan_gambar
 
 ML = Path(__file__).parent
 UNDUHAN = ML / "dataset" / "unduhan"
@@ -31,9 +32,9 @@ PORSI_LATIH = 0.70
 PORSI_VALIDASI = 0.15  # sisanya untuk uji
 MAKS_PER_KELAS = 300
 
-# Benda lain yang juga ada di sekolah. Tidak dilatih, hanya untuk memeriksa apakah model ragu
-# saat yang difoto bukan salah satu dari empat kelas.
-BENDA_LAIN = [
+# Benda lain untuk menguji. Daftar dan jumlahnya tidak boleh berubah, supaya data ujinya tetap sama
+# dan model yang baru bisa dibandingkan dengan yang lama.
+JENIS_UJI = [
     "Flat-Panel-Monitor",
     "Flat-Panel-TV",
     "Desktop-PC",
@@ -45,7 +46,34 @@ BENDA_LAIN = [
     "Exhaust-Fan",
     "Cooled-Dispenser",
 ]
-JUMLAH_BENDA_LAIN = 100
+JUMLAH_JENIS_UJI = 100
+
+# Benda lain untuk melatih kelas benda_lain: yang mungkin ada di sekolah.
+JENIS_LATIH = [
+    *JENIS_UJI,
+    "CRT-Monitor",
+    "CRT-TV",
+    "Computer-Keyboard",
+    "Computer-Mouse",
+    "Electronic-Keyboard",
+    "Laptop",
+    "Refrigerator",
+    "Server",
+    "Smartphone",
+    "Washing-Machine",
+]
+FURNITUR_LATIH = {
+    "lemari": "almirah_dataset",
+    "kulkas": "fridge dataset",
+    "TV": "tv dataset",
+}
+# Tidak pernah dilatih. Untuk melihat apakah model mengenali "bukan keempatnya", bukan menghafal.
+JENIS_BARU = ["Microwave", "Network-Switch", "Telephone-Set"]
+JUMLAH_JENIS_BARU = 30
+MAKS_EWASTE = 180
+MAKS_FURNITUR = 120
+# Dibaca lebih banyak dari yang dibutuhkan, karena sebagian akan tersaring.
+DIBACA_PER_JENIS = 40
 
 # Ruang di sekeliling benda, dibandingkan dengan sisi terpanjang kotaknya.
 PINGGIRAN = 0.15
@@ -55,6 +83,8 @@ KOTAK_TERKECIL = 75
 BATAS_HITAM = 12
 # Potongan dengan bagian hitam lebih banyak dari ini dilewati, misalnya foto yang pernah diputar.
 MAKS_HITAM = 0.05
+# Foto utuh hanya dipakai kalau sisi terpanjang bendanya paling sedikit sekian piksel di 224 x 224.
+BENDA_TERKECIL = 40
 # Dua gambar dianggap kembar kalau korelasi sidiknya paling sedikit sekian. Nilai 1 berarti sama.
 BATAS_KEMBAR = 0.93
 
@@ -74,10 +104,17 @@ class Foto:
 # ---------------------------------------------------------------- membaca dataset
 
 
-def kotak_terbesar(label: Path, nomor_kelas: set[int]) -> tuple[float, float, float, float] | None:
+@cache
+def baca_label(folder: str) -> list[tuple[Path, str]]:
+    """Semua file label di satu dataset beserta isinya. Disimpan, karena dibaca berkali-kali."""
+    berkas = sorted((UNDUHAN / folder).glob("*/labels/*.txt"))
+    return [(b, b.read_text()) for b in berkas]
+
+
+def kotak_terbesar(label: str, nomor_kelas: set[int]) -> tuple[float, float, float, float] | None:
     """Kotak paling besar milik kelas yang dicari: (kiri, atas, kanan, bawah), bernilai 0 sampai 1."""
     kotak = []
-    for baris in label.read_text().splitlines():
+    for baris in label.splitlines():
         nomor, *angka = baris.split() or ["-1"]
         if int(nomor) not in nomor_kelas:
             continue
@@ -100,8 +137,8 @@ def baca_yolo(folder: str, sumber: str, kelas: str, nama_kelas: list[str]) -> li
     nomor = {daftar_nama.index(nama) for nama in nama_kelas}
 
     hasil = []
-    for label in sorted(akar.glob("*/labels/*.txt")):
-        kotak = kotak_terbesar(label, nomor)
+    for label, isi in baca_label(folder):
+        kotak = kotak_terbesar(isi, nomor)
         if kotak:
             # "aug3_off_46_jpg.rf.a1b2.jpg" dan "aug5_off_46_jpg.rf.c3d4.jpg" berasal dari satu foto.
             asal = re.sub(r"^aug\d+_", "", label.name.split(".rf.")[0])
@@ -110,15 +147,15 @@ def baca_yolo(folder: str, sumber: str, kelas: str, nama_kelas: list[str]) -> li
     return hasil
 
 
-def baca_furnitur(folder: str, sumber: str) -> list[Foto]:
-    """Foto kursi atau meja. File yang isinya sama persis hanya diambil satu."""
+def baca_furnitur(folder: str, sumber: str, kelas: str) -> list[Foto]:
+    """Foto dari dataset furniture. File yang isinya sama persis hanya diambil satu."""
     unik = {}
     for berkas in sorted((UNDUHAN / "furniture" / folder).glob("*.jpeg")):
         isi = hashlib.md5(berkas.read_bytes()).hexdigest()
         if isi in unik:
             unik[isi].banyak_berkas += 1
         else:
-            unik[isi] = Foto(berkas, "meja_kursi", sumber, isi)
+            unik[isi] = Foto(berkas, kelas, sumber, isi)
     return list(unik.values())
 
 
@@ -182,19 +219,23 @@ def salinan_terbaik(daftar: list[Foto]) -> list[Foto]:
     return [max(salinan, key=lambda foto: foto.mutu) for salinan in per_asal.values()]
 
 
-def buang_kembar(daftar: list[Foto]) -> list[Foto]:
+def ada_kembarannya(sidik: np.ndarray, sidik_lain: list[np.ndarray]) -> bool:
+    """Benar kalau salah satu dari delapan arah gambar ini mirip dengan salah satu gambar lain."""
+    return bool(sidik_lain) and (sidik @ np.transpose(sidik_lain)).max() >= BATAS_KEMBAR
+
+
+def buang_kembar(daftar: list[Foto], sudah_ada: list[Foto]) -> list[Foto]:
     """Menyisakan satu gambar dari tiap kumpulan gambar yang mirip, di kelas mana pun.
 
     Karena yang tersisa cuma satu, gambar kembar tidak mungkin terbagi ke data latih dan data uji.
+    Gambar yang mirip dengan salah satu di `sudah_ada` juga dibuang.
     """
     disimpan = []
-    sidik_disimpan = []
+    sidik_disimpan = [foto.sidik[0] for foto in sudah_ada]
     for foto in daftar:
-        # Baris: delapan arah foto ini. Kolom: foto yang sudah disimpan.
-        if disimpan and (foto.sidik @ np.transpose(sidik_disimpan)).max() >= BATAS_KEMBAR:
-            continue
-        disimpan.append(foto)
-        sidik_disimpan.append(foto.sidik[0])
+        if not ada_kembarannya(foto.sidik, sidik_disimpan):
+            disimpan.append(foto)
+            sidik_disimpan.append(foto.sidik[0])
     return disimpan
 
 
@@ -225,6 +266,43 @@ def potong(foto: Foto) -> Image.Image | None:
         gambar = gambar.crop((x[0], y[0], x[1], y[1]))
         if 1 - topeng_isi(gambar).mean() > MAKS_HITAM:
             return None
+    return siapkan_gambar(gambar)
+
+
+def saring(ditemukan: list[Foto], sudah_ada: list[Foto]) -> tuple[list, list, list]:
+    """Membuang salinan dan gambar kembar, lalu memotong sisanya.
+
+    Output: foto asal, foto tanpa kembar, dan pasangan (foto, potongannya) yang layak dipakai.
+    """
+    with ProcessPoolExecutor() as pekerja:
+        terbaca = [foto for foto in pekerja.map(ukur, ditemukan, chunksize=20) if foto]
+        asal = salinan_terbaik(terbaca)
+        unik = buang_kembar(asal, sudah_ada)
+        potongan = [p for p in zip(unik, pekerja.map(potong, unik, chunksize=20)) if p[1]]
+    return asal, unik, potongan
+
+
+def kelompokkan(potongan: list[tuple[Foto, Image.Image]]) -> dict[str, dict[str, list]]:
+    """Mengelompokkan pasangan (foto, potongannya) per kelas, lalu per sumber."""
+    per_kelas = defaultdict(lambda: defaultdict(list))
+    for foto, gambar in potongan:
+        per_kelas[foto.kelas][foto.sumber].append((foto, gambar))
+    return per_kelas
+
+
+def utuh_untuk_latih(foto: Foto) -> Image.Image | None:
+    """Foto Roboflow tanpa dipotong, atau None kalau bendanya terlalu kecil atau banyak hitamnya."""
+    if not foto.kotak:
+        return None
+    gambar = Image.open(foto.berkas).convert("RGB")
+    # Dibersihkan seperti potongannya, supaya bintik tidak jadi petunjuk kelas.
+    gambar = gambar.filter(ImageFilter.MedianFilter(3))
+    kiri, atas, kanan, bawah = batas_isi(gambar)
+    lebar = (foto.kotak[2] - foto.kotak[0]) * gambar.width / (kanan - kiri)
+    tinggi = (foto.kotak[3] - foto.kotak[1]) * gambar.height / (bawah - atas)
+    gambar = gambar.crop((kiri, atas, kanan, bawah))
+    if max(lebar, tinggi) * UKURAN < BENDA_TERKECIL or 1 - topeng_isi(gambar).mean() > MAKS_HITAM:
+        return None
     return siapkan_gambar(gambar)
 
 
@@ -267,19 +345,23 @@ def simpan(daftar: list[Image.Image], folder: Path, nama: str) -> None:
 
 
 def buat_lembar_contoh(acak: random.Random) -> None:
-    """Delapan gambar acak per kelas, satu baris satu kelas."""
+    """Delapan gambar acak dari data latih per kelas, satu baris satu kelas."""
     kelas = sorted(folder.name for folder in (SIAP / "latih").iterdir())
     lembar = Image.new("RGB", (8 * 224, len(kelas) * 224))
     for baris, nama in enumerate(kelas):
-        potongan = [b for b in sorted(SIAP.glob(f"*/{nama}/*.jpg")) if "foto-utuh" not in b.parts]
-        for kolom, berkas in enumerate(acak.sample(potongan, 8)):
+        gambar = sorted((SIAP / "latih" / nama).glob("*.jpg"))
+        for kolom, berkas in enumerate(acak.sample(gambar, 8)):
             lembar.paste(Image.open(berkas), (kolom * 224, baris * 224))
     lembar.save(HASIL / "contoh-dataset.png")
 
 
-def main() -> None:
-    acak = random.Random(SEED)
-    benda_lain = baca_yolo("e-waste-lengkap", "E-waste, benda lain", "benda_lain", BENDA_LAIN)
+def susun_empat_kelas(acak: random.Random) -> tuple[dict, list[Foto], list[Foto]]:
+    """Menyusun empat kelas utama, dan foto benda lain untuk validasi dan uji.
+
+    Urutan membaca dan mengacaknya tidak boleh diubah, karena menentukan isi data uji.
+    Output: jumlah per kelas, semua foto yang ditemukan, dan foto yang tersisa tanpa kembar.
+    """
+    benda_lain = baca_yolo("e-waste-lengkap", "E-waste, benda lain", BENDA_LAIN, JENIS_UJI)
     lampu = ["Straight-Tube-Fluorescent-Lamp", "Compact-Fluorescent-Lamps"]
     # Proyektor dibaca lebih dulu, karena beberapa foto kelas memuat proyektor dan AC sekaligus.
     # Satu foto hanya dipakai sekali, dan di foto itu proyektornya lebih besar daripada AC-nya.
@@ -290,54 +372,125 @@ def main() -> None:
         *baca_yolo("ac", "AC kaset", "ac", ["4way ceiling cassette type AC"]),
         *baca_yolo("e-waste-lengkap", "E-waste, lampu tabung", "lampu", lampu[:1]),
         *baca_yolo("e-waste-lengkap", "E-waste, lampu hemat energi", "lampu", lampu[1:]),
-        *baca_furnitur("chair_dataset", "Furniture, kursi"),
-        *baca_furnitur("table dataset", "Furniture, meja"),
-        *acak.sample(benda_lain, JUMLAH_BENDA_LAIN),
+        *baca_furnitur("chair_dataset", "Furniture, kursi", "meja_kursi"),
+        *baca_furnitur("table dataset", "Furniture, meja", "meja_kursi"),
+        *acak.sample(benda_lain, JUMLAH_JENIS_UJI),
     ]
-    with ProcessPoolExecutor() as pekerja:
-        terbaca = [foto for foto in pekerja.map(ukur, ditemukan, chunksize=20) if foto]
-    asal = salinan_terbaik(terbaca)
-    unik = buang_kembar(asal)
-    with ProcessPoolExecutor() as pekerja:
-        potongan = [p for p in zip(unik, pekerja.map(potong, unik, chunksize=20)) if p[1]]
-
+    asal, unik, potongan = saring(ditemukan, [])
     acak.shuffle(potongan)
-    per_kelas = defaultdict(lambda: defaultdict(list))
-    for foto, gambar in potongan:
-        per_kelas[foto.kelas][foto.sumber].append((foto, gambar))
+    per_kelas = kelompokkan(potongan)
 
-    shutil.rmtree(SIAP, ignore_errors=True)
-    HASIL.mkdir(exist_ok=True)
-
-    lain = [gambar for _, gambar in per_kelas.pop("benda_lain")["E-waste, benda lain"]]
+    lain = [gambar for _, gambar in per_kelas.pop(BENDA_LAIN)["E-waste, benda lain"]]
     tengah = len(lain) // 2
-    simpan(lain[:tengah], SIAP / "benda-lain" / "validasi", "benda-lain")
+    simpan(lain[:tengah], SIAP / "validasi" / BENDA_LAIN, "benda-lain")
     simpan(lain[tengah:], SIAP / "benda-lain" / "uji", "benda-lain")
 
-    laporan = {"seed": SEED, "kelas": {}}
-    for kelas, per_sumber in sorted(per_kelas.items()):
-        jumlah = {"latih": 0, "validasi": 0, "uji": 0}
+    # Tiap sumber dibagi sendiri, supaya semuanya ada di data latih, validasi, dan uji.
+    dibagi = {
+        kelas: {s: bagi(daftar) for s, daftar in ambil_rata(per_sumber, MAKS_PER_KELAS).items()}
+        for kelas, per_sumber in sorted(per_kelas.items())
+    }
+    # Beberapa foto diunggah dua kali dengan zoom yang berbeda, jadi kembarannya baru ketahuan
+    # setelah dipotong. Data uji tidak boleh berubah, jadi yang dibuang yang di latih dan validasi.
+    sidik_uji = [
+        hitung_sidik(gambar)[0]
+        for per_sumber in dibagi.values()
+        for bagian in per_sumber.values()
+        for _, gambar in bagian["uji"]
+    ]
+
+    laporan = {}
+    for kelas, per_sumber in dibagi.items():
+        jumlah = {"latih": 0, "validasi": 0, "uji": 0, "latih_utuh": 0, "validasi_utuh": 0}
         rincian = {}
-        for sumber, daftar in ambil_rata(per_sumber, MAKS_PER_KELAS).items():
+        for sumber, per_bagian in per_sumber.items():
             nama = re.sub(r"\W+", "-", sumber.lower())
-            # Tiap sumber dibagi sendiri, supaya semuanya ada di data latih, validasi, dan uji.
-            for bagian, isi in bagi(daftar).items():
+            dipakai = 0
+            for bagian, isi in per_bagian.items():
+                if bagian != "uji":
+                    isi = [p for p in isi if not ada_kembarannya(hitung_sidik(p[1]), sidik_uji)]
                 simpan([gambar for _, gambar in isi], SIAP / bagian / kelas, nama)
-                if bagian == "uji":
-                    simpan([foto_utuh(foto) for foto, _ in isi], SIAP / "foto-utuh" / kelas, nama)
                 jumlah[bagian] += len(isi)
+                dipakai += len(isi)
+                if bagian == "uji":
+                    utuh = [foto_utuh(foto) for foto, _ in isi]
+                    simpan(utuh, SIAP / "foto-utuh" / kelas, nama)
+                else:
+                    # Foto siswa tidak dipotong, jadi model juga belajar dari foto utuhnya.
+                    utuh = [gambar for foto, _ in isi if (gambar := utuh_untuk_latih(foto))]
+                    simpan(utuh, SIAP / bagian / kelas, f"{nama}-utuh")
+                    jumlah[f"{bagian}_utuh"] += len(utuh)
             rincian[sumber] = {
                 "berkas": sum(f.banyak_berkas for f in ditemukan if f.sumber == sumber),
                 "foto_asal": sum(f.sumber == sumber for f in asal),
                 "tanpa_kembar": sum(f.sumber == sumber for f in unik),
-                "layak_potong": len(per_sumber[sumber]),
-                "dipakai": len(daftar),
+                "layak_potong": len(per_kelas[kelas][sumber]),
+                "mirip_data_uji": sum(map(len, per_bagian.values())) - dipakai,
+                "dipakai": dipakai,
             }
-        laporan["kelas"][kelas] = {**jumlah, "total": sum(jumlah.values()), "sumber": rincian}
+        laporan[kelas] = {**jumlah, "sumber": rincian}
+    laporan[BENDA_LAIN] = {"latih": 0, "validasi": tengah, "uji": len(lain) - tengah}
+    return laporan, ditemukan, unik
 
-    total = [isi["total"] for isi in laporan["kelas"].values()]
-    laporan["selisih_terbanyak_dan_tersedikit"] = round(max(total) / min(total), 2)
-    laporan["benda_lain"] = {"validasi": tengah, "uji": len(lain) - tengah}
+
+def tambah_benda_lain(
+    acak: random.Random, laporan: dict, ditemukan: list[Foto], unik: list[Foto]
+) -> None:
+    """Menambah foto untuk melatih kelas benda_lain, dan jenis baru yang hanya untuk diuji.
+
+    Foto yang sudah dipakai, salinannya, dan yang mirip dengannya tidak diambil lagi.
+    """
+    asal_dipakai = {foto.asal for foto in ditemukan}
+
+    def baca_jenis(jenis: str) -> list[Foto]:
+        foto = baca_yolo("e-waste-lengkap", jenis, BENDA_LAIN, [jenis])
+        foto = [f for f in foto if f.asal not in asal_dipakai]
+        return acak.sample(foto, min(len(foto), DIBACA_PER_JENIS))
+
+    baru = [foto for jenis in JENIS_BARU for foto in baca_jenis(jenis)]
+    _, unik_baru, potongan = saring(baru, unik)
+    uji_baru = ambil_rata(kelompokkan(potongan)[BENDA_LAIN], JUMLAH_JENIS_BARU)
+    for jenis, daftar in uji_baru.items():
+        simpan([gambar for _, gambar in daftar], SIAP / "benda-lain" / "uji-baru", jenis.lower())
+
+    # Foto apa pun yang memuat jenis baru tidak ikut dilatih, walaupun yang dipotong benda lainnya.
+    asal_dipakai |= {f.asal for f in baca_yolo("e-waste-lengkap", "", BENDA_LAIN, JENIS_BARU)}
+    ewaste = [foto for jenis in JENIS_LATIH for foto in baca_jenis(jenis)]
+    furnitur = [
+        f for n, folder in FURNITUR_LATIH.items() for f in baca_furnitur(folder, n, BENDA_LAIN)
+    ]
+    acak.shuffle(furnitur)
+    _, _, potongan = saring([*ewaste, *furnitur], [*unik, *unik_baru])
+    per_jenis = kelompokkan(potongan)[BENDA_LAIN]
+    dipakai = {
+        **ambil_rata({j: per_jenis[j] for j in JENIS_LATIH}, MAKS_EWASTE),
+        **ambil_rata({j: per_jenis[j] for j in FURNITUR_LATIH}, MAKS_FURNITUR),
+    }
+    for jenis, daftar in dipakai.items():
+        gambar = [g for _, g in daftar]
+        batas = round(len(gambar) * (1 - PORSI_VALIDASI))
+        simpan(gambar[:batas], SIAP / "latih" / BENDA_LAIN, jenis.lower())
+        simpan(gambar[batas:], SIAP / "validasi" / BENDA_LAIN, jenis.lower())
+        laporan[BENDA_LAIN]["latih"] += batas
+        laporan[BENDA_LAIN]["validasi"] += len(gambar) - batas
+    laporan[BENDA_LAIN]["uji_jenis_baru"] = {j: len(d) for j, d in uji_baru.items()}
+    laporan[BENDA_LAIN]["sumber"] = {j: len(d) for j, d in dipakai.items()}
+
+
+def main() -> None:
+    acak = random.Random(SEED)
+    shutil.rmtree(SIAP, ignore_errors=True)
+    HASIL.mkdir(exist_ok=True)
+    kelas, ditemukan, unik = susun_empat_kelas(acak)
+    tambah_benda_lain(acak, kelas, ditemukan, unik)
+
+    # Dihitung dari foto asalnya. Bentuk utuh adalah foto yang sama, jadi tidak dihitung lagi.
+    total = {nama: isi["latih"] + isi["validasi"] + isi["uji"] for nama, isi in kelas.items()}
+    laporan = {
+        "seed": SEED,
+        "kelas": {nama: {"total": total[nama], **isi} for nama, isi in sorted(kelas.items())},
+        "selisih_terbanyak_dan_tersedikit": round(max(total.values()) / min(total.values()), 2),
+    }
     teks = json.dumps(laporan, indent=2, ensure_ascii=False)
     (HASIL / "dataset.json").write_text(teks + "\n", encoding="utf-8", newline="\n")
     print(teks)
