@@ -15,6 +15,13 @@ const TEMPAT: Record<Sisi, string> = {
 };
 const MENDATAR: Sisi[] = ["atas", "bawah", "luar"];
 
+// Nama untuk pembaca layar. Diawali label yang terlihat, supaya petaknya juga bisa dipilih lewat
+// perintah suara dengan menyebut tulisan di layar.
+function namaPetak({ nama, label, urutan }: Ruangan): string {
+  if (nama === null) return `Lorong, urutan ${urutan}`;
+  return nama === label ? nama : `${label}, ${nama}`;
+}
+
 function Petak({ ruangan, href, aktif }: { ruangan: Ruangan; href: string; aktif: boolean }) {
   const lorong = ruangan.nama === null;
   return (
@@ -22,7 +29,7 @@ function Petak({ ruangan, href, aktif }: { ruangan: Ruangan; href: string; aktif
       href={href}
       scroll={false}
       prefetch={false}
-      aria-label={ruangan.nama ?? `Lorong, urutan ${ruangan.urutan}`}
+      aria-label={namaPetak(ruangan)}
       aria-current={aktif ? "true" : undefined}
       className={cn(
         // relative menaruh petak di atas tautan sisi yang menutupi seluruh kotak.
