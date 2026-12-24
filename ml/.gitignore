@@ -1,0 +1,10 @@
+# Lingkungan Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Gambar yang diunduh, disusun ulang, dan foto sekolah
+dataset/
+
+# Model hasil latihan. Yang dipakai server adalah model/kategori.onnx.
+*.keras
