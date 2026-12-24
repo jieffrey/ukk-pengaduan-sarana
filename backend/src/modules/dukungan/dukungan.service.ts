@@ -1,5 +1,5 @@
-import { HTTPException } from "hono/http-exception";
 import { sql } from "../../db/client";
+import { bentrok } from "../../lib/validasi";
 import { kunciAspirasi } from "../aspirasi/aspirasi.repository";
 import { aspirasiTidakDitemukan, jelaskanDataTerhapus } from "../aspirasi/aspirasi.service";
 import { hapusDukungan, hitungDukungan, simpanDukungan } from "./dukungan.repository";
@@ -16,14 +16,10 @@ export async function aturDukungan(idAspirasi: number, nis: string, ikut: boolea
       const aspirasi = await kunciAspirasi(tx, idAspirasi);
       if (!aspirasi) throw aspirasiTidakDitemukan();
       if (aspirasi.nis === nis) {
-        throw new HTTPException(409, {
-          message: "Ini aspirasi kamu sendiri. Saya juga hanya untuk aspirasi siswa lain",
-        });
+        throw bentrok("Ini aspirasi kamu sendiri. Saya juga hanya untuk aspirasi siswa lain");
       }
       if (aspirasi.status === "Selesai") {
-        throw new HTTPException(409, {
-          message: "Aspirasi ini sudah Selesai. Kalau masih rusak, kirim laporan baru",
-        });
+        throw bentrok("Aspirasi ini sudah Selesai. Kalau masih rusak, kirim laporan baru");
       }
 
       if (ikut) await simpanDukungan(tx, idAspirasi, nis);

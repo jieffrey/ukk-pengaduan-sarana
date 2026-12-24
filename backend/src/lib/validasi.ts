@@ -10,6 +10,14 @@ export function inputSalah(pesan: string): HTTPException {
 }
 
 /**
+ * Membuat error 409, untuk permintaan yang benar bentuknya tapi bertabrakan dengan data sekarang.
+ * Input: pesan. Output: HTTPException untuk di-throw.
+ */
+export function bentrok(pesan: string): HTTPException {
+  return new HTTPException(409, { message: pesan });
+}
+
+/**
  * Membaca body JSON dan memastikan bentuknya objek.
  * Input: context Hono. Output: isi body. Gagal: 400.
  */

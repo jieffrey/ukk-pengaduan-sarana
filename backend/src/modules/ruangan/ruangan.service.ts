@@ -2,7 +2,7 @@ import { HTTPException } from "hono/http-exception";
 import type { TransactionSql } from "postgres";
 import { sql } from "../../db/client";
 import { DATA_DOBEL, errorDatabase } from "../../lib/error-database";
-import { inputSalah } from "../../lib/validasi";
+import { bentrok, inputSalah } from "../../lib/validasi";
 import {
   cariLetak,
   cariNamaDobel,
@@ -20,10 +20,6 @@ import {
   simpanPetak,
   simpanUrutan,
 } from "./ruangan.repository";
-
-function bentrok(pesan: string): HTTPException {
-  return new HTTPException(409, { message: pesan });
-}
 
 function tidakDitemukan(label: string): HTTPException {
   return new HTTPException(404, { message: `${label} tidak ditemukan` });

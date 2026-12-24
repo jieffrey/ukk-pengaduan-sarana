@@ -1,14 +1,9 @@
-import { HTTPException } from "hono/http-exception";
 import type { TransactionSql } from "postgres";
 import { sql } from "../../db/client";
-import { inputSalah } from "../../lib/validasi";
+import { bentrok, inputSalah } from "../../lib/validasi";
 import { DAFTAR_STATUS, kunciAspirasi, type Status } from "../aspirasi/aspirasi.repository";
 import { aspirasiTidakDitemukan } from "../aspirasi/aspirasi.service";
 import { perbaruiAspirasi, tambahHistori } from "./umpan-balik.repository";
-
-function bentrok(pesan: string): HTTPException {
-  return new HTTPException(409, { message: pesan });
-}
 
 async function kunciYangBelumSelesai(tx: TransactionSql, idAspirasi: number): Promise<Status> {
   const aspirasi = await kunciAspirasi(tx, idAspirasi);
