@@ -21,17 +21,17 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
--- Name: public; Type: SCHEMA; Schema: -; Owner: -
+-- Name: sisi_ruangan; Type: TYPE; Schema: public; Owner: -
 --
 
--- *not* creating schema, since initdb creates it
-
-
---
--- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON SCHEMA public IS '';
+CREATE TYPE public.sisi_ruangan AS ENUM (
+    'atas',
+    'kanan',
+    'bawah',
+    'kiri',
+    'tengah',
+    'luar'
+);
 
 
 --
@@ -85,7 +85,9 @@ CREATE TABLE public.aspirasi (
     id_admin integer,
     status public.status_aspirasi DEFAULT 'Menunggu'::public.status_aspirasi NOT NULL,
     feedback text,
-    diperbarui_pada timestamp with time zone DEFAULT now() NOT NULL
+    diperbarui_pada timestamp with time zone DEFAULT now() NOT NULL,
+    dinilai_beres_pada timestamp with time zone,
+    CONSTRAINT dinilai_setelah_selesai CHECK (((dinilai_beres_pada IS NULL) OR (status = 'Selesai'::public.status_aspirasi)))
 );
 
 
@@ -95,6 +97,41 @@ CREATE TABLE public.aspirasi (
 
 ALTER TABLE public.aspirasi ALTER COLUMN id_aspirasi ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.aspirasi_id_aspirasi_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: dukungan; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.dukungan (
+    id_aspirasi integer NOT NULL,
+    nis character varying(10) NOT NULL,
+    dibuat_pada timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: gedung; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.gedung (
+    id_gedung integer NOT NULL,
+    nama character varying(30) NOT NULL
+);
+
+
+--
+-- Name: gedung_id_gedung_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.gedung ALTER COLUMN id_gedung ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.gedung_id_gedung_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -139,10 +176,11 @@ CREATE TABLE public.input_aspirasi (
     id_pelaporan integer NOT NULL,
     nis character varying(10) NOT NULL,
     id_kategori integer NOT NULL,
-    lokasi character varying(50) NOT NULL,
+    lokasi character varying(100) NOT NULL,
     ket character varying(500) NOT NULL,
     foto character varying(255),
-    dibuat_pada timestamp with time zone DEFAULT now() NOT NULL
+    dibuat_pada timestamp with time zone DEFAULT now() NOT NULL,
+    id_ruangan integer
 );
 
 
@@ -195,6 +233,39 @@ CREATE TABLE public.migrasi (
 
 
 --
+-- Name: ruangan; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ruangan (
+    id_ruangan integer NOT NULL,
+    id_gedung integer NOT NULL,
+    lantai smallint NOT NULL,
+    sisi public.sisi_ruangan NOT NULL,
+    urutan smallint NOT NULL,
+    nama character varying(30),
+    label character varying(10),
+    datar boolean DEFAULT false NOT NULL,
+    CONSTRAINT ruangan_check CHECK (((nama IS NULL) = (label IS NULL))),
+    CONSTRAINT ruangan_lantai_check CHECK (((lantai >= 1) AND (lantai <= 10))),
+    CONSTRAINT ruangan_urutan_check CHECK ((urutan > 0))
+);
+
+
+--
+-- Name: ruangan_id_ruangan_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.ruangan ALTER COLUMN id_ruangan ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.ruangan_id_ruangan_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: siswa; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -203,6 +274,7 @@ CREATE TABLE public.siswa (
     nama character varying(100) NOT NULL,
     kelas character varying(10) NOT NULL,
     password character varying(255) NOT NULL,
+    kabar_dibaca_pada timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT siswa_nis_check CHECK (((nis)::text ~ '^[0-9]+$'::text))
 );
 
@@ -211,28 +283,60 @@ CREATE TABLE public.siswa (
 -- Data for Name: admin; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.admin (id_admin, username, nama, password) OVERRIDING SYSTEM VALUE VALUES (1, 'admin', 'Petugas Sarana', '$argon2id$v=19$m=65536,t=2,p=1$kYUDbApFQ2nFXHwcg1CZ1IQmYAZ1CMTcUolJyjOdQ5E$swjinxh77Rbt3+sA9nlo1294I+6W10vuO1uB0O9B6R4');
+INSERT INTO public.admin (id_admin, username, nama, password) OVERRIDING SYSTEM VALUE VALUES (1, 'admin', 'Petugas Sarana', '$argon2id$v=19$m=65536,t=2,p=1$TBTG8RNI05eDPqsjbWa4VzvZutZYk4dodrk6NvZti/g$jFpk1GIyRZZNh4SXYp5yd8FFRDmovzFDZwV8KJG4GGw');
 
 
 --
 -- Data for Name: aspirasi; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada) OVERRIDING SYSTEM VALUE VALUES (1, 1, 1, 'Selesai', 'AC sudah tidak menetes.', '2026-11-08 14:00:00+07');
-INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada) OVERRIDING SYSTEM VALUE VALUES (2, 2, 1, 'Selesai', 'Dua lampu sudah diganti.', '2026-11-08 11:00:00+07');
-INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada) OVERRIDING SYSTEM VALUE VALUES (3, 3, 1, 'Proses', 'Proyektor dibawa ke tempat servis.', '2026-11-21 10:00:00+07');
-INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada) OVERRIDING SYSTEM VALUE VALUES (4, 4, NULL, 'Menunggu', NULL, '2026-11-14 09:00:00+07');
-INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada) OVERRIDING SYSTEM VALUE VALUES (5, 5, 1, 'Selesai', 'Tiga kursi sudah diganti.', '2026-11-19 09:00:00+07');
-INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada) OVERRIDING SYSTEM VALUE VALUES (6, 6, 1, 'Selesai', 'Keran sudah diganti.', '2026-11-24 10:00:00+07');
-INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada) OVERRIDING SYSTEM VALUE VALUES (7, 7, NULL, 'Menunggu', NULL, '2026-11-27 13:00:00+07');
-INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada) OVERRIDING SYSTEM VALUE VALUES (8, 8, 1, 'Selesai', 'Fitting lampu sudah diganti.', '2026-12-05 14:00:00+07');
-INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada) OVERRIDING SYSTEM VALUE VALUES (9, 9, 1, 'Selesai', 'Kabel HDMI sudah diganti.', '2026-12-06 10:00:00+07');
-INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada) OVERRIDING SYSTEM VALUE VALUES (10, 10, 1, 'Proses', 'Meja akan dilas hari Jumat.', '2026-12-10 11:00:00+07');
-INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada) OVERRIDING SYSTEM VALUE VALUES (11, 11, 1, 'Proses', 'Remote pengganti sudah dipesan.', '2026-12-17 09:00:00+07');
-INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada) OVERRIDING SYSTEM VALUE VALUES (12, 12, NULL, 'Menunggu', NULL, '2026-12-14 10:00:00+07');
-INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada) OVERRIDING SYSTEM VALUE VALUES (13, 13, 1, 'Selesai', 'Gagang pintu sudah dipasang lagi.', '2026-12-17 13:00:00+07');
-INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada) OVERRIDING SYSTEM VALUE VALUES (14, 14, NULL, 'Menunggu', NULL, '2026-12-19 09:00:00+07');
-INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada) OVERRIDING SYSTEM VALUE VALUES (15, 15, NULL, 'Menunggu', NULL, '2026-12-21 08:00:00+07');
+INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada, dinilai_beres_pada) OVERRIDING SYSTEM VALUE VALUES (3, 3, 1, 'Proses', 'Proyektor dibawa ke tempat servis.', '2026-11-21 10:00:00+07', NULL);
+INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada, dinilai_beres_pada) OVERRIDING SYSTEM VALUE VALUES (4, 4, NULL, 'Menunggu', NULL, '2026-11-14 09:00:00+07', NULL);
+INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada, dinilai_beres_pada) OVERRIDING SYSTEM VALUE VALUES (6, 6, 1, 'Selesai', 'Keran sudah diganti.', '2026-11-24 10:00:00+07', NULL);
+INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada, dinilai_beres_pada) OVERRIDING SYSTEM VALUE VALUES (7, 7, NULL, 'Menunggu', NULL, '2026-11-27 13:00:00+07', NULL);
+INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada, dinilai_beres_pada) OVERRIDING SYSTEM VALUE VALUES (10, 10, 1, 'Proses', 'Meja akan dilas hari Jumat.', '2026-12-10 11:00:00+07', NULL);
+INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada, dinilai_beres_pada) OVERRIDING SYSTEM VALUE VALUES (11, 11, 1, 'Proses', 'Remote pengganti sudah dipesan.', '2026-12-17 09:00:00+07', NULL);
+INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada, dinilai_beres_pada) OVERRIDING SYSTEM VALUE VALUES (12, 12, NULL, 'Menunggu', NULL, '2026-12-14 10:00:00+07', NULL);
+INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada, dinilai_beres_pada) OVERRIDING SYSTEM VALUE VALUES (14, 14, NULL, 'Menunggu', NULL, '2026-12-19 09:00:00+07', NULL);
+INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada, dinilai_beres_pada) OVERRIDING SYSTEM VALUE VALUES (15, 15, NULL, 'Menunggu', NULL, '2026-12-21 08:00:00+07', NULL);
+INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada, dinilai_beres_pada) OVERRIDING SYSTEM VALUE VALUES (1, 1, 1, 'Selesai', 'AC sudah tidak menetes.', '2026-11-08 14:00:00+07', '2026-11-08 17:00:00+07');
+INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada, dinilai_beres_pada) OVERRIDING SYSTEM VALUE VALUES (2, 2, 1, 'Selesai', 'Dua lampu sudah diganti.', '2026-11-08 11:00:00+07', '2026-11-08 14:00:00+07');
+INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada, dinilai_beres_pada) OVERRIDING SYSTEM VALUE VALUES (5, 5, 1, 'Selesai', 'Tiga kursi sudah diganti.', '2026-11-19 09:00:00+07', '2026-11-19 12:00:00+07');
+INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada, dinilai_beres_pada) OVERRIDING SYSTEM VALUE VALUES (8, 8, 1, 'Selesai', 'Fitting lampu sudah diganti.', '2026-12-05 14:00:00+07', '2026-12-05 17:00:00+07');
+INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada, dinilai_beres_pada) OVERRIDING SYSTEM VALUE VALUES (9, 9, 1, 'Selesai', 'Kabel HDMI sudah diganti.', '2026-12-06 10:00:00+07', '2026-12-06 13:00:00+07');
+INSERT INTO public.aspirasi (id_aspirasi, id_pelaporan, id_admin, status, feedback, diperbarui_pada, dinilai_beres_pada) OVERRIDING SYSTEM VALUE VALUES (13, 13, 1, 'Selesai', 'Gagang pintu sudah dipasang lagi.', '2026-12-17 13:00:00+07', '2026-12-17 16:00:00+07');
+
+
+--
+-- Data for Name: dukungan; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (1, '0051234502', '2026-11-03 10:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (2, '0051234501', '2026-11-06 11:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (2, '0051234505', '2026-11-06 11:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (3, '0051234504', '2026-11-11 09:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (4, '0051234502', '2026-11-14 11:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (4, '0051234503', '2026-11-14 11:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (4, '0051234505', '2026-11-14 11:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (6, '0051234503', '2026-11-22 14:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (7, '0051234504', '2026-11-27 15:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (8, '0051234505', '2026-12-02 09:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (10, '0051234502', '2026-12-07 11:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (11, '0051234502', '2026-12-11 10:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (11, '0051234505', '2026-12-11 10:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (12, '0051234501', '2026-12-14 12:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (13, '0051234501', '2026-12-15 09:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (14, '0051234503', '2026-12-19 11:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (14, '0051234505', '2026-12-19 11:00:00+07');
+INSERT INTO public.dukungan (id_aspirasi, nis, dibuat_pada) VALUES (15, '0051234504', '2026-12-21 10:00:00+07');
+
+
+--
+-- Data for Name: gedung; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+INSERT INTO public.gedung (id_gedung, nama) OVERRIDING SYSTEM VALUE VALUES (1, 'Gedung 1');
+INSERT INTO public.gedung (id_gedung, nama) OVERRIDING SYSTEM VALUE VALUES (2, 'Gedung 2');
 
 
 --
@@ -276,21 +380,21 @@ INSERT INTO public.histori_aspirasi (id_histori, id_aspirasi, id_admin, status, 
 -- Data for Name: input_aspirasi; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada) OVERRIDING SYSTEM VALUE VALUES (1, '0051234501', 1, 'Kelas XII RPL 1', 'AC meneteskan air ke meja baris depan.', NULL, '2026-11-03 08:00:00+07');
-INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada) OVERRIDING SYSTEM VALUE VALUES (2, '0051234502', 2, 'Lab RPL 1', 'Dua lampu di baris belakang mati.', NULL, '2026-11-06 09:00:00+07');
-INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada) OVERRIDING SYSTEM VALUE VALUES (3, '0051234503', 3, 'Kelas XI TKJ 1', 'Gambar proyektor berbayang dan warnanya kuning.', NULL, '2026-11-11 07:00:00+07');
-INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada) OVERRIDING SYSTEM VALUE VALUES (4, '0051234504', 1, 'Kelas XI TKJ 2', 'AC menyala tapi tidak dingin.', NULL, '2026-11-14 09:00:00+07');
-INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada) OVERRIDING SYSTEM VALUE VALUES (5, '0051234505', 4, 'Kelas X RPL 1', 'Tiga kursi patah di bagian sandaran.', NULL, '2026-11-16 10:00:00+07');
-INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada) OVERRIDING SYSTEM VALUE VALUES (6, '0051234501', 5, 'Toilet lantai 2', 'Keran wastafel tidak bisa ditutup rapat.', NULL, '2026-11-22 12:00:00+07');
-INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada) OVERRIDING SYSTEM VALUE VALUES (7, '0051234502', 5, 'Perpustakaan', 'Stopkontak dekat meja baca tidak ada listriknya.', NULL, '2026-11-27 13:00:00+07');
-INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada) OVERRIDING SYSTEM VALUE VALUES (8, '0051234503', 2, 'Koridor lantai 1', 'Lampu koridor berkedip terus.', NULL, '2026-12-02 07:00:00+07');
-INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada) OVERRIDING SYSTEM VALUE VALUES (9, '0051234504', 3, 'Lab TKJ', 'Proyektor tidak terdeteksi lewat kabel HDMI.', NULL, '2026-12-04 08:00:00+07');
-INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada) OVERRIDING SYSTEM VALUE VALUES (10, '0051234505', 4, 'Kelas X RPL 1', 'Kaki meja guru goyang.', NULL, '2026-12-07 09:00:00+07');
-INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada) OVERRIDING SYSTEM VALUE VALUES (11, '0051234501', 1, 'Lab RPL 1', 'Remote AC hilang, suhu tidak bisa diatur.', NULL, '2026-12-11 08:00:00+07');
-INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada) OVERRIDING SYSTEM VALUE VALUES (12, '0051234502', 2, 'Kelas XII RPL 2', 'Lampu dekat papan tulis redup.', NULL, '2026-12-14 10:00:00+07');
-INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada) OVERRIDING SYSTEM VALUE VALUES (13, '0051234503', 5, 'Kelas XI TKJ 1', 'Gagang pintu kelas lepas.', NULL, '2026-12-15 07:00:00+07');
-INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada) OVERRIDING SYSTEM VALUE VALUES (14, '0051234504', 4, 'Aula', 'Beberapa kursi lipat macet dan sulit dibuka.', NULL, '2026-12-19 09:00:00+07');
-INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada) OVERRIDING SYSTEM VALUE VALUES (15, '0051234505', 1, 'Lab TKJ', 'AC berbunyi keras saat dinyalakan.', NULL, '2026-12-21 08:00:00+07');
+INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada, id_ruangan) OVERRIDING SYSTEM VALUE VALUES (1, '0051234501', 1, 'Ruang 18, Gedung 1 lantai 4', 'AC meneteskan air ke meja baris depan.', NULL, '2026-11-03 08:00:00+07', 39);
+INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada, id_ruangan) OVERRIDING SYSTEM VALUE VALUES (2, '0051234502', 2, 'Lab RPL, Gedung 1 lantai 3', 'Dua lampu di baris belakang mati.', NULL, '2026-11-06 09:00:00+07', 28);
+INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada, id_ruangan) OVERRIDING SYSTEM VALUE VALUES (3, '0051234503', 3, 'Ruang 8, Gedung 1 lantai 2', 'Gambar proyektor berbayang dan warnanya kuning.', NULL, '2026-11-11 07:00:00+07', 23);
+INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada, id_ruangan) OVERRIDING SYSTEM VALUE VALUES (4, '0051234504', 1, 'Ruang 4, Gedung 1 lantai 1', 'AC menyala tapi tidak dingin.', NULL, '2026-11-14 09:00:00+07', 11);
+INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada, id_ruangan) OVERRIDING SYSTEM VALUE VALUES (5, '0051234505', 4, 'Ruang 7, Gedung 1 lantai 2', 'Tiga kursi patah di bagian sandaran.', NULL, '2026-11-16 10:00:00+07', 22);
+INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada, id_ruangan) OVERRIDING SYSTEM VALUE VALUES (6, '0051234501', 5, 'Toilet, Gedung 1 lantai 1', 'Keran wastafel tidak bisa ditutup rapat.', NULL, '2026-11-22 12:00:00+07', 6);
+INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada, id_ruangan) OVERRIDING SYSTEM VALUE VALUES (7, '0051234502', 5, 'Perpustakaan, Gedung 1 lantai 1', 'Stopkontak dekat meja baca tidak ada listriknya.', NULL, '2026-11-27 13:00:00+07', 4);
+INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada, id_ruangan) OVERRIDING SYSTEM VALUE VALUES (8, '0051234503', 2, 'Ruang 16, Gedung 1 lantai 4', 'Lampu berkedip terus.', NULL, '2026-12-02 07:00:00+07', 38);
+INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada, id_ruangan) OVERRIDING SYSTEM VALUE VALUES (9, '0051234504', 3, 'Lab Network, Gedung 1 lantai 2', 'Proyektor tidak terdeteksi lewat kabel HDMI.', NULL, '2026-12-04 08:00:00+07', 16);
+INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada, id_ruangan) OVERRIDING SYSTEM VALUE VALUES (10, '0051234505', 4, 'Ruang 7, Gedung 1 lantai 2', 'Kaki meja guru goyang.', NULL, '2026-12-07 09:00:00+07', 22);
+INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada, id_ruangan) OVERRIDING SYSTEM VALUE VALUES (11, '0051234501', 1, 'Lab RPL, Gedung 1 lantai 3', 'Remote AC hilang, suhu tidak bisa diatur.', NULL, '2026-12-11 08:00:00+07', 28);
+INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada, id_ruangan) OVERRIDING SYSTEM VALUE VALUES (12, '0051234502', 2, 'Ruang 13, Gedung 1 lantai 3', 'Lampu dekat papan tulis redup.', NULL, '2026-12-14 10:00:00+07', 31);
+INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada, id_ruangan) OVERRIDING SYSTEM VALUE VALUES (13, '0051234503', 5, 'Ruang 8, Gedung 1 lantai 2', 'Gagang pintu kelas lepas.', NULL, '2026-12-15 07:00:00+07', 23);
+INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada, id_ruangan) OVERRIDING SYSTEM VALUE VALUES (14, '0051234504', 4, 'Ruang 9, Gedung 1 lantai 2', 'Beberapa kursi lipat macet dan sulit dibuka.', NULL, '2026-12-19 09:00:00+07', 14);
+INSERT INTO public.input_aspirasi (id_pelaporan, nis, id_kategori, lokasi, ket, foto, dibuat_pada, id_ruangan) OVERRIDING SYSTEM VALUE VALUES (15, '0051234505', 1, 'Lab Network, Gedung 1 lantai 2', 'AC berbunyi keras saat dinyalakan.', NULL, '2026-12-21 08:00:00+07', 16);
 
 
 --
@@ -308,18 +412,77 @@ INSERT INTO public.kategori (id_kategori, ket_kategori) OVERRIDING SYSTEM VALUE 
 -- Data for Name: migrasi; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.migrasi (nama_file, dijalankan_pada) VALUES ('001_init.sql', '2026-12-24 01:41:51.137511+07');
+INSERT INTO public.migrasi (nama_file, dijalankan_pada) VALUES ('001_init.sql', '2026-12-24 10:25:34.011668+07');
+INSERT INTO public.migrasi (nama_file, dijalankan_pada) VALUES ('002_ruangan.sql', '2026-12-24 10:25:34.043149+07');
+
+
+--
+-- Data for Name: ruangan; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (1, 1, 1, 'atas', 1, 'Ruang TU', 'TU', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (2, 1, 1, 'atas', 2, NULL, NULL, false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (3, 1, 1, 'atas', 3, 'Ruang Guru', 'Guru', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (4, 1, 1, 'atas', 4, 'Perpustakaan', 'Perpus', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (5, 1, 1, 'kiri', 1, 'Kantin', 'Kantin', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (6, 1, 1, 'kanan', 1, 'Toilet', 'Toilet', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (7, 1, 1, 'kanan', 2, NULL, NULL, false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (8, 1, 1, 'bawah', 1, 'Ruang 1', '1', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (9, 1, 1, 'bawah', 2, 'Ruang 2', '2', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (10, 1, 1, 'bawah', 3, 'Ruang 3', '3', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (11, 1, 1, 'bawah', 4, 'Ruang 4', '4', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (12, 1, 1, 'tengah', 1, 'Lapangan', 'Lapangan', true);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (13, 1, 1, 'luar', 1, 'Musholla', 'Musholla', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (14, 1, 2, 'atas', 1, 'Ruang 9', '9', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (15, 1, 2, 'atas', 2, 'Ruang 10', '10', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (16, 1, 2, 'atas', 3, 'Lab Network', 'Network', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (17, 1, 2, 'atas', 4, 'Ruang Server', 'Server', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (18, 1, 2, 'atas', 5, 'Ruang Guru 2', 'Guru 2', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (19, 1, 2, 'kiri', 1, 'Gudang', 'Gudang', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (20, 1, 2, 'bawah', 1, 'Ruang 5', '5', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (21, 1, 2, 'bawah', 2, 'Ruang 6', '6', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (22, 1, 2, 'bawah', 3, 'Ruang 7', '7', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (23, 1, 2, 'bawah', 4, 'Ruang 8', '8', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (24, 1, 3, 'atas', 1, 'Ruang 20', '20', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (25, 1, 3, 'atas', 2, 'Ruang 21', '21', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (26, 1, 3, 'atas', 3, 'Ruang 22', '22', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (27, 1, 3, 'atas', 4, 'Ruang 23', '23', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (28, 1, 3, 'atas', 5, 'Lab RPL', 'Lab RPL', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (29, 1, 3, 'bawah', 1, 'Ruang 11', '11', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (30, 1, 3, 'bawah', 2, 'Ruang 12', '12', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (31, 1, 3, 'bawah', 3, 'Ruang 13', '13', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (32, 1, 3, 'bawah', 4, 'Ruang 14', '14', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (33, 1, 4, 'kanan', 1, 'Ruang 24', '24', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (34, 1, 4, 'kanan', 2, 'Ruang 25', '25', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (35, 1, 4, 'kanan', 3, 'Ruang 26', '26', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (36, 1, 4, 'kanan', 4, 'Ruang 27', '27', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (37, 1, 4, 'bawah', 1, 'Ruang 15', '15', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (38, 1, 4, 'bawah', 2, 'Ruang 16', '16', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (39, 1, 4, 'bawah', 3, 'Ruang 18', '18', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (40, 1, 4, 'bawah', 4, 'Lab TEI', 'TEI', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (41, 2, 1, 'atas', 1, 'Studio', 'Studio', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (42, 2, 1, 'atas', 2, 'Ruang Kesiswaan', 'Kesiswaan', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (43, 2, 1, 'atas', 3, NULL, NULL, false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (44, 2, 1, 'atas', 4, 'Ruang Guru Gedung 2', 'Guru', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (45, 2, 1, 'kiri', 1, 'RPS', 'RPS', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (46, 2, 1, 'kanan', 1, 'Ruang belum bernama', 'Ruang ?', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (47, 2, 1, 'bawah', 1, NULL, NULL, false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (48, 2, 1, 'bawah', 2, 'Pos Satpam', 'Satpam', false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (49, 2, 1, 'bawah', 3, NULL, NULL, false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (50, 2, 1, 'bawah', 4, NULL, NULL, false);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (51, 2, 1, 'tengah', 1, 'Halaman', 'Halaman', true);
+INSERT INTO public.ruangan (id_ruangan, id_gedung, lantai, sisi, urutan, nama, label, datar) OVERRIDING SYSTEM VALUE VALUES (52, 2, 1, 'luar', 1, 'Parkir', 'Parkir', true);
 
 
 --
 -- Data for Name: siswa; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.siswa (nis, nama, kelas, password) VALUES ('0051234501', 'Adi Pratama', 'XII RPL 1', '$argon2id$v=19$m=65536,t=2,p=1$YEebqiARD1J0f6u6KGS0Ue9u0/gf1nbaE7yxMJLdB0s$4HdSzdufxHwhE6WOPqDPlLJYpogtmyoJvRrS7wzclFY');
-INSERT INTO public.siswa (nis, nama, kelas, password) VALUES ('0051234502', 'Bunga Lestari', 'XII RPL 2', '$argon2id$v=19$m=65536,t=2,p=1$KNgs9Fp5rM7AeCip4M1lXzwkPRC5zN9/TLGN8a2x0Pw$YKu+hLUAM9n8Z1xdBcAC6VJ4jSiijNs5uYhH2fMCf2o');
-INSERT INTO public.siswa (nis, nama, kelas, password) VALUES ('0051234503', 'Cahyo Nugroho', 'XI TKJ 1', '$argon2id$v=19$m=65536,t=2,p=1$IHNHqGxKutTJrsG4ZZT9R8QVgOV7BAn921k/vzidcLI$72FpZvjAIvwF4g2iBLNWGOQM86tjq7iCnjptqXtN/Nc');
-INSERT INTO public.siswa (nis, nama, kelas, password) VALUES ('0051234504', 'Dewi Anggraini', 'XI TKJ 2', '$argon2id$v=19$m=65536,t=2,p=1$EYnVG0iQRcy1yy16JTxfBf2wFk0WAgza8lfFf7gI2Cw$+blEB5wRRsKQ/ZOBAFOA8A0LgGfh1YW8PzF1P+r8/oA');
-INSERT INTO public.siswa (nis, nama, kelas, password) VALUES ('0051234505', 'Eka Saputra', 'X RPL 1', '$argon2id$v=19$m=65536,t=2,p=1$gjK5O2gcWAsMG3fd0x18F3bWCY7GYYbNJdS7BH0LTXk$BFWtEIu82OM4m6ubwsl5PJG8poawbKERsvRE4Us4r3g');
+INSERT INTO public.siswa (nis, nama, kelas, password, kabar_dibaca_pada) VALUES ('0051234501', 'Adi Pratama', 'XII RPL 1', '$argon2id$v=19$m=65536,t=2,p=1$lB5Ey36iyWWVZIAgG2uheFCXNhFytFWY7z4DerbHROM$Bb0RsD7+X9gsXhAF2k9V5baQUQT2Kz8OICc+pf3yEbo', '2026-12-14 12:00:00+07');
+INSERT INTO public.siswa (nis, nama, kelas, password, kabar_dibaca_pada) VALUES ('0051234502', 'Bunga Lestari', 'XII RPL 2', '$argon2id$v=19$m=65536,t=2,p=1$u8ORySXjUiJGo74GThmsyBGzdJE0xAweMSAWMs/PGec$lusw2HWklfCzySOuaZ1SQU/P+3YahmQ2BZO38Hl5cxg', '2026-12-14 12:00:00+07');
+INSERT INTO public.siswa (nis, nama, kelas, password, kabar_dibaca_pada) VALUES ('0051234503', 'Cahyo Nugroho', 'XI TKJ 1', '$argon2id$v=19$m=65536,t=2,p=1$4E08p9XoVKkAsuPZIZl7kOLBRHb4bfpgfNmrrxZxSx0$msVcwW2wCTeZOxHh+RA2fOZbNujubs4RWcbiOEyRcrc', '2026-12-14 12:00:00+07');
+INSERT INTO public.siswa (nis, nama, kelas, password, kabar_dibaca_pada) VALUES ('0051234504', 'Dewi Anggraini', 'XI TKJ 2', '$argon2id$v=19$m=65536,t=2,p=1$R/zLC5HCNINyv+DY6n/CrYYjfISgsrD5cxvUdOgRrBc$tCpt5CzmEf1Tj0Hlk0lIAJ6GN0l0d7RmK4lCZ4EX7jA', '2026-12-14 12:00:00+07');
+INSERT INTO public.siswa (nis, nama, kelas, password, kabar_dibaca_pada) VALUES ('0051234505', 'Eka Saputra', 'X RPL 1', '$argon2id$v=19$m=65536,t=2,p=1$Q+6dMUd0wY5a0fX5lThg4JNWrTVNHUdO8zb/FKvqYLY$TGxcRUNSS5lf8eS5dGW9pp/Cw0vQuYor6uIFi9xGs3k', '2026-12-14 12:00:00+07');
 
 
 --
@@ -334,6 +497,13 @@ SELECT pg_catalog.setval('public.admin_id_admin_seq', 1, true);
 --
 
 SELECT pg_catalog.setval('public.aspirasi_id_aspirasi_seq', 15, true);
+
+
+--
+-- Name: gedung_id_gedung_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.gedung_id_gedung_seq', 2, true);
 
 
 --
@@ -355,6 +525,13 @@ SELECT pg_catalog.setval('public.input_aspirasi_id_pelaporan_seq', 15, true);
 --
 
 SELECT pg_catalog.setval('public.kategori_id_kategori_seq', 5, true);
+
+
+--
+-- Name: ruangan_id_ruangan_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.ruangan_id_ruangan_seq', 52, true);
 
 
 --
@@ -387,6 +564,30 @@ ALTER TABLE ONLY public.aspirasi
 
 ALTER TABLE ONLY public.aspirasi
     ADD CONSTRAINT aspirasi_pkey PRIMARY KEY (id_aspirasi);
+
+
+--
+-- Name: dukungan dukungan_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.dukungan
+    ADD CONSTRAINT dukungan_pkey PRIMARY KEY (id_aspirasi, nis);
+
+
+--
+-- Name: gedung gedung_nama_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gedung
+    ADD CONSTRAINT gedung_nama_key UNIQUE (nama);
+
+
+--
+-- Name: gedung gedung_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.gedung
+    ADD CONSTRAINT gedung_pkey PRIMARY KEY (id_gedung);
 
 
 --
@@ -430,6 +631,30 @@ ALTER TABLE ONLY public.migrasi
 
 
 --
+-- Name: ruangan ruangan_id_gedung_lantai_sisi_urutan_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ruangan
+    ADD CONSTRAINT ruangan_id_gedung_lantai_sisi_urutan_key UNIQUE (id_gedung, lantai, sisi, urutan) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: ruangan ruangan_id_gedung_nama_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ruangan
+    ADD CONSTRAINT ruangan_id_gedung_nama_key UNIQUE (id_gedung, nama);
+
+
+--
+-- Name: ruangan ruangan_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ruangan
+    ADD CONSTRAINT ruangan_pkey PRIMARY KEY (id_ruangan);
+
+
+--
 -- Name: siswa siswa_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -445,6 +670,13 @@ CREATE INDEX idx_aspirasi_status ON public.aspirasi USING btree (status);
 
 
 --
+-- Name: idx_dukungan_siswa; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_dukungan_siswa ON public.dukungan USING btree (nis);
+
+
+--
 -- Name: idx_histori_aspirasi; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -456,6 +688,13 @@ CREATE INDEX idx_histori_aspirasi ON public.histori_aspirasi USING btree (id_asp
 --
 
 CREATE INDEX idx_input_kategori ON public.input_aspirasi USING btree (id_kategori, dibuat_pada DESC);
+
+
+--
+-- Name: idx_input_ruangan; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_input_ruangan ON public.input_aspirasi USING btree (id_ruangan);
 
 
 --
@@ -489,6 +728,22 @@ ALTER TABLE ONLY public.aspirasi
 
 
 --
+-- Name: dukungan dukungan_id_aspirasi_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.dukungan
+    ADD CONSTRAINT dukungan_id_aspirasi_fkey FOREIGN KEY (id_aspirasi) REFERENCES public.aspirasi(id_aspirasi) ON DELETE CASCADE;
+
+
+--
+-- Name: dukungan dukungan_nis_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.dukungan
+    ADD CONSTRAINT dukungan_nis_fkey FOREIGN KEY (nis) REFERENCES public.siswa(nis) ON DELETE CASCADE;
+
+
+--
 -- Name: histori_aspirasi histori_aspirasi_id_admin_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -513,11 +768,27 @@ ALTER TABLE ONLY public.input_aspirasi
 
 
 --
+-- Name: input_aspirasi input_aspirasi_id_ruangan_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.input_aspirasi
+    ADD CONSTRAINT input_aspirasi_id_ruangan_fkey FOREIGN KEY (id_ruangan) REFERENCES public.ruangan(id_ruangan);
+
+
+--
 -- Name: input_aspirasi input_aspirasi_nis_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.input_aspirasi
     ADD CONSTRAINT input_aspirasi_nis_fkey FOREIGN KEY (nis) REFERENCES public.siswa(nis);
+
+
+--
+-- Name: ruangan ruangan_id_gedung_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ruangan
+    ADD CONSTRAINT ruangan_id_gedung_fkey FOREIGN KEY (id_gedung) REFERENCES public.gedung(id_gedung);
 
 
 --
