@@ -1,13 +1,19 @@
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { angkaWajib, idDariPath, inputSalah, teksOpsional, teksWajib } from "../../lib/validasi";
+import {
+  angkaWajib,
+  bacaHalaman,
+  idDariPath,
+  inputSalah,
+  teksOpsional,
+  teksWajib,
+} from "../../lib/validasi";
 import { type Rentang, rentangBulan, rentangHari } from "../../lib/waktu";
 import { type EnvSesi, wajibLogin } from "../../middleware/wajib-login";
 import { cariAspirasi, DAFTAR_STATUS, type FilterAspirasi } from "./aspirasi.repository";
 import { bukaFoto, kirimAspirasi } from "./aspirasi.service";
 import { fotoTerlaluBesar, UKURAN_FOTO_MAKS } from "./foto";
 
-const PER_HALAMAN = 10;
 // Sisa 1 MB untuk isian teks dan pembungkus multipart.
 const UKURAN_BODY_MAKS = UKURAN_FOTO_MAKS + 1024 * 1024;
 
@@ -44,17 +50,13 @@ function bacaFilter(c: Context): FilterAspirasi {
     bulan: bacaRentang(query("bulan"), rentangBulan, "Bulan harus seperti 2026-12"),
     nis: query("nis") || undefined,
     idKategori: query("id_kategori") ? angkaWajib(query("id_kategori"), "Kategori") : undefined,
+    idRuangan: query("id_ruangan") ? angkaWajib(query("id_ruangan"), "Ruangan") : undefined,
     status,
   };
 }
 
 async function balasDaftar(c: Context, filter: FilterAspirasi) {
-  const halaman = angkaWajib(c.req.query("halaman") || "1", "Halaman");
-  const perHalaman = angkaWajib(
-    c.req.query("per_halaman") || String(PER_HALAMAN),
-    "Per halaman",
-    100,
-  );
+  const { halaman, perHalaman } = bacaHalaman(c);
   const { baris, total } = await cariAspirasi(filter, halaman, perHalaman);
   return c.json({ data: baris, meta: { total, halaman, per_halaman: perHalaman } });
 }
@@ -75,7 +77,7 @@ aspirasiRoutes.post(
     const data = {
       nis: c.get("sesi").id,
       idKategori: angkaWajib(form.id_kategori, "Kategori"),
-      lokasi: teksWajib(form.lokasi, "Lokasi", 50),
+      idRuangan: angkaWajib(form.id_ruangan, "Ruangan"),
       ket: teksWajib(form.ket, "Keterangan", 500),
     };
     const idAspirasi = await kirimAspirasi(data, bacaFoto(form.foto));

@@ -19,13 +19,19 @@ export function pastikanBolehLihat(sesi: Sesi, nisPemilik: string): void {
   if (sesi.role === "siswa" && sesi.id !== nisPemilik) throw aspirasiTidakDitemukan();
 }
 
-function jelaskanGagalSimpan(error: unknown): unknown {
+const RUANGAN_TIDAK_ADA = "Ruangan tidak ditemukan. Pilih ruangan lain di denah";
+
+/**
+ * Menjelaskan foreign key yang gagal, yaitu data yang dihapus admin sebelum aspirasi tersimpan.
+ * Input: error apa pun. Output: error 400 atau 401 yang bisa dibaca pengguna, atau error semula.
+ */
+export function jelaskanDataTerhapus(error: unknown): unknown {
   if (!errorDatabase(error, MASIH_DIPAKAI)) return error;
-  // Foreign key gagal berarti kategori atau akun siswanya sudah dihapus admin.
   const kolom = (error as PostgresError).constraint_name ?? "";
-  return kolom.includes("kategori")
-    ? inputSalah("Kategori tidak ditemukan. Pilih kategori lain")
-    : new HTTPException(401, { message: "Akun sudah tidak terdaftar" });
+  if (kolom.includes("kategori"))
+    return inputSalah("Kategori tidak ditemukan. Pilih kategori lain");
+  if (kolom.includes("ruangan")) return inputSalah(RUANGAN_TIDAK_ADA);
+  return new HTTPException(401, { message: "Akun sudah tidak terdaftar" });
 }
 
 /**
@@ -38,11 +44,13 @@ export async function kirimAspirasi(
 ): Promise<number> {
   const foto = file ? await simpanFoto(file) : null;
   try {
-    return await simpanAspirasi({ ...data, foto });
+    const idAspirasi = await simpanAspirasi({ ...data, foto });
+    if (!idAspirasi) throw inputSalah(RUANGAN_TIDAK_ADA);
+    return idAspirasi;
   } catch (error) {
     // Transaksi sudah dibatalkan database, tinggal fotonya yang perlu dibersihkan.
     if (foto) await hapusFoto(foto);
-    throw jelaskanGagalSimpan(error);
+    throw jelaskanDataTerhapus(error);
   }
 }
 

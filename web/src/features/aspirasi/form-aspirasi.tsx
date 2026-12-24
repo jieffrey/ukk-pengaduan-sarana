@@ -2,17 +2,23 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
-import { Isian, IsianTeks, KELAS_ISIAN } from "@/components/isian";
+import { Isian, KELAS_ISIAN } from "@/components/isian";
 import { PesanGagal } from "@/components/pesan";
 import { Tombol } from "@/components/tombol";
 import { kirim, pesanError } from "@/lib/api-browser";
-import type { Kategori } from "@/lib/tipe";
+import type { Gedung, Kategori } from "@/lib/tipe";
 import { PilihFoto } from "./pilih-foto";
 
 const PANJANG_KET = 500;
 
 /** Form kirim aspirasi. Setelah berhasil, siswa diarahkan ke detail aspirasinya. */
-export function FormAspirasi({ daftarKategori }: { daftarKategori: Kategori[] }) {
+export function FormAspirasi({
+  daftarKategori,
+  daftarGedung,
+}: {
+  daftarKategori: Kategori[];
+  daftarGedung: Gedung[];
+}) {
   const router = useRouter();
   const [ket, setKet] = useState("");
   const [gagal, setGagal] = useState<string | null>(null);
@@ -58,13 +64,24 @@ export function FormAspirasi({ daftarKategori }: { daftarKategori: Kategori[] })
         </select>
       </Isian>
 
-      <IsianTeks
-        label="Lokasi"
-        name="lokasi"
-        petunjuk="Contoh: Lab RPL 1"
-        maxLength={50}
-        required
-      />
+      <Isian label="Ruangan">
+        <select name="id_ruangan" required defaultValue="" className={KELAS_ISIAN}>
+          <option value="" disabled>
+            Pilih ruangan
+          </option>
+          {daftarGedung.map((gedung) => (
+            <optgroup key={gedung.id_gedung} label={gedung.nama}>
+              {gedung.ruangan
+                .filter((ruangan) => ruangan.nama)
+                .map((ruangan) => (
+                  <option key={ruangan.id_ruangan} value={ruangan.id_ruangan}>
+                    {ruangan.nama}, lantai {ruangan.lantai}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+        </select>
+      </Isian>
 
       <Isian label="Keterangan" petunjuk={`${ket.length} dari ${PANJANG_KET} karakter`}>
         <textarea

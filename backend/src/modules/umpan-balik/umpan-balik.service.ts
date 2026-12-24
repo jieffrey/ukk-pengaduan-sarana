@@ -2,19 +2,21 @@ import { HTTPException } from "hono/http-exception";
 import type { TransactionSql } from "postgres";
 import { sql } from "../../db/client";
 import { inputSalah } from "../../lib/validasi";
-import { DAFTAR_STATUS, type Status } from "../aspirasi/aspirasi.repository";
+import { DAFTAR_STATUS, kunciAspirasi, type Status } from "../aspirasi/aspirasi.repository";
 import { aspirasiTidakDitemukan } from "../aspirasi/aspirasi.service";
-import { kunciStatus, perbaruiAspirasi, tambahHistori } from "./umpan-balik.repository";
+import { perbaruiAspirasi, tambahHistori } from "./umpan-balik.repository";
 
 function bentrok(pesan: string): HTTPException {
   return new HTTPException(409, { message: pesan });
 }
 
 async function kunciYangBelumSelesai(tx: TransactionSql, idAspirasi: number): Promise<Status> {
-  const status = await kunciStatus(tx, idAspirasi);
-  if (!status) throw aspirasiTidakDitemukan();
-  if (status === "Selesai") throw bentrok("Aspirasi sudah Selesai, jadi tidak bisa diubah lagi");
-  return status;
+  const aspirasi = await kunciAspirasi(tx, idAspirasi);
+  if (!aspirasi) throw aspirasiTidakDitemukan();
+  if (aspirasi.status === "Selesai") {
+    throw bentrok("Aspirasi sudah Selesai, jadi tidak bisa diubah lagi");
+  }
+  return aspirasi.status;
 }
 
 /**

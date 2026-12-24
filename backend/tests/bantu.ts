@@ -3,16 +3,29 @@ import { sql } from "../src/db/client";
 import { buatToken, type Role } from "../src/lib/token";
 import { NAMA_COOKIE } from "../src/middleware/wajib-login";
 
+// Tabel yang menunjuk ke tabel lain ditulis lebih dulu, supaya bisa dihapus berurutan.
+const TABEL_DATA = [
+  "dukungan",
+  "histori_aspirasi",
+  "aspirasi",
+  "input_aspirasi",
+  "ruangan",
+  "gedung",
+  "kategori",
+  "siswa",
+  "admin",
+];
+
 /** Mengosongkan semua tabel data. Menolak jalan di database yang namanya tidak berakhiran _test. */
 export async function kosongkanDatabase(): Promise<void> {
   const [baris] = await sql<{ nama: string }[]>`SELECT current_database() AS nama`;
   if (!baris?.nama.endsWith("_test")) {
     throw new Error(`Ditolak mengosongkan database "${baris?.nama}"`);
   }
-  await sql`
-    TRUNCATE dukungan, histori_aspirasi, aspirasi, input_aspirasi, ruangan, gedung, kategori, siswa,
-      admin RESTART IDENTITY
-  `;
+  // DELETE jauh lebih cepat daripada TRUNCATE untuk tabel yang isinya sedikit.
+  for (const tabel of TABEL_DATA) await sql`DELETE FROM ${sql(tabel)}`;
+  // Semua id dimulai lagi dari 1.
+  await sql`SELECT setval(seqrelid, 1, false) FROM pg_sequence`;
 }
 
 export const PASSWORD_TES = "rahasia123";
@@ -28,6 +41,21 @@ export async function isiAkunTes(): Promise<void> {
   await sql`
     INSERT INTO siswa (nis, nama, kelas, password)
     VALUES ('0011', 'Ani', 'X RPL', ${HASH_TES}), ('0022', 'Budi', 'XI TKJ', ${HASH_TES})
+  `;
+}
+
+/**
+ * Mengisi Gedung 1 dengan tiga petak. Jalankan setelah isiAkunTes.
+ * Id 1: Ruang 4 di lantai 1. Id 2: lorong di sebelahnya. Id 3: Lab RPL di lantai 3.
+ */
+export async function isiRuanganTes(): Promise<void> {
+  await sql`INSERT INTO gedung (nama) VALUES ('Gedung 1')`;
+  await sql`
+    INSERT INTO ruangan (id_gedung, lantai, sisi, urutan, nama, label)
+    VALUES
+      (1, 1, 'bawah', 1, 'Ruang 4', '4'),
+      (1, 1, 'bawah', 2, NULL, NULL),
+      (1, 3, 'bawah', 1, 'Lab RPL', 'Lab RPL')
   `;
 }
 
