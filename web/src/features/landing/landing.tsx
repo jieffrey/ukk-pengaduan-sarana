@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import Link from "next/link";
 import { DenahCoba } from "./denah-coba";
+import { DuaSisi } from "./dua-sisi";
 import gaya from "./layar.module.css";
 import { Perjalanan } from "./perjalanan";
 import { SayaJuga } from "./saya-juga";
@@ -116,6 +117,7 @@ export function Landing() {
         <LayarPertama />
         <Perjalanan />
         <SayaJuga />
+        <DuaSisi />
         <TanyaJawab />
         <Penutup />
       </main>
