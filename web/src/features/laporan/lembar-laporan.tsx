@@ -61,7 +61,7 @@ export function LembarLaporan({ laporan }: { laporan: Laporan }) {
           <p className="border-t py-3">Tidak ada laporan yang masuk di bulan ini.</p>
         ) : (
           // Di layar sempit tabelnya digeser ke samping. Saat dicetak tabelnya selalu muat. tabIndex
-          // membuatnya bisa digeser dengan tombol panah, karena di dalamnya tidak ada tautan.
+          // membuatnya bisa digeser dengan tombol panah di semua browser.
           <section
             aria-label="Tabel laporan"
             // biome-ignore lint/a11y/noNoninteractiveTabindex: dibutuhkan untuk menggeser lewat keyboard
