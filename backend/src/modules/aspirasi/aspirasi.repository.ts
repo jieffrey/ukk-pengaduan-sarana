@@ -164,11 +164,11 @@ export async function ambilFotoAspirasi(idAspirasi: number) {
 /**
  * Membaca keadaan aspirasi sekaligus mengunci barisnya sampai transaksi selesai, supaya perubahan
  * lain di aspirasi yang sama menunggu giliran.
- * Input: transaksi dan id_aspirasi. Output: status dan NIS pemilik, atau undefined.
+ * Input: transaksi dan id_aspirasi. Output: status, NIS pemilik, dan waktu dinilai, atau undefined.
  */
 export async function kunciAspirasi(tx: TransactionSql, idAspirasi: number) {
-  const [baris] = await tx<{ status: Status; nis: string }[]>`
-    SELECT a.status, i.nis
+  const [baris] = await tx<{ status: Status; nis: string; dinilai_beres_pada: Date | null }[]>`
+    SELECT a.status, i.nis, a.dinilai_beres_pada
     FROM aspirasi a JOIN input_aspirasi i USING (id_pelaporan)
     WHERE a.id_aspirasi = ${idAspirasi}
     FOR UPDATE OF a
