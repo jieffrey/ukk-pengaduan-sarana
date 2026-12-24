@@ -1,6 +1,7 @@
 import { sql } from "../../db/client";
 
-export type Siswa = { nis: string; nama: string; kelas: string };
+/** `uid_kartu` kosong berarti siswanya belum punya kartu untuk panel. */
+export type Siswa = { nis: string; nama: string; kelas: string; uid_kartu: string | null };
 
 /**
  * Mengambil daftar siswa tanpa password, urut kelas lalu nama.
@@ -10,7 +11,7 @@ export async function ambilSemuaSiswa(cari: string): Promise<Siswa[]> {
   // Tanda % dan _ dari pengguna dicari apa adanya, bukan sebagai wildcard.
   const pola = `%${cari.replace(/[\\%_]/g, "\\$&")}%`;
   return sql<Siswa[]>`
-    SELECT nis, nama, kelas FROM siswa
+    SELECT nis, nama, kelas, uid_kartu FROM siswa
     ${cari ? sql`WHERE nis LIKE ${pola} OR nama ILIKE ${pola} OR kelas ILIKE ${pola}` : sql``}
     ORDER BY kelas, nama
   `;
@@ -19,9 +20,9 @@ export async function ambilSemuaSiswa(cari: string): Promise<Siswa[]> {
 /** Menyimpan siswa baru. Input: data siswa dan hash password. Output: siswa tanpa password. */
 export async function simpanSiswa(siswa: Siswa, hashPassword: string) {
   const [baru] = await sql<Siswa[]>`
-    INSERT INTO siswa (nis, nama, kelas, password)
-    VALUES (${siswa.nis}, ${siswa.nama}, ${siswa.kelas}, ${hashPassword})
-    RETURNING nis, nama, kelas
+    INSERT INTO siswa (nis, nama, kelas, uid_kartu, password)
+    VALUES (${siswa.nis}, ${siswa.nama}, ${siswa.kelas}, ${siswa.uid_kartu}, ${hashPassword})
+    RETURNING nis, nama, kelas, uid_kartu
   `;
   return baru;
 }
@@ -34,9 +35,10 @@ export async function simpanSiswa(siswa: Siswa, hashPassword: string) {
 export async function perbaruiSiswa(siswa: Siswa, hashPassword: string | null) {
   const [hasil] = await sql<Siswa[]>`
     UPDATE siswa
-    SET nama = ${siswa.nama}, kelas = ${siswa.kelas}, password = COALESCE(${hashPassword}, password)
+    SET nama = ${siswa.nama}, kelas = ${siswa.kelas}, uid_kartu = ${siswa.uid_kartu},
+      password = COALESCE(${hashPassword}, password)
     WHERE nis = ${siswa.nis}
-    RETURNING nis, nama, kelas
+    RETURNING nis, nama, kelas, uid_kartu
   `;
   return hasil;
 }
