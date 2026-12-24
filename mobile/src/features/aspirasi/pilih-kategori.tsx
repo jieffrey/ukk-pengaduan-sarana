@@ -19,13 +19,27 @@ const IKON: Record<string, LucideIcon> = {
   "Meja/Kursi": Armchair,
 };
 
-type Props = { daftar: Kategori[]; dipilih: number | null; pilih: (id: number) => void };
+type Props = {
+  daftar: Kategori[];
+  dipilih: number | null;
+  pilih: (id: number) => void;
+  /** Nama kategori hasil tebakan dari foto, atau null kalau tidak ada. */
+  tebakan: string | null;
+  mengenaliFoto: boolean;
+};
 
-/** Pilihan kategori berupa kotak bergambar. Siswa memilih sendiri, belum ada tebakan dari foto. */
-export function PilihKategori({ daftar, dipilih, pilih }: Props) {
+/** Pilihan kategori berupa kotak bergambar. Judulnya berubah kalau kategorinya ditebak dari foto. */
+export function PilihKategori({ daftar, dipilih, pilih, tebakan, mengenaliFoto }: Props) {
   return (
     <View className="gap-2.5">
-      <JudulBagian className="text-sm">Apa yang rusak?</JudulBagian>
+      {/* aria-live membuat TalkBack menyebut tebakannya begitu muncul. */}
+      <View aria-live="polite" className="flex-row flex-wrap items-baseline gap-x-1">
+        <JudulBagian className="text-sm">
+          {tebakan ? `Dari fotonya, ini ${tebakan}.` : "Apa yang rusak?"}
+        </JudulBagian>
+        {tebakan && <Text className="text-[13px] text-redup">Salah? Pilih yang benar.</Text>}
+        {mengenaliFoto && <Text className="text-[13px] text-redup">Mengenali foto...</Text>}
+      </View>
       <View role="radiogroup" aria-label="Apa yang rusak?" className="flex-row flex-wrap gap-1.5">
         {daftar.map(({ id_kategori: id, ket_kategori: nama }) => {
           const Ikon = IKON[nama] ?? Wrench;

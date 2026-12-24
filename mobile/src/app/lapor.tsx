@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { PilihFoto } from "@/features/aspirasi/pilih-foto";
 import { PilihKategori } from "@/features/aspirasi/pilih-kategori";
+import { useTebakan } from "@/features/aspirasi/use-tebakan";
 import { useMuat } from "@/hooks/use-muat";
 import { panggil, pesanError } from "@/lib/api";
 import { berkasFoto } from "@/lib/foto";
@@ -26,7 +27,10 @@ export default function Lapor() {
   const { ruangan, nama } = useLocalSearchParams<{ ruangan?: string; nama?: string }>();
   const muat = useMuat(ambilKategori);
   const [foto, setFoto] = useState<string | null>(null);
-  const [kategori, setKategori] = useState<number | null>(null);
+  // Kategori yang ditekan siswa sendiri. Selama masih kosong, yang terpilih adalah tebakan dari foto.
+  const [pilihan, setPilihan] = useState<number | null>(null);
+  const { tebakan, menunggu } = useTebakan(foto);
+  const kategori = pilihan ?? tebakan?.id_kategori ?? null;
   const [ket, setKet] = useState("");
   const [gagal, setGagal] = useState<string | null>(null);
   const [memproses, setMemproses] = useState(false);
@@ -82,7 +86,13 @@ export default function Lapor() {
         <Text>Kamu belum bisa melapor karena belum ada kategori. Beri tahu petugas sarana.</Text>
       )}
       {muat.data && muat.data.length > 0 && (
-        <PilihKategori daftar={muat.data} dipilih={kategori} pilih={setKategori} />
+        <PilihKategori
+          daftar={muat.data}
+          dipilih={kategori}
+          pilih={setPilihan}
+          tebakan={pilihan === null && tebakan ? tebakan.ket_kategori : null}
+          mengenaliFoto={pilihan === null && menunggu}
+        />
       )}
       <Isian
         label="Ceritakan singkat"
