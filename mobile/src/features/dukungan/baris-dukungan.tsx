@@ -59,3 +59,30 @@ export function BarisSekitar({ aspirasi }: { aspirasi: AspirasiSekitar }) {
     </View>
   );
 }
+
+/** Satu aspirasi siswa lain di lembar bawah denah. Nama ruangannya sudah ada di judul lembar. */
+export function BarisRuangan({ aspirasi }: { aspirasi: AspirasiSekitar }) {
+  const { jumlah, ikut, gagal, tekan } = useDukungan(aspirasi);
+  return (
+    <View className="gap-2">
+      <View className="flex-row items-center gap-3">
+        <View className="min-w-0 flex-1">
+          <Text>
+            <Text className="font-semibold">{aspirasi.ket_kategori}</Text>, sudah dilaporkan{" "}
+            {jumlah + 1} siswa
+          </Text>
+          <Text numberOfLines={2} className="text-[13px] text-redup">
+            {aspirasi.ket}
+          </Text>
+        </View>
+        <TombolDukung
+          teks={ikut ? "Sudah ikut" : "Saya juga"}
+          untuk={aspirasi.ket_kategori}
+          ikut={ikut}
+          tekan={tekan}
+        />
+      </View>
+      <PesanGagal pesan={gagal} />
+    </View>
+  );
+}
