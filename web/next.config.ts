@@ -20,14 +20,16 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Browser cukup memanggil /api/v1 di origin yang sama, jadi tidak perlu CORS.
   async rewrites() {
-    return [
-      {
-        source: "/api/v1/:path*",
-        destination: `${backendOrigin}/api/v1/:path*`,
-      },
-    ];
+    return {
+      // Yang membawa cookie login tidak melihat landing. /beranda memeriksa cookie-nya, lalu
+      // mengarahkan ke halaman sesuai role.
+      beforeFiles: [
+        { source: "/", has: [{ type: "cookie", key: "token" }], destination: "/beranda" },
+      ],
+      // Browser cukup memanggil /api/v1 di origin yang sama, jadi tidak perlu CORS.
+      afterFiles: [{ source: "/api/v1/:path*", destination: `${backendOrigin}/api/v1/:path*` }],
+    };
   },
 };
 
