@@ -105,6 +105,10 @@ lama tidak berubah kalau nama ruangan diganti.
 Kabar tidak punya tabel sendiri. Isinya sama dengan `histori_aspirasi`, jadi
 cukup dibaca dari sana.
 
+Di database ada satu tabel lagi yang tidak digambar, yaitu `migrasi`. Isinya nama
+file di `backend/src/db/migrations/` yang sudah dijalankan dan waktunya, supaya file
+yang sama tidak dijalankan dua kali. Tabel ini tidak berhubungan dengan tabel lain.
+
 ## Letak ruangan di denah
 
 Denah tidak menyimpan koordinat. Tiap ruangan hanya mencatat gedung, lantai,
@@ -145,6 +149,23 @@ sisi, dan urutannya di sisi itu, lalu bentuknya dihitung saat digambar.
 | `idx_histori_aspirasi` | Mengambil histori satu aspirasi secara berurutan       |
 | `idx_dukungan_siswa`   | Mencari aspirasi yang didukung satu siswa              |
 
-`UNIQUE (id_gedung, lantai, sisi, urutan)` diperiksa di akhir transaksi
-(`DEFERRABLE INITIALLY DEFERRED`), karena menggeser ruangan membuat dua ruangan
-sempat memakai urutan yang sama.
+## Aturan yang dijaga database
+
+Selain ENUM, primary key, dan foreign key, database menolak data yang melanggar
+aturan ini, walaupun kodenya salah:
+
+| Tabel      | Aturan                                                              |
+| ---------- | ------------------------------------------------------------------- |
+| `siswa`    | `nis` hanya berisi angka                                            |
+| `ruangan`  | `lantai` 1 sampai 10, dan `urutan` mulai dari 1                     |
+| `ruangan`  | `nama` dan `label` terisi dua-duanya, atau kosong dua-duanya        |
+| `ruangan`  | `nama` tidak dobel dalam satu gedung                                |
+| `ruangan`  | Tidak ada dua ruangan di gedung, lantai, sisi, dan urutan yang sama |
+| `aspirasi` | `dinilai_beres_pada` hanya bisa terisi kalau statusnya `Selesai`    |
+
+Aturan urutan ruangan diperiksa di akhir transaksi (`DEFERRABLE INITIALLY DEFERRED`),
+karena menggeser ruangan membuat dua ruangan sempat memakai urutan yang sama.
+
+Kalau satu baris `input_aspirasi` dihapus lewat SQL, tindak lanjut, histori, dan
+dukungannya ikut terhapus (`ON DELETE CASCADE`). Di aplikasi tidak ada tombol untuk
+menghapus laporan.
