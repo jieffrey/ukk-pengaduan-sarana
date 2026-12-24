@@ -220,7 +220,9 @@ yang memanggilnya, jadi alamat ini tidak bisa dibuka dari HP atau laptop lain.
 
 `kelas` berisi `ac`, `lampu`, `meja_kursi`, `proyektor`, atau `benda_lain`.
 `keyakinan` bernilai 0 sampai 1. `yakin` bernilai false kalau `keyakinan` di bawah
-batas ragu, atau kalau `kelas` berisi `benda_lain`.
+batas ragu, atau kalau `kelas` berisi `benda_lain`. Model yang dipakai sekarang hanya
+punya empat kelas pertama. Alasannya ada di
+[ml/README.md](../ml/README.md#percobaan-kelas-kelima).
 
 ## Siswa
 

@@ -1,0 +1,146 @@
+{
+  "seed": 42,
+  "kelas": {
+    "ac": {
+      "total": 252,
+      "latih": 175,
+      "validasi": 37,
+      "uji": 40,
+      "latih_utuh": 150,
+      "validasi_utuh": 29,
+      "sumber": {
+        "AC dinding": {
+          "berkas": 105,
+          "foto_asal": 35,
+          "tanpa_kembar": 35,
+          "layak_potong": 33,
+          "mirip_data_uji": 1,
+          "dipakai": 32
+        },
+        "E-waste, AC": {
+          "berkas": 105,
+          "foto_asal": 105,
+          "tanpa_kembar": 85,
+          "layak_potong": 65,
+          "mirip_data_uji": 1,
+          "dipakai": 64
+        },
+        "AC kaset": {
+          "berkas": 587,
+          "foto_asal": 249,
+          "tanpa_kembar": 227,
+          "layak_potong": 165,
+          "mirip_data_uji": 9,
+          "dipakai": 156
+        }
+      }
+    },
+    "benda_lain": {
+      "total": 367,
+      "latih": 250,
+      "validasi": 83,
+      "uji": 34,
+      "uji_jenis_baru": {
+        "Microwave": 10,
+        "Telephone-Set": 10,
+        "Network-Switch": 10
+      },
+      "sumber": {
+        "Ceiling-Fan": 0,
+        "Exhaust-Fan": 5,
+        "Printer": 9,
+        "Computer-Mouse": 9,
+        "Computer-Keyboard": 9,
+        "Flat-Panel-Monitor": 9,
+        "Flat-Panel-TV": 9,
+        "Router": 10,
+        "CRT-TV": 10,
+        "Laptop": 10,
+        "Refrigerator": 10,
+        "Desktop-PC": 10,
+        "Smartphone": 10,
+        "CRT-Monitor": 10,
+        "Smoke-Detector": 10,
+        "Electronic-Keyboard": 10,
+        "Server": 10,
+        "Floor-Fan": 10,
+        "Cooled-Dispenser": 10,
+        "Washing-Machine": 10,
+        "lemari": 40,
+        "kulkas": 40,
+        "TV": 40
+      }
+    },
+    "lampu": {
+      "total": 215,
+      "latih": 151,
+      "validasi": 32,
+      "uji": 32,
+      "latih_utuh": 143,
+      "validasi_utuh": 31,
+      "sumber": {
+        "E-waste, lampu hemat energi": {
+          "berkas": 50,
+          "foto_asal": 50,
+          "tanpa_kembar": 29,
+          "layak_potong": 27,
+          "mirip_data_uji": 0,
+          "dipakai": 27
+        },
+        "E-waste, lampu tabung": {
+          "berkas": 381,
+          "foto_asal": 221,
+          "tanpa_kembar": 218,
+          "layak_potong": 188,
+          "mirip_data_uji": 0,
+          "dipakai": 188
+        }
+      }
+    },
+    "meja_kursi": {
+      "total": 245,
+      "latih": 172,
+      "validasi": 36,
+      "uji": 37,
+      "latih_utuh": 0,
+      "validasi_utuh": 0,
+      "sumber": {
+        "Furniture, kursi": {
+          "berkas": 3000,
+          "foto_asal": 140,
+          "tanpa_kembar": 118,
+          "layak_potong": 118,
+          "mirip_data_uji": 0,
+          "dipakai": 118
+        },
+        "Furniture, meja": {
+          "berkas": 3000,
+          "foto_asal": 138,
+          "tanpa_kembar": 127,
+          "layak_potong": 127,
+          "mirip_data_uji": 0,
+          "dipakai": 127
+        }
+      }
+    },
+    "proyektor": {
+      "total": 225,
+      "latih": 158,
+      "validasi": 33,
+      "uji": 34,
+      "latih_utuh": 155,
+      "validasi_utuh": 33,
+      "sumber": {
+        "E-waste, proyektor": {
+          "berkas": 378,
+          "foto_asal": 308,
+          "tanpa_kembar": 270,
+          "layak_potong": 227,
+          "mirip_data_uji": 2,
+          "dipakai": 225
+        }
+      }
+    }
+  },
+  "selisih_terbanyak_dan_tersedikit": 1.71
+}

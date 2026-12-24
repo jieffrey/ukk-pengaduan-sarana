@@ -1,8 +1,8 @@
 """Melatih model yang menebak kategori dari foto.
 
 Jalankan dari folder ml/ setelah siapkan_dataset.py:  python latih.py
-Model terbaik disimpan ke model/kategori.keras, nama kelas dan batas ragu ke model/kategori.json,
-dan angka tiap epoch ke hasil/latihan.json.
+Model terbaik disimpan ke model/kategori-baru.keras, nama kelas dan batas ragu ke
+model/kategori-baru.json, dan angka tiap epoch ke hasil/latihan-baru.json.
 """
 
 import json
@@ -13,12 +13,13 @@ import keras
 import numpy as np
 from keras import layers
 
-from gambar import UKURAN, baca_folder
+from gambar import BENDA_LAIN, UKURAN, baca_folder
 
 ML = Path(__file__).parent
 SIAP = ML / "dataset" / "siap"
 HASIL = ML / "hasil"
-MODEL = ML / "model" / "kategori.keras"
+# Tidak langsung menggantikan model yang dipakai server. Dibandingkan dulu lewat bandingkan.py.
+MODEL_BARU = ML / "model" / "kategori-baru.keras"
 
 SEED = 42
 UKURAN_BATCH = 32
@@ -88,7 +89,7 @@ def latih(model, laju: float, data_latih, data_validasi, bobot: dict, loss_terba
         class_weight=bobot,
         callbacks=[
             keras.callbacks.ModelCheckpoint(
-                MODEL, save_best_only=True, initial_value_threshold=loss_terbaik
+                MODEL_BARU, save_best_only=True, initial_value_threshold=loss_terbaik
             ),
             keras.callbacks.EarlyStopping(patience=SABAR, restore_best_weights=True),
         ],
@@ -97,10 +98,16 @@ def latih(model, laju: float, data_latih, data_validasi, bobot: dict, loss_terba
     return {nama: [round(n, 4) for n in nilai] for nama, nilai in riwayat.history.items()}
 
 
-def pilih_batas_ragu(keyakinan: np.ndarray, benar: np.ndarray) -> float:
-    """Nilai terkecil yang membuat tebakan di atas nilai itu paling sedikit 95% benar."""
+def yang_ditampilkan(nilai: np.ndarray, kelas: list[str], batas_ragu: float) -> np.ndarray:
+    """True untuk gambar yang tebakannya ditampilkan ke siswa. Aturannya sama dengan server."""
+    tebakan = np.array(kelas)[nilai.argmax(axis=1)]
+    return (tebakan != BENDA_LAIN) & (nilai.max(axis=1) >= batas_ragu)
+
+
+def pilih_batas_ragu(nilai: np.ndarray, benar: np.ndarray, kelas: list[str]) -> float:
+    """Nilai terkecil yang membuat tebakan yang ditampilkan paling sedikit 95% benar."""
     for batas in np.arange(0, 1, 0.01):
-        ditampilkan = keyakinan >= batas
+        ditampilkan = yang_ditampilkan(nilai, kelas, batas)
         if ditampilkan.any() and benar[ditampilkan].mean() >= TARGET_BENAR:
             return round(float(batas), 2)
     raise SystemExit("Tidak ada batas yang membuat tebakannya 95% benar.")
@@ -108,7 +115,7 @@ def pilih_batas_ragu(keyakinan: np.ndarray, benar: np.ndarray) -> float:
 
 def main() -> None:
     keras.utils.set_random_seed(SEED)
-    MODEL.parent.mkdir(exist_ok=True)
+    MODEL_BARU.parent.mkdir(exist_ok=True)
 
     data_latih = baca_data("latih", acak=True)
     data_validasi = baca_data("validasi", acak=False)
@@ -139,22 +146,15 @@ def main() -> None:
     menit = round((time.time() - mulai) / 60, 1)
 
     # Batas ragu dipilih dari data validasi dengan model yang tersimpan, bukan yang terakhir.
-    model = keras.models.load_model(MODEL)
+    model = keras.models.load_model(MODEL_BARU)
     gambar, jawaban, _ = baca_folder(SIAP / "validasi", kelas)
     nilai = model.predict(gambar, verbose=0)
     benar = nilai.argmax(axis=1) == jawaban
+    batas_ragu = pilih_batas_ragu(nilai, benar, kelas)
 
-    # Siswa juga bisa memotret benda lain. Tebakan apa pun untuk foto itu dihitung salah.
-    lain, _, _ = baca_folder(SIAP / "benda-lain", ["validasi"])
-    nilai_lain = model.predict(lain, verbose=0)
-    batas_ragu = pilih_batas_ragu(
-        np.concatenate([nilai.max(axis=1), nilai_lain.max(axis=1)]),
-        np.concatenate([benar, np.zeros(len(lain), dtype=bool)]),
-    )
-
-    tulis_json(MODEL.with_suffix(".json"), {"kelas": kelas, "batas_ragu": batas_ragu})
+    tulis_json(MODEL_BARU.with_suffix(".json"), {"kelas": kelas, "batas_ragu": batas_ragu})
     tulis_json(
-        HASIL / "latihan.json",
+        HASIL / "latihan-baru.json",
         {
             "seed": SEED,
             "menit": menit,

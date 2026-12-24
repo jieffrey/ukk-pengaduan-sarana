@@ -1,6 +1,6 @@
-"""Menguji model dengan gambar yang belum pernah dilihatnya.
+"""Menguji model yang dipakai server dengan gambar yang belum pernah dilihatnya.
 
-Jalankan dari folder ml/ setelah latih.py:  python evaluasi.py
+Jalankan dari folder ml/:  python evaluasi.py
 Hasilnya masuk ke hasil/evaluasi.json, hasil/confusion-matrix.png, dan hasil/salah-tebak.png.
 Gambar yang sama tapi tidak dipotong ke bendanya diuji terpisah ke hasil/foto-utuh.json.
 Kalau dataset/foto-sekolah/<kelas>/ ada isinya, hasilnya ditulis terpisah ke hasil/foto-sekolah.json.
@@ -13,14 +13,27 @@ import keras
 import matplotlib.pyplot as plt
 import numpy as np
 
-from gambar import baca_folder
-from latih import HASIL, ML, MODEL, SIAP, tulis_json
+from gambar import BENDA_LAIN, baca_folder
+from latih import HASIL, ML, SIAP, tulis_json, yang_ditampilkan
 
+MODEL = ML / "model" / "kategori.keras"
 FOTO_SEKOLAH = ML / "dataset" / "foto-sekolah"
-NAMA = {"ac": "AC", "lampu": "Lampu", "meja_kursi": "Meja/Kursi", "proyektor": "Proyektor"}
+NAMA = {
+    "ac": "AC",
+    BENDA_LAIN: "Benda lain",
+    "lampu": "Lampu",
+    "meja_kursi": "Meja/Kursi",
+    "proyektor": "Proyektor",
+}
 
 
-def hitung(jawaban, tebakan, keyakinan, kelas: list[str], batas_ragu: float) -> dict:
+def muat(berkas: Path) -> tuple[keras.Model, list[str], float]:
+    """Model beserta nama kelas dan batas ragunya."""
+    pengaturan = json.loads(berkas.with_suffix(".json").read_text(encoding="utf-8"))
+    return keras.models.load_model(berkas), pengaturan["kelas"], pengaturan["batas_ragu"]
+
+
+def hitung(jawaban, tebakan, ditampilkan, kelas: list[str], batas_ragu: float) -> dict:
     """Akurasi, lalu precision, recall, dan F1 tiap kelas."""
     # Baris: kelas yang benar. Kolom: kelas yang ditebak.
     matriks = np.zeros((len(kelas), len(kelas)), dtype=int)
@@ -29,6 +42,8 @@ def hitung(jawaban, tebakan, keyakinan, kelas: list[str], batas_ragu: float) -> 
 
     per_kelas = {}
     for nomor, nama in enumerate(kelas):
+        if nama == BENDA_LAIN:  # diuji terpisah di uji_benda_lain
+            continue
         tepat = matriks[nomor, nomor]
         # Dari semua yang ditebak kelas ini, berapa yang benar.
         precision = tepat / max(matriks[:, nomor].sum(), 1)
@@ -42,7 +57,6 @@ def hitung(jawaban, tebakan, keyakinan, kelas: list[str], batas_ragu: float) -> 
             "f1": round(float(f1), 4),
         }
 
-    ditampilkan = keyakinan >= batas_ragu
     benar = jawaban == tebakan
     return {
         "jumlah": len(jawaban),
@@ -57,10 +71,13 @@ def hitung(jawaban, tebakan, keyakinan, kelas: list[str], batas_ragu: float) -> 
 
 def gambar_matriks(matriks: list[list[int]], kelas: list[str]) -> None:
     nama = [NAMA[k] for k in kelas]
+    # Baris benda lain selalu kosong, karena tidak ada di folder uji.
+    baris_uji = [n for n, k in enumerate(kelas) if k != BENDA_LAIN]
+    matriks = [matriks[n] for n in baris_uji]
     fig, ax = plt.subplots(figsize=(6, 5.2), layout="constrained")
     ax.imshow(matriks, cmap="Blues")
     ax.set_xticks(range(len(nama)), nama)
-    ax.set_yticks(range(len(nama)), nama)
+    ax.set_yticks(range(len(baris_uji)), [nama[n] for n in baris_uji])
     ax.set_xlabel("Tebakan model")
     ax.set_ylabel("Kelas yang benar")
     ax.set_title("Hasil tebakan di data uji")
@@ -98,7 +115,8 @@ def uji(model: keras.Model, folder: Path, kelas: list[str], batas_ragu: float):
     gambar, jawaban, berkas = baca_folder(folder, kelas)
     nilai = model.predict(gambar, verbose=0)
     tebakan, keyakinan = nilai.argmax(axis=1), nilai.max(axis=1)
-    hasil = hitung(jawaban, tebakan, keyakinan, kelas, batas_ragu)
+    ditampilkan = yang_ditampilkan(nilai, kelas, batas_ragu)
+    hasil = hitung(jawaban, tebakan, ditampilkan, kelas, batas_ragu)
 
     salah = []
     hasil["salah_tebak"] = []
@@ -115,17 +133,17 @@ def uji(model: keras.Model, folder: Path, kelas: list[str], batas_ragu: float):
     return hasil, salah
 
 
-def uji_benda_lain(model: keras.Model, kelas: list[str], batas_ragu: float):
-    """Foto yang bukan keempat kelas seharusnya tidak dapat tebakan."""
-    gambar, _, _ = baca_folder(SIAP / "benda-lain", ["uji"])
+def uji_benda_lain(model: keras.Model, bagian: str, kelas: list[str], batas_ragu: float):
+    """Foto yang bukan keempat kategori seharusnya tidak dapat tebakan."""
+    gambar, _, _ = baca_folder(SIAP / "benda-lain", [bagian])
     nilai = model.predict(gambar, verbose=0)
-    dapat_tebakan = np.flatnonzero(nilai.max(axis=1) >= batas_ragu)
+    dapat_tebakan = np.flatnonzero(yang_ditampilkan(nilai, kelas, batas_ragu))
 
     ditebak = [kelas[nilai[i].argmax()] for i in dapat_tebakan]
     hasil = {
         "jumlah": len(gambar),
         "dapat_tebakan": len(dapat_tebakan),
-        "ditebak": {nama: ditebak.count(nama) for nama in kelas},
+        "ditebak": {nama: ditebak.count(nama) for nama in kelas if nama != BENDA_LAIN},
     }
     salah = [
         (gambar[i], judul("Benda lain", nama, nilai[i].max()))
@@ -135,12 +153,12 @@ def uji_benda_lain(model: keras.Model, kelas: list[str], batas_ragu: float):
 
 
 def main() -> None:
-    pengaturan = json.loads(MODEL.with_suffix(".json").read_text(encoding="utf-8"))
-    kelas, batas_ragu = pengaturan["kelas"], pengaturan["batas_ragu"]
-    model = keras.models.load_model(MODEL)
+    model, kelas, batas_ragu = muat(MODEL)
 
     hasil, salah = uji(model, SIAP / "uji", kelas, batas_ragu)
-    hasil["benda_lain"], salah_lain = uji_benda_lain(model, kelas, batas_ragu)
+    hasil["benda_lain"], salah_lain = uji_benda_lain(model, "uji", kelas, batas_ragu)
+    # Jenis benda yang tidak pernah ada di data latih.
+    hasil["benda_lain_jenis_baru"], _ = uji_benda_lain(model, "uji-baru", kelas, batas_ragu)
     tulis_json(HASIL / "evaluasi.json", hasil)
     gambar_matriks(hasil["confusion_matrix"], kelas)
     gambar_salah(salah + salah_lain)

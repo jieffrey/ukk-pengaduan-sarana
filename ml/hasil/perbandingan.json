@@ -1,0 +1,116 @@
+{
+  "syarat": {
+    "Recall AC di foto utuh naik": true,
+    "Benda lain yang dapat tebakan berkurang": true,
+    "Akurasi foto yang dipotong turun paling banyak 2 poin": false,
+    "Recall Meja/Kursi di foto utuh paling sedikit 90%": true
+  },
+  "dipakai": "lama",
+  "lama": {
+    "kelas": [
+      "ac",
+      "lampu",
+      "meja_kursi",
+      "proyektor"
+    ],
+    "batas_ragu": 0.94,
+    "dipotong": {
+      "akurasi": 0.986,
+      "recall": {
+        "ac": 0.975,
+        "lampu": 1.0,
+        "meja_kursi": 1.0,
+        "proyektor": 0.9706
+      },
+      "jumlah": 143,
+      "ditampilkan": 136,
+      "ditampilkan_dan_benar": 136
+    },
+    "foto_utuh": {
+      "akurasi": 0.9091,
+      "recall": {
+        "ac": 0.75,
+        "lampu": 0.9688,
+        "meja_kursi": 1.0,
+        "proyektor": 0.9412
+      },
+      "jumlah": 143,
+      "ditampilkan": 125,
+      "ditampilkan_dan_benar": 119
+    },
+    "benda_lain": {
+      "jumlah": 34,
+      "dapat_tebakan": 14,
+      "ditebak": {
+        "ac": 5,
+        "lampu": 0,
+        "meja_kursi": 2,
+        "proyektor": 7
+      }
+    },
+    "benda_lain_jenis_baru": {
+      "jumlah": 30,
+      "dapat_tebakan": 23,
+      "ditebak": {
+        "ac": 4,
+        "lampu": 0,
+        "meja_kursi": 0,
+        "proyektor": 19
+      }
+    }
+  },
+  "baru": {
+    "kelas": [
+      "ac",
+      "benda_lain",
+      "lampu",
+      "meja_kursi",
+      "proyektor"
+    ],
+    "batas_ragu": 0.0,
+    "dipotong": {
+      "akurasi": 0.965,
+      "recall": {
+        "ac": 0.95,
+        "lampu": 1.0,
+        "meja_kursi": 0.973,
+        "proyektor": 0.9412
+      },
+      "jumlah": 143,
+      "ditampilkan": 140,
+      "ditampilkan_dan_benar": 138
+    },
+    "foto_utuh": {
+      "akurasi": 0.9231,
+      "recall": {
+        "ac": 0.8,
+        "lampu": 1.0,
+        "meja_kursi": 0.973,
+        "proyektor": 0.9412
+      },
+      "jumlah": 143,
+      "ditampilkan": 136,
+      "ditampilkan_dan_benar": 132
+    },
+    "benda_lain": {
+      "jumlah": 34,
+      "dapat_tebakan": 1,
+      "ditebak": {
+        "ac": 0,
+        "lampu": 0,
+        "meja_kursi": 0,
+        "proyektor": 1
+      }
+    },
+    "benda_lain_jenis_baru": {
+      "jumlah": 30,
+      "dapat_tebakan": 5,
+      "ditebak": {
+        "ac": 2,
+        "lampu": 0,
+        "meja_kursi": 0,
+        "proyektor": 3
+      }
+    }
+  }
+}

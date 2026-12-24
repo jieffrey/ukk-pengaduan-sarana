@@ -168,7 +168,8 @@ Di database nilainya `Proses`, di tampilan tertulis **Diproses**.
 ### Tebakan kategori
 
 26. Yang bisa ditebak hanya AC, Lampu, Proyektor, dan Meja/Kursi. Foto yang
-    dikenali sebagai benda lain tidak mendapat tebakan.
+    dikenali sebagai benda lain tidak mendapat tebakan. Model yang dipakai sekarang
+    belum punya kelas benda lain, jadi yang menahannya baru batas ragu di aturan 27.
 27. Tebakan hanya ditampilkan kalau nilai keyakinannya mencapai batas ragu. Di
     bawah itu, siswa memilih sendiri seperti biasa.
 28. Pilihan siswa selalu menang. Tebakan yang datang setelah siswa memilih

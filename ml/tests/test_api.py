@@ -47,6 +47,14 @@ def test_ragu_kalau_di_bawah_batas(monkeypatch):
     assert respon.json()["yakin"] is False
 
 
+def test_benda_lain_selalu_ragu(monkeypatch):
+    # Model yang dipakai belum punya kelas ini, jadi nama kelas AC yang diganti.
+    monkeypatch.setitem(pengaturan, "kelas", ["benda_lain", "lampu", "meja_kursi", "proyektor"])
+    respon = kirim((GAMBAR / "ac.jpg").read_bytes())
+    assert respon.json()["kelas"] == "benda_lain"
+    assert respon.json()["yakin"] is False
+
+
 def test_foto_miring_ditegakkan_sesuai_exif():
     tegak = Image.open(GAMBAR / "proyektor.jpg")
     exif = Image.Exif()
