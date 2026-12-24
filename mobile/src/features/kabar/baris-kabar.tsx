@@ -17,7 +17,7 @@ export function BarisKabar({ kabar }: { kabar: Kabar }) {
       <PetakRuangan label={kabar.label_ruangan} status={kabar.status} />
       <View className="min-w-0 flex-1 gap-0.5">
         <View className="flex-row items-start justify-between gap-3">
-          <Text className="shrink font-semibold">
+          <Text className="min-w-0 shrink font-semibold">
             {kabar.ket_kategori}, {kabar.nama_ruangan ?? kabar.lokasi}
           </Text>
           {kabar.belum_dibaca && (

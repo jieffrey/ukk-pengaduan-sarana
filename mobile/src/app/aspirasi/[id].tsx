@@ -51,7 +51,7 @@ function IsiProgres({ aspirasi, muatUlang }: Props) {
       <View className="-mt-4 gap-3.5 rounded-t-xl bg-permukaan px-[18px] pt-3">
         <View className="h-1 w-9 self-center rounded-full bg-garis-tombol" />
         <View className="flex-row flex-wrap items-start justify-between gap-2.5">
-          <Judul className="shrink text-[22px] leading-7">
+          <Judul className="min-w-0 shrink text-[22px] leading-7">
             {aspirasi.ket_kategori}, {aspirasi.nama_ruangan ?? aspirasi.lokasi}
           </Judul>
           <LabelStatus status={aspirasi.status} />

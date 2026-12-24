@@ -79,7 +79,7 @@ export function LembarRuangan({ ruangan }: { ruangan: RuanganDenah }) {
         <View className="h-1 w-9 self-center rounded-full bg-garis-tombol" />
         <View>
           <View className="flex-row flex-wrap items-center justify-between gap-2">
-            <JudulBagian className="shrink text-lg leading-6">{nama}</JudulBagian>
+            <JudulBagian className="min-w-0 shrink text-lg leading-6">{nama}</JudulBagian>
             {status && <LabelStatus status={status} />}
           </View>
           {!status && <Text className="text-redup">Belum ada laporan</Text>}

@@ -7,7 +7,7 @@ export function Kepala({ judul }: { judul: string }) {
   return (
     <View className="-ml-2.5 flex-row items-center gap-1">
       <TombolKembali />
-      <Judul className="shrink text-lg leading-6">{judul}</Judul>
+      <Judul className="min-w-0 shrink text-lg leading-6">{judul}</Judul>
     </View>
   );
 }
