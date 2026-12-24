@@ -31,7 +31,7 @@ export function BarisSekitar({ aspirasi }: { aspirasi: AspirasiSekitar }) {
   const { jumlah, ikut, gagal, tekan } = useDukungan(aspirasi);
   const ruangan = aspirasi.nama_ruangan ?? aspirasi.lokasi;
   return (
-    <li className="space-y-2 border-b py-2.25">
+    <li className="space-y-2 border-b py-2.25 md:last:border-0 md:last:pb-0">
       <div className="flex items-center gap-3">
         <PetakRuangan
           label={aspirasi.label_ruangan}
