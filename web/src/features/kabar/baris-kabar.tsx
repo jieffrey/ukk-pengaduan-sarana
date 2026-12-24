@@ -41,7 +41,7 @@ function IsiKabar({ kabar }: { kabar: Kabar }) {
 /** Satu kabar. Kabar dari laporan sendiri membuka progresnya, yang didukung hanya bisa dibaca. */
 export function BarisKabar({ kabar }: { kabar: Kabar }) {
   return (
-    <li className="border-b">
+    <li className="border-b md:last:border-0">
       {kabar.milik_sendiri ? (
         <Link
           href={`/siswa/aspirasi/${kabar.id_aspirasi}`}
