@@ -52,6 +52,7 @@ kalau aplikasi HP tidak bisa dipakai.
 | S10  | Menerima kabar perubahan pada aspirasi miliknya dan yang dia dukung                         |
 | S11  | Melihat pengenalan tiga langkah saat aplikasi HP pertama dibuka, dan membukanya dari Akun   |
 | S12  | Mendapat tebakan kategori dari foto, dan bisa menggantinya                                  |
+| S13  | Diingatkan di form lapor kalau kerusakan yang sama sudah dilaporkan                         |
 
 ### Admin
 
@@ -68,6 +69,7 @@ kalau aplikasi HP tidak bisa dipakai.
 | A9   | Melihat denah sekolah dan menangani laporan langsung dari denah                       |
 | A10  | Mengelola gedung dan ruangan, termasuk letaknya di denah                              |
 | A11  | Mencetak laporan bulanan dan mengunduh daftar aspirasi sebagai CSV                    |
+| A12  | Mengetahui kalau barang yang sama di ruangan yang sama sudah beberapa kali dilaporkan |
 
 ## Kebutuhan nonfungsional
 
@@ -86,6 +88,7 @@ kalau aplikasi HP tidak bisa dipakai.
   internet.
 - Laporan tetap bisa dikirim saat server ML mati, dan tidak pernah menunggu
   tebakan.
+- Pengingat laporan yang sama tidak pernah menahan pengiriman laporan.
 
 ## Aturan bisnis
 
@@ -129,9 +132,9 @@ Di database nilainya `Proses`, di tampilan tertulis **Diproses**.
     satu kali per aspirasi, dan bisa membatalkannya.
 13. Pemilik tidak bisa mendukung aspirasinya sendiri. Aspirasi yang sudah Selesai
     tidak bisa didukung lagi.
-14. Siswa lain hanya melihat ruangan, kategori, keterangan, status, dan jumlah
-    dukungan. Nama, NIS, kelas, foto, umpan balik, dan histori hanya untuk
-    pemilik dan admin.
+14. Siswa lain hanya melihat ruangan, kategori, keterangan, tanggal dikirim,
+    status, dan jumlah dukungan. Nama, NIS, kelas, foto, umpan balik, dan histori
+    hanya untuk pemilik dan admin.
 
 ### Kabar
 
@@ -164,7 +167,8 @@ Di database nilainya `Proses`, di tampilan tertulis **Diproses**.
 
 ### Tebakan kategori
 
-26. Yang bisa ditebak hanya AC, Lampu, Proyektor, dan Meja/Kursi.
+26. Yang bisa ditebak hanya AC, Lampu, Proyektor, dan Meja/Kursi. Foto yang
+    dikenali sebagai benda lain tidak mendapat tebakan.
 27. Tebakan hanya ditampilkan kalau nilai keyakinannya mencapai batas ragu. Di
     bawah itu, siswa memilih sendiri seperti biasa.
 28. Pilihan siswa selalu menang. Tebakan yang datang setelah siswa memilih
@@ -174,6 +178,24 @@ Di database nilainya `Proses`, di tampilan tertulis **Diproses**.
 30. Foto yang dikirim untuk ditebak tidak disimpan. Yang disimpan hanya foto di
     laporan yang dikirim.
 31. Database tidak mencatat apakah kategorinya hasil tebakan atau pilihan siswa.
+
+### Laporan yang sama
+
+32. Pengingat muncul di form lapor kalau di ruangan itu ada laporan dengan kategori
+    yang sama dan belum Selesai.
+33. Laporan yang sudah Selesai tidak memunculkan pengingat. Barang yang rusak lagi
+    beberapa bulan kemudian dilaporkan seperti biasa.
+34. Pengingat hanya mengingatkan. Siswa tetap bisa mengirim laporan baru, dan
+    isian yang sudah diketik tidak hilang.
+35. Laporan disebut berulang kalau di ruangan itu ada laporan lain dengan kategori
+    yang sama, dalam 6 bulan sampai laporan itu dikirim. Jumlahnya hanya terlihat
+    oleh admin.
+36. Yang dihitung adalah laporannya, bukan kerusakannya. Dua laporan bisa tentang
+    kejadian yang sama, dan ruangan dengan dua AC dihitung bersama. Karena itu
+    tulisannya "sudah 3 kali dilaporkan", bukan "sudah 3 kali rusak".
+37. Kategori Lainnya tidak memunculkan pengingat dan tidak dihitung berulang,
+    karena isinya bisa barang apa saja. Laporan lama tanpa ruangan juga tidak
+    dihitung berulang.
 
 ## Metode pengembangan
 
@@ -188,9 +210,10 @@ satu orang, jadi tahap yang berurutan cukup.
 | Pengujian    | Test otomatis backend dan uji alur tiap aplikasi    | `docs/pengujian.md`, `docs/debugging.md`                |
 | Pemeliharaan | Memperbaiki bug yang ditemukan saat pengujian       | Commit perbaikan                                        |
 
-Tahapan ini dijalankan empat kali, dan tiap putaran dimulai lagi dari analisis:
+Tahapan ini dijalankan lima kali, dan tiap putaran dimulai lagi dari analisis:
 
 1. Versi 1.0 dengan semua fitur yang diminta soal.
 2. Denah, "Saya juga", penilaian, kabar, dan aplikasi HP.
 3. Halaman depan web dan pengenalan di aplikasi HP.
 4. Tebakan kategori dari foto.
+5. Pengingat laporan yang sama, kerusakan yang berulang, dan latihan ulang model.
