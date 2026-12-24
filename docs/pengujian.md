@@ -1,8 +1,106 @@
 # Pengujian
 
-Pengujian dijalankan pada 24 Desember 2026 di instalasi baru: repository
-di-clone ulang, database baru dibuat, lalu langkah di `README.md` diikuti sampai
-aplikasi jalan. Setelah itu semua alur dijalankan di browser dengan dua role.
+Aplikasi diuji dalam dua putaran. Putaran kedua menguji versi sekarang: denah,
+"Saya juga", penilaian, kabar, dan aplikasi HP. Putaran pertama menguji versi 1.0.
+
+## Putaran kedua: versi sekarang
+
+Dijalankan pada 24 Desember 2026 di instalasi baru: repository di-clone ulang,
+database dikosongkan, lalu langkah di `README.md` diikuti sampai ketiga aplikasi
+jalan.
+
+| Bagian   | Yang dipakai                                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------------------------------ |
+| Browser  | Microsoft Edge, dikendalikan script Playwright                                                                     |
+| Layar    | Admin 1366 x 768, web siswa 360 x 740, aplikasi HP 390 x 844 dan 360 x 740                                         |
+| Aplikasi | Web hasil `bun run build`, aplikasi HP lewat `npx expo start --web --offline`, backend Bun 1.3.13, PostgreSQL 18.4 |
+| Data     | Data demo dari `bun run seed`, ditambah data yang dibuat selama tes                                                |
+
+Kasusnya satu cerita. Admin menambah ruangan, kategori, dan akun Gilang. Gilang
+melapor dari HP, dan Bunga ikut mendukung lewat web. Admin menanganinya dari denah
+sampai Selesai. Gilang menilai masih rusak, lalu setelah diperbaiki lagi menilai
+sudah beres.
+
+### Masuk dan hak akses
+
+| No  | Kasus                         | Langkah                                           | Hasil yang diharapkan                      | Hasil sebenarnya                                                                          | Status |
+| --- | ----------------------------- | ------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------- | ------ |
+| M1  | Belum login                   | Buka `/`, `/admin`, dan `/siswa/riwayat`          | Diarahkan ke halaman masuk                 | Ketiganya diarahkan ke `/login`                                                           | Lolos  |
+| M2  | Password salah                | Masuk dengan password `salah` di web admin dan HP | Ditolak dengan pesan                       | Admin: "Username atau password salah". HP: "NIS atau password salah"                      | Lolos  |
+| M3  | Tombol kembali setelah keluar | Tekan Keluar, lalu tombol kembali                 | Data tidak tampil lagi                     | Web dan HP tetap di halaman masuk, data tidak tampil                                      | Lolos  |
+| M4  | Sesi HP tidak berlaku         | Buka aplikasi HP dengan token yang tidak berlaku  | Kembali ke halaman masuk dengan penjelasan | Kembali ke halaman masuk dengan pesan "Sesimu sudah habis. Masuk lagi untuk melanjutkan." | Lolos  |
+
+### Aplikasi HP
+
+| No  | Kasus                            | Langkah                                                              | Hasil yang diharapkan                        | Hasil sebenarnya                                                                                                                                    | Status |
+| --- | -------------------------------- | -------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| H1  | Siswa baru                       | Masuk dengan akun yang baru dibuat admin                             | Ada ajakan melapor                           | Masuk, lalu tampil "Kamu belum pernah melapor" dan tombol Buka denah                                                                                | Lolos  |
+| H2  | Ruangan baru di denah            | Di denah, tekan ruangan yang baru dibuat admin, lalu Lapor kerusakan | Form lapor terbuka untuk ruangan itu         | Ruang 28 bisa ditekan, "Belum ada laporan", lalu terbuka "Lapor, Ruang 28"                                                                          | Lolos  |
+| H3  | Form kosong                      | Tekan Kirim laporan tanpa mengisi, lalu pilih kategori saja          | Tidak terkirim, isian yang kurang disebutkan | "Pilih dulu apa yang rusak." lalu "Ceritakan dulu kerusakannya."                                                                                    | Lolos  |
+| H4  | Backend mati saat mengirim       | Isi semua dan pilih foto 9,9 MB, matikan backend, lalu kirim         | Ada pesan, isian tidak hilang                | "Server di http://localhost:4000 tidak bisa dihubungi. Pastikan HP dan laptop ada di jaringan yang sama, lalu coba lagi.", isian dan foto tetap ada | Lolos  |
+| H5  | Kirim laporan dengan foto 9,9 MB | Hidupkan backend, lalu kirim lagi                                    | Tersimpan, foto di bawah 8 MB                | Tersimpan (Ruang 28, Gedung 1 lantai 1, Menunggu, dengan foto), foto dikecilkan jadi 0,54 MB, halaman progres terbuka                               | Lolos  |
+| H6  | Progres di HP                    | Admin memproses dan menulis catatan, lalu siswa kembali ke aplikasi  | Status dan catatan terbaru tampil            | Setelah kembali ke aplikasi: status Diproses, catatan "Stopkontak pengganti sudah dibeli.", "1 siswa lain mengalami hal yang sama."                 | Lolos  |
+| H7  | Kabar di HP                      | Buka Kabar, lalu kembali ke Beranda                                  | Ada tanda baru, lalu hilang setelah dibaca   | Lonceng "Kabar, 2 baru", berisi "Sekarang Diproses" dan "Ada catatan baru". Setelah dibuka, tandanya hilang                                         | Lolos  |
+| H8  | Masih rusak                      | Setelah Selesai, tekan Masih rusak tanpa alasan, lalu isi alasannya  | Alasan wajib, status kembali ke Menunggu     | Tanpa alasan: "Tulis dulu apa yang masih rusak." Dengan alasan: "Laporanmu dibuka lagi dan kembali menunggu petugas."                               | Lolos  |
+
+### Web siswa
+
+| No  | Kasus                              | Langkah                                                                                          | Hasil yang diharapkan                               | Hasil sebenarnya                                                                                                                                                      | Status |
+| --- | ---------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| W1  | Saya juga                          | Siswa lain memilih ruangan yang sama di denah, lalu menekan Saya juga, Sudah ikut, dan Saya juga | Dukungan bertambah satu dan bisa dibatalkan         | "Stopkontak, sudah dilaporkan 1 siswa". Dukungan 1 setelah ditekan, 0 setelah dibatalkan, 1 setelah ditekan lagi                                                      | Lolos  |
+| W2  | Membuka laporan siswa lain         | Siswa lain membuka alamat detail dan foto laporan itu                                            | Tidak bisa dilihat                                  | "Halaman tidak ditemukan", fotonya dibalas 404                                                                                                                        | Lolos  |
+| W3  | Kabar laporan yang didukung        | Siswa lain membuka Kabar setelah laporannya Selesai                                              | Hanya perubahan status                              | Hanya perubahan status ("Sekarang Diproses" dan "Sudah selesai, laporan yang kamu dukung"), tanpa catatan petugas                                                     | Lolos  |
+| W4  | Akun yang sama di web dan HP       | Pelapor masuk di web dengan akun yang sama, lalu menekan Sudah beres                             | Laporan dari HP ada, penilaiannya tampil di HP      | Laporan dari HP ada di riwayat web. Setelah Sudah beres di web ("Makasih, penilaianmu tersimpan."), di HP tertulis "Dinilai sudah beres"                              | Lolos  |
+| W5  | Data pelapor di browser siswa lain | Periksa semua response yang diterima browser siswa lain                                          | Tidak ada data pelapor                              | 45 response diperiksa, tidak ada nama, NIS, kelas, foto, atau catatan pelapor                                                                                         | Lolos  |
+| W6  | Foto tidak memenuhi syarat         | Pilih file teks, foto 8,5 MB, dan foto 0 byte                                                    | Ditolak dengan alasannya                            | "Foto harus berupa file JPG, PNG, atau WebP.", "Ukuran foto 8,5 MB, maksimal 8 MB. Pilih foto yang lebih kecil.", "File foto ini kosong atau rusak. Pilih foto lain." | Lolos  |
+| W7  | Sesi web habis saat mengirim       | Isi form lapor, hapus cookie, lalu kirim                                                         | Pesan menyebut cara melanjutkan, isian tidak hilang | "Belum login atau sesi sudah habis. Masuk lagi untuk melanjutkan", isian tetap ada                                                                                    | Lolos  |
+| W8  | Klik ganda dan kode HTML           | Isi keterangan dengan kode HTML, lalu klik Kirim laporan dua kali dengan cepat                   | Satu tersimpan, kodenya tampil sebagai teks         | 1 laporan tersimpan, `<b>tebal</b>` tampil sebagai teks biasa                                                                                                         | Lolos  |
+
+### Web admin
+
+| No  | Kasus                                 | Langkah                                                                         | Hasil yang diharapkan                           | Hasil sebenarnya                                                                                                                                                                | Status |
+| --- | ------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| P1  | Dasbor                                | Masuk sebagai admin                                                             | Angka sesuai isi database                       | 5 menunggu, 3 diproses, sama dengan isi database                                                                                                                                | Lolos  |
+| P2  | Tambah kategori dan siswa             | Tambah kategori Stopkontak dan siswa Gilang Ramadhan                            | Tersimpan                                       | "Kategori Stopkontak disimpan." dan "Data Gilang Ramadhan disimpan."                                                                                                            | Lolos  |
+| P3  | Tambah kelas bernomor                 | Tambah Ruang 28 sampai 29, lalu Ruang 28 lagi                                   | Tersimpan, nomor dobel ditolak                  | "2 ruang ditambahkan." Nomor yang sama: "Ruang 28 sudah ada di Gedung 1. Ganti nama atau nomornya"                                                                              | Lolos  |
+| P4  | Daftar memperbarui sendiri            | Biarkan daftar aspirasi terbuka saat siswa mengirim laporan (H5)                | Laporan baru muncul sendiri                     | Laporan baru muncul tanpa memuat ulang, 10 detik setelah terkirim                                                                                                               | Lolos  |
+| P5  | Menangani dari denah                  | Di denah, pilih Ruang 28, isi umpan balik, tekan Mulai proses                   | Status dan warna denah berubah                  | Foto dan "1 siswa lain" tampil. Setelah Mulai proses, Ruang 28 berubah jadi diproses                                                                                            | Lolos  |
+| P6  | Catatan progres                       | Tambah catatan di halaman detail                                                | Masuk ke perjalanan laporan, status tetap       | Masuk ke perjalanan laporan, status tetap Diproses                                                                                                                              | Lolos  |
+| P7  | Selesai tanpa umpan balik, lalu diisi | Tekan Tandai selesai tanpa umpan balik, lalu isi                                | Ditolak dulu, lalu Selesai                      | "Umpan balik wajib diisi sebelum aspirasi diselesaikan", status tetap Proses. Setelah diisi, jadi Selesai                                                                       | Lolos  |
+| P8  | Laporan dibuka lagi                   | Biarkan detail terbuka saat siswa menilai masih rusak (H8)                      | Halaman berubah sendiri dan alasannya tampil    | Halaman admin berubah sendiri: status Menunggu, "Masih rusak" dan alasannya tampil                                                                                              | Lolos  |
+| P9  | Laporan yang sudah dinilai            | Buka detail setelah dinilai sudah beres, lalu ubah statusnya lewat API          | Tidak bisa diubah lagi                          | "Siswa menilai sudah beres, jadi laporan ini tidak bisa diubah lagi." Permintaan langsung ke API dari admin dan siswa dibalas 409                                               | Lolos  |
+| P10 | Ruangan yang dipakai laporan          | Hapus ruangan yang punya laporan, lalu ganti namanya                            | Hapus ditolak, ganti nama boleh                 | Dihapus: "Ruang 28 sudah dipakai aspirasi, jadi tidak bisa dihapus. Namanya masih bisa diganti". Diganti nama jadi Lab Kimia: berhasil, laporannya jadi "Stopkontak, Lab Kimia" | Lolos  |
+| P11 | Hapus kategori dan siswa yang dipakai | Hapus kategori dan siswa yang punya laporan                                     | Ditolak dengan alasannya                        | "Kategori masih dipakai aspirasi, jadi tidak bisa dihapus" dan "Siswa punya aspirasi, jadi tidak bisa dihapus"                                                                  | Lolos  |
+| P12 | Empat filter, muat ulang, lalu unduh  | Saring siswa, kategori, status, dan bulan, muat ulang halaman, lalu tekan Unduh | Filter tidak hilang, isi CSV sama dengan daftar | 1 laporan, tetap sama setelah dimuat ulang. CSV berisi 1 baris, isian yang diawali `=` diberi tanda kutip                                                                       | Lolos  |
+| P13 | Cetak laporan bulan ini               | Buka Cetak laporan, lalu simpan sebagai PDF                                     | Satu bulan penuh di kertas A4                   | Ukuran A4, 10 laporan bulan ini tercantum, menu tidak ikut tercetak                                                                                                             | Lolos  |
+
+### Ketahanan
+
+| No  | Kasus                                 | Langkah                                                                                                                       | Hasil yang diharapkan            | Hasil sebenarnya                                                                                                                                                                                                            | Status |
+| --- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| T1  | Klik ganda di HP                      | Tekan Kirim laporan di HP dua kali dengan cepat                                                                               | Hanya satu yang tersimpan        | 1 laporan tersimpan                                                                                                                                                                                                         | Lolos  |
+| T2  | Backend mati lalu hidup lagi          | Matikan backend, buka web admin dan HP, hidupkan lagi, tekan Coba lagi                                                        | Ada pesan, lalu keduanya pulih   | Web: "Data tidak bisa dimuat" dengan kartu Status sistem. HP: "Server di http://localhost:4000 tidak bisa dihubungi. Pastikan HP dan laptop ada di jaringan yang sama, lalu coba lagi." Setelah Coba lagi, dua-duanya pulih | Lolos  |
+| T3  | Nama 95 huruf tanpa spasi di HP 360px | Ubah nama siswa jadi 95 huruf dan nama ruangan jadi 30 huruf, semuanya tanpa spasi, lalu buka semua halaman HP di layar 360px | Tidak ada yang keluar dari layar | 7 halaman tetap selebar layar (beranda, denah, riwayat, progres, lapor, kabar, akun)                                                                                                                                        | Lolos  |
+| T4  | Tidak bergantung internet             | Catat semua permintaan browser selama pengujian                                                                               | Hanya ke komputer sendiri        | Semua permintaan dari browser hanya ke localhost:3000, localhost:4000, localhost:8081                                                                                                                                       | Lolos  |
+
+### Hasil
+
+37 kasus, semuanya lolos di pengujian terakhir. Dua kasus sempat gagal:
+
+| No  | Yang terjadi                                           | Perbaikan                        |
+| --- | ------------------------------------------------------ | -------------------------------- |
+| H1  | Setelah masuk, beranda berhenti di "Memuat..."         | [Bug 16](debugging.md#ringkasan) |
+| T3  | Nama ruangan yang panjang terpotong di halaman progres | [Bug 17](debugging.md#ringkasan) |
+
+Tulisan "Stopkontak" yang terpotong di form lapor (juga Bug 17) ditemukan saat
+memeriksa tangkapan layarnya. Setelah semuanya diperbaiki, 37 kasus itu
+dijalankan ulang dari awal.
+
+## Putaran pertama: versi 1.0
+
+Dijalankan pada 24 Desember 2026 di versi 1.0, dengan tampilan lama, sebelum ada
+denah dan aplikasi HP. Caranya sama: instalasi baru, lalu semua alur dijalankan di
+browser dengan dua role.
 
 | Bagian   | Yang dipakai                                                        |
 | -------- | ------------------------------------------------------------------- |
@@ -15,7 +113,7 @@ Kasus dijalankan berurutan dalam satu cerita: admin menyiapkan kategori dan akun
 siswa baru, siswa itu mengirim aspirasi, admin menanganinya sampai Selesai.
 Kolom "Hasil sebenarnya" berisi yang tampil di layar atau isi database.
 
-## Masuk dan hak akses
+### Masuk dan hak akses
 
 | No  | Kasus                  | Langkah                                      | Hasil yang diharapkan             | Hasil sebenarnya               | Status |
 | --- | ---------------------- | -------------------------------------------- | --------------------------------- | ------------------------------ | ------ |
@@ -24,7 +122,7 @@ Kolom "Hasil sebenarnya" berisi yang tampil di layar atau isi database.
 | U3  | Siswa membuka admin    | Masuk sebagai siswa, buka `/admin`           | Tidak bisa melihat halaman admin  | Diarahkan ke `/siswa`          | Lolos  |
 | U4  | Kembali setelah keluar | Tekan Keluar, lalu tombol kembali di browser | Data tidak tampil lagi            | Tetap di `/login`              | Lolos  |
 
-## Alur siswa
+### Alur siswa
 
 | No  | Kasus                      | Langkah                                                           | Hasil yang diharapkan                       | Hasil sebenarnya                                                                                                  | Status |
 | --- | -------------------------- | ----------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------ |
@@ -36,7 +134,7 @@ Kolom "Hasil sebenarnya" berisi yang tampil di layar atau isi database.
 | S6  | Melihat hasil akhir        | Buka detail setelah admin menyelesaikan                           | Status Selesai dan histori lengkap          | Selesai, 4 baris histori dengan waktu dan nama petugas                                                            | Lolos  |
 | S7  | Aspirasi siswa lain        | Siswa lain membuka alamat detail dan fotonya                      | Tidak bisa dilihat                          | "Halaman tidak ditemukan", foto dibalas 404                                                                       | Lolos  |
 
-## Alur admin
+### Alur admin
 
 | No  | Kasus                       | Langkah                                                           | Hasil yang diharapkan                       | Hasil sebenarnya                                                            | Status |
 | --- | --------------------------- | ----------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------- | ------ |
@@ -54,7 +152,7 @@ Kolom "Hasil sebenarnya" berisi yang tampil di layar atau isi database.
 | A12 | Hapus siswa dengan aspirasi | Hapus Fajar Hidayat                                               | Ditolak dengan alasannya                    | "Siswa punya aspirasi, jadi tidak bisa dihapus"                             | Lolos  |
 | A13 | Cari siswa                  | Cari `fajar`                                                      | Hanya siswa yang cocok                      | 1 siswa, Fajar Hidayat                                                      | Lolos  |
 
-## Ketahanan
+### Ketahanan
 
 | No  | Kasus                     | Langkah                                                      | Hasil yang diharapkan                               | Hasil sebenarnya                                                            | Status |
 | --- | ------------------------- | ------------------------------------------------------------ | --------------------------------------------------- | --------------------------------------------------------------------------- | ------ |
@@ -66,7 +164,7 @@ Kolom "Hasil sebenarnya" berisi yang tampil di layar atau isi database.
 | K6  | Backend mati              | Matikan backend, buka daftar, hidupkan lagi, tekan Coba lagi | Ada pesan, lalu halaman pulih                       | "Data tidak bisa dimuat" dengan menu tetap ada, lalu daftar tampil          | Lolos  |
 | K7  | Tidak bergantung internet | Catat semua permintaan browser selama pengujian              | Hanya ke komputer sendiri                           | Hanya ke `localhost`                                                        | Lolos  |
 
-## Hasil
+### Hasil
 
 Pengujian pertama: 31 kasus, 28 lolos dan 3 gagal. Tabel di atas berisi hasil
 pengujian pertama.
@@ -80,7 +178,7 @@ restore `database.sql`. Semuanya lolos. Kasus yang tadinya gagal:
 | K4  | "Belum login atau sesi sudah habis. Masuk lagi untuk melanjutkan", isian tetap ada | [Bug 9](debugging.md#ringkasan)  |
 | K5  | Semua halaman tetap selebar layar, juga saat semua kolom diisi teks terpanjang     | [Bug 10](debugging.md#ringkasan) |
 
-### Batas foto 8 MB
+#### Batas foto 8 MB
 
 Batas foto dinaikkan dari 5 MB menjadi 8 MB setelah pengujian di atas. Kasusnya
 diuji lagi di Microsoft Edge lewat port 3000, dengan `bun run start` dan
@@ -95,14 +193,22 @@ diuji lagi di Microsoft Edge lewat port 3000, dengan `bun run start` dan
 
 ## Test otomatis
 
-| Test                  | Cakupan                                                                                               | Hasil                            |
-| --------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------- |
-| `bun test` di backend | Migrasi, seed, login, hak akses, validasi, filter, transaksi, histori, dashboard, dan batas bulan WIB | 79 lolos                         |
-| Postman lewat Newman  | Semua endpoint, termasuk yang harus ditolak                                                           | 35 request, 42 pemeriksaan lolos |
+Dijalankan di versi sekarang.
+
+| Test                  | Cakupan                                                                                                                                                  | Hasil                            |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `bun test` di backend | Migrasi, seed, login web dan HP, hak akses, validasi, ruangan, dukungan, penilaian, kabar, statistik, CSV, dan data yang tidak boleh bocor ke siswa lain | 168 lolos                        |
+| Postman lewat Newman  | Semua endpoint, termasuk yang harus ditolak. Dijalankan dua kali berturut-turut                                                                          | 73 request, 96 pemeriksaan lolos |
+| axe (WCAG A dan AA)   | 16 halaman siswa di web dan aplikasi HP                                                                                                                  | Tidak ada pelanggaran            |
+
+Area tekan di halaman siswa juga diukur: semuanya minimal 44 x 44.
 
 ## Yang belum diuji
 
-- HP sungguhan. Layar HP ditiru dengan ukuran jendela 360 x 740
+- HP sungguhan dengan Expo Go, termasuk kamera dan izinnya, keyboard, tarik ke
+  bawah untuk memuat ulang, TalkBack, dan sambungan lewat hotspot. Yang sudah
+  diperiksa: laptop mengirim aplikasi versi Android dan data backend lewat alamat
+  jaringannya
 - Browser selain Microsoft Edge
-- Banyak pengguna bersamaan. Yang sudah diuji hanya empat perubahan status
-  bersamaan pada aspirasi yang sama
+- Banyak pengguna bersamaan. Yang sudah diuji hanya beberapa permintaan bersamaan
+  pada aspirasi yang sama
