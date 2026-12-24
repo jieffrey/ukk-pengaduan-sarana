@@ -10,43 +10,50 @@ flowchart TD
   C -- Ya --> E[(Cari akun di tabel siswa atau admin)]
   E --> F{Akun ada dan password cocok?}
   F -- Tidak --> G[/Tampilkan pesan login gagal yang sama/] --> B
-  F -- Ya --> H[Buat JWT berisi id dan role, simpan di cookie httpOnly]
-  H --> I{Role?}
-  I -- Siswa --> J[/Tampilkan daftar aspirasi siswa/]
-  I -- Admin --> K[/Tampilkan dashboard admin/]
-  J --> L([Selesai])
-  K --> L
+  F -- Ya --> H[Buat JWT berisi id dan role]
+  H --> I{Dari aplikasi HP?}
+  I -- Ya --> J[Kirim token di response, simpan di penyimpanan aman HP]
+  I -- Tidak --> K[Simpan token di cookie httpOnly]
+  J --> L[/Tampilkan beranda siswa/]
+  K --> M{Role?}
+  M -- Siswa --> L
+  M -- Admin --> N[/Tampilkan dashboard admin/]
+  L --> O([Selesai])
+  N --> O
 ```
+
+Aplikasi HP hanya untuk siswa, jadi pilihan role hanya ada di web.
 
 ## Kirim aspirasi
 
 ```mermaid
 flowchart TD
-  A([Mulai]) --> B[/Siswa mengisi kategori, lokasi, keterangan, dan foto/]
-  B --> C{Sudah login sebagai siswa?}
-  C -- Tidak --> D[/Arahkan ke halaman login/] --> Z([Selesai])
-  C -- Ya --> E{Teks valid?}
-  E -- Tidak --> F[/Tampilkan pesan dan cara memperbaikinya/] --> B
-  E -- Ya --> G{Ada foto?}
-  G -- Ya --> H{Isi file JPG, PNG, atau WebP dan maksimal 8 MB?}
-  H -- Tidak --> F
-  H -- Ya --> I[Simpan foto dengan nama acak]
-  G -- Tidak --> J
-  I --> J[Mulai transaksi]
-  J --> K[(Simpan input_aspirasi)]
-  K --> L[(Simpan aspirasi berstatus Menunggu)]
-  L --> M[(Simpan histori_aspirasi berstatus Menunggu)]
-  M --> N{Semua berhasil?}
-  N -- Tidak --> O[Batalkan transaksi dan hapus foto] --> F
-  N -- Ya --> P[Simpan transaksi]
-  P --> Q[/Tampilkan detail aspirasi/] --> Z
+  A([Mulai]) --> B[/Siswa memilih ruangan di denah/]
+  B --> C{Ada laporan aktif siswa lain di ruangan itu?}
+  C -- Ya --> D{Kerusakannya sama?}
+  D -- Ya --> E[/Tekan Saya juga/] --> F[(Simpan dukungan)] --> Z([Selesai])
+  D -- Tidak --> G
+  C -- Tidak --> G[/Isi kategori, keterangan, dan foto/]
+  G --> H{Teks valid dan foto maksimal 8 MB?}
+  H -- Tidak --> I[/Tampilkan pesan, isian tetap ada/] --> G
+  H -- Ya --> J{Ada foto?}
+  J -- Ya --> K[Simpan foto dengan nama acak]
+  J -- Tidak --> L
+  K --> L[Mulai transaksi]
+  L --> M[(Simpan input_aspirasi, lokasi ditulis dari data ruangan)]
+  M --> N[(Simpan aspirasi berstatus Menunggu)]
+  N --> O[(Simpan histori_aspirasi berstatus Menunggu)]
+  O --> P{Semua berhasil?}
+  P -- Tidak --> Q[Batalkan transaksi dan hapus foto] --> I
+  P -- Ya --> R[Simpan transaksi]
+  R --> S[/Tampilkan progres aspirasi/] --> Z
 ```
 
 ## Umpan balik
 
 ```mermaid
 flowchart TD
-  A([Mulai]) --> B[/Admin membuka detail aspirasi/]
+  A([Mulai]) --> B[/Admin membuka laporan dari denah atau daftar/]
   B --> C{Status sudah Selesai?}
   C -- Ya --> D[/Tampilkan data saja, tanpa form/] --> Z([Selesai])
   C -- Tidak --> E{Aksi admin?}
@@ -69,3 +76,31 @@ flowchart TD
 
 Baris dikunci dulu baru diperiksa. Kalau dua admin mengubah aspirasi yang sama
 bersamaan, yang kedua membaca status terbaru, bukan status lama.
+
+## Penilaian
+
+```mermaid
+flowchart TD
+  A([Mulai]) --> B[/Siswa membuka aspirasinya yang Selesai/]
+  B --> C{Hasil perbaikannya?}
+  C -- Sudah beres --> D[Mulai transaksi dan kunci baris aspirasi]
+  C -- Masih rusak --> E[/Isi alasan/]
+  E --> F{Alasan terisi?}
+  F -- Tidak --> G[/Tampilkan pesan dan cara memperbaikinya/] --> E
+  F -- Ya --> D
+  D --> H{Masih Selesai dan belum dinilai beres?}
+  H -- Tidak --> I[Batalkan transaksi] --> J[/Tampilkan kondisi terbaru/] --> Z([Selesai])
+  H -- Ya --> K{Dinilai beres?}
+  K -- Ya --> L[(Isi dinilai_beres_pada)]
+  K -- Tidak --> M[(Status kembali ke Menunggu, umpan balik dikosongkan)]
+  M --> N[(Tambah histori_aspirasi berisi alasan, tanpa admin)]
+  L --> O[Simpan transaksi]
+  N --> O
+  O --> P{Dinilai beres?}
+  P -- Ya --> Q[/Aspirasi terkunci selamanya/] --> Z
+  P -- Tidak --> R[/Aspirasi muncul lagi di denah dan daftar admin/] --> Z
+```
+
+Ini satu-satunya jalan status bergerak mundur, dan hanya pemilik aspirasi yang
+bisa melakukannya. Umpan balik yang dikosongkan tidak hilang, karena sudah
+tercatat di histori saat admin menyelesaikan aspirasi.
