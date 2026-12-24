@@ -1,9 +1,56 @@
 # Pengujian
 
-Aplikasi diuji dalam dua putaran. Putaran kedua menguji versi sekarang: denah,
-"Saya juga", penilaian, kabar, dan aplikasi HP. Putaran pertama menguji versi 1.0.
+Aplikasi diuji dalam tiga putaran. Putaran ketiga menguji halaman depan dan
+pengenalan di aplikasi HP. Putaran kedua menguji denah, "Saya juga", penilaian,
+kabar, dan aplikasi HP. Putaran pertama menguji versi 1.0.
 
-## Putaran kedua: versi sekarang
+## Putaran ketiga: halaman depan dan pengenalan
+
+Dijalankan pada 24 Desember 2026 dengan data demo di database khusus pengujian.
+Web memakai hasil `bun run build`, dan aplikasi HP dibuka di browser. Semua kasus
+dijalankan di Microsoft Edge dengan script Playwright, lalu tangkapan layarnya
+diperiksa satu per satu.
+
+Sejak putaran ini, alamat `/` tanpa login menampilkan halaman depan. Di putaran
+kedua (kasus M1), alamat itu masih diarahkan ke halaman masuk.
+
+### Halaman depan
+
+| No  | Kasus                                  | Langkah                                                      | Hasil yang diharapkan                   | Hasil sebenarnya                                                                                                  | Status |
+| --- | -------------------------------------- | ------------------------------------------------------------ | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------ |
+| L1  | Berbagai ukuran layar                  | Buka `/` tanpa login di lebar 360, 768, 1280, dan 1920       | Tampil utuh                             | Tidak bergeser ke samping, dan tulisannya tidak menimpa denah                                                     | Lolos  |
+| L2  | Mencoba denah                          | Tekan satu ruangan dengan mouse, lalu dengan Enter dan Spasi | Ruangan terangkat, dan jelas ini contoh | Ruangan terangkat dan kuning, tertulis "Ini contoh, tidak terkirim". Ditekan lagi, kembali semula                 | Lolos  |
+| L3  | Digulir cepat dan digulir balik        | Gulir sampai bawah lalu kembali ke atas                      | Tidak ada layar kosong                  | Semua bagian terisi, dan denah tetap di tempat yang sama di empat layar pertama                                   | Lolos  |
+| L4  | Contoh penilaian                       | Tekan Masih rusak, lalu Sudah beres                          | Ruangan mengikuti pilihannya            | Masih rusak membuat ruangan dan bidangnya kuning, Sudah beres membuatnya putih                                    | Lolos  |
+| L5  | Contoh Saya juga                       | Tekan dua kali                                               | Bertambah satu, lalu batal              | 4 siswa, 5 siswa, lalu 4 siswa lagi                                                                               | Lolos  |
+| L6  | Sudah login                            | Buka `/` sebagai admin dan sebagai siswa                     | Langsung ke halamannya masing-masing    | Diarahkan ke `/admin` dan `/siswa`, dan halaman depan tidak sempat terlihat. Setelah keluar, halaman depan tampil | Lolos  |
+| L7  | Backend mati                           | Matikan backend, buka `/` dengan dan tanpa sesi lama         | Tetap tampil                            | Keduanya 200 dan isinya lengkap                                                                                   | Lolos  |
+| L8  | Gerakan dikurangi atau JavaScript mati | Buka `/` dengan masing-masing pengaturan                     | Isinya tetap lengkap                    | Semua bagian tampil berurutan, tiap bab dengan denahnya sendiri                                                   | Lolos  |
+| L9  | Aksesibilitas                          | Pakai keyboard, ukur area tekan, jalankan axe di empat lebar | Bisa dipakai tanpa mouse                | Fokus selalu terlihat, area tekan minimal 44 x 44, axe tanpa pelanggaran                                          | Lolos  |
+
+### Pengenalan di aplikasi HP
+
+| No  | Kasus                         | Langkah                                                                         | Hasil yang diharapkan                    | Hasil sebenarnya                                                                                                                      | Status |
+| --- | ----------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| P1  | Pertama kali dibuka           | Buka aplikasi tanpa pernah login                                                | Pengenalan tampil, lalu ke halaman masuk | Tiga langkah tampil, dan Masuk membuka halaman masuk                                                                                  | Lolos  |
+| P2  | Dilewati                      | Tekan Lewati, lalu buka ulang aplikasinya                                       | Tidak tampil lagi                        | Langsung ke halaman masuk                                                                                                             | Lolos  |
+| P3  | Memilih ruangan               | Tekan Ruang 21 di langkah 1, lalu Lanjut                                        | Ruangan yang sama dipakai sampai akhir   | Ruang 21 kuning di langkah 2. Tanpa memilih, yang dipakai Ruang 22                                                                    | Lolos  |
+| P4  | Digeser                       | Geser kiri dan kanan di atas denah dan di atas tulisan                          | Pindah satu langkah                      | Sesuai arahnya. Geseran pendek tidak memindahkan langkah, dan geser kiri di langkah 3 tidak menutup pengenalan                        | Lolos  |
+| P5  | Dibuka dari Akun              | Tekan Lihat pengenalan di Akun                                                  | Kembali ke Akun setelah selesai          | Tombol terakhirnya Selesai. Selesai dan Lewati sama-sama kembali ke Akun                                                              | Lolos  |
+| P6  | Penyimpanan gagal dibaca      | Buat pembacaan penandanya gagal, lalu buka aplikasi                             | Siswa tidak tertahan                     | Langsung ke halaman masuk                                                                                                             | Lolos  |
+| P7  | Sudah login sebelum pembaruan | Buka aplikasi dengan sesi lama, lalu keluar                                     | Pengenalan tidak tampil                  | Langsung ke beranda, dan setelah keluar ke halaman masuk                                                                              | Lolos  |
+| P8  | Layar kecil dan huruf besar   | Buka di 360 x 640 dan 412 x 915, lalu perbesar tulisannya 1,3 kali di 360 x 640 | Tidak ada yang terpotong                 | Semuanya muat tanpa digulir. Yang mengecil denahnya                                                                                   | Lolos  |
+| P9  | Gerakan dikurangi             | Buka dengan pengaturan gerakan dikurangi, tekan Lanjut                          | Langsung berpindah                       | Langkahnya berganti tanpa gerakan                                                                                                     | Lolos  |
+| P10 | Aksesibilitas                 | Baca judul untuk pembaca layar, ukur area tekan, jalankan axe di tiga langkah   | Hanya langkah yang tampil yang terbaca   | "Langkah 1 dari 3. Tunjuk ruangannya." dan seterusnya, area tekan minimal 44 x 44, axe tanpa pelanggaran, kontras teks minimal 6,48:1 | Lolos  |
+
+### Hasil putaran ketiga
+
+19 kasus, semuanya lolos di pengujian terakhir. Web dan aplikasi HP juga berhasil
+di-build dengan cache kosong saat sambungan ke internet dialihkan ke alamat yang
+tidak ada. Yang rusak selama pengerjaan dicatat sebagai
+[Bug 18 sampai 23](debugging.md#ringkasan).
+
+## Putaran kedua: denah dan aplikasi HP
 
 Dijalankan pada 24 Desember 2026 di instalasi baru: repository di-clone ulang,
 database dikosongkan, lalu langkah di `README.md` diikuti sampai ketiga aplikasi
@@ -193,7 +240,7 @@ diuji lagi di Microsoft Edge lewat port 3000, dengan `bun run start` dan
 
 ## Test otomatis
 
-Dijalankan di versi sekarang.
+Dijalankan di putaran kedua. Backend tidak berubah sejak itu.
 
 | Test                  | Cakupan                                                                                                                                                  | Hasil                            |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
@@ -210,6 +257,9 @@ Area tekan di halaman siswa juga diukur: semuanya minimal 44 x 44.
   bawah untuk memuat ulang, TalkBack, dan sambungan lewat hotspot. Yang sudah
   diperiksa: laptop mengirim aplikasi versi Android dan data backend lewat alamat
   jaringannya
+- Pengenalan di HP sungguhan: tombol kembali Android, warna ikon status bar,
+  TalkBack, kelancaran geserannya, dan ukuran huruf dari pengaturan HP. Semua kasus
+  P dijalankan di browser
 - Browser selain Microsoft Edge
 - Banyak pengguna bersamaan. Yang sudah diuji hanya beberapa permintaan bersamaan
   pada aspirasi yang sama
