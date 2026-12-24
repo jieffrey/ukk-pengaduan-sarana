@@ -99,6 +99,39 @@ export type Dashboard = {
   terbaru: Aspirasi[];
 };
 
+/** Aspirasi siswa lain. Data pelapornya tidak pernah dikirim. */
+export type AspirasiSekitar = Pick<
+  Aspirasi,
+  | "id_aspirasi"
+  | "id_ruangan"
+  | "nama_ruangan"
+  | "label_ruangan"
+  | "lokasi"
+  | "id_kategori"
+  | "ket_kategori"
+  | "ket"
+  | "jumlah_dukungan"
+> & { status: Exclude<Status, "Selesai">; sudah_ikut: boolean };
+
+/** Perubahan dari admin. `catatan` selalu kosong untuk aspirasi yang hanya didukung. */
+export type Kabar = {
+  id_histori: number;
+  id_aspirasi: number;
+  milik_sendiri: boolean;
+  ket_kategori: string;
+  nama_ruangan: string | null;
+  label_ruangan: string | null;
+  lokasi: string;
+  status: Status;
+  /** Bernilai false untuk catatan progres. */
+  status_berubah: boolean;
+  catatan: string | null;
+  dibuat_pada: string;
+  belum_dibaca: boolean;
+};
+
+export type DaftarKabar = { data: Kabar[]; meta: { belum_dibaca: number } };
+
 /** Laporan satu bulan untuk dicetak. */
 export type Laporan = {
   bulan: string;

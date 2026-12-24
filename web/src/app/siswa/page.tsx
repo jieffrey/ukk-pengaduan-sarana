@@ -1,70 +1,78 @@
+import { Bell } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { LabelStatus } from "@/components/label-status";
+import { MuatUlangSaatKembali } from "@/components/muat-ulang-saat-kembali";
 import { Memuat } from "@/components/pesan";
-import { bacaHalaman, PindahHalaman } from "@/components/pindah-halaman";
-import { buttonVariants } from "@/components/ui/button";
-import { ambil } from "@/lib/api-server";
-import { formatTanggal } from "@/lib/format";
-import type { DaftarAspirasi } from "@/lib/tipe";
+import { AjakanLapor, KartuBerjalan } from "@/features/aspirasi/kartu-berjalan";
+import { BarisSekitar } from "@/features/dukungan/baris-dukungan";
+import { Penilaian } from "@/features/umpan-balik/penilaian";
+import { ambil, wajibRole } from "@/lib/api-server";
+import type { AspirasiSekitar, DaftarAspirasi, DaftarKabar } from "@/lib/tipe";
 
-export const metadata: Metadata = { title: "Aspirasi saya" };
+export const metadata: Metadata = { title: "Beranda" };
 
-type Props = { searchParams: Promise<{ halaman?: string | string[] }> };
+function Lonceng({ belumDibaca }: { belumDibaca: number }) {
+  return (
+    <Link
+      href="/siswa/kabar"
+      aria-label={belumDibaca > 0 ? `Kabar, ${belumDibaca} baru` : "Kabar"}
+      className="relative grid size-11.5 shrink-0 place-items-center rounded-full border hover:bg-latar"
+    >
+      <Bell aria-hidden="true" className="size-5.25" />
+      {belumDibaca > 0 && (
+        <span className="absolute top-2.5 right-2.75 size-2.25 rounded-full bg-menunggu" />
+      )}
+    </Link>
+  );
+}
 
-async function Daftar({ searchParams }: Props) {
-  const halaman = bacaHalaman((await searchParams).halaman);
-  const { data, meta } = await ambil<DaftarAspirasi>(`/aspirasi/saya?halaman=${halaman}`);
+async function Isi() {
+  const [siswa, kabar, saya, sekitar] = await Promise.all([
+    wajibRole("siswa"),
+    ambil<DaftarKabar>("/kabar"),
+    ambil<DaftarAspirasi>("/aspirasi/saya?per_halaman=100"),
+    ambil<{ data: AspirasiSekitar[] }>("/aspirasi/sekitar?per_halaman=5"),
+  ]);
 
-  if (data.length === 0) {
-    return (
-      <div className="space-y-4">
-        <p>
-          {meta.total === 0
-            ? "Belum ada aspirasi. Laporkan sarana yang rusak supaya bisa ditangani petugas."
-            : "Tidak ada aspirasi di halaman ini."}
-        </p>
-        <Link href={meta.total === 0 ? "/siswa/kirim" : "/siswa"} className={buttonVariants()}>
-          {meta.total === 0 ? "Kirim aspirasi" : "Buka halaman pertama"}
-        </Link>
-      </div>
-    );
-  }
-
+  const terbaru = saya.data.toSorted((a, b) => b.diperbarui_pada.localeCompare(a.diperbarui_pada));
+  const berjalan = terbaru.find((aspirasi) => aspirasi.status !== "Selesai");
+  const belumDinilai = terbaru.find(
+    (aspirasi) => aspirasi.status === "Selesai" && !aspirasi.dinilai_beres_pada,
+  );
   return (
     <>
-      <ul className="divide-y divide-garis border-y border-garis">
-        {data.map((aspirasi) => (
-          <li key={aspirasi.id_aspirasi}>
-            <Link
-              href={`/siswa/aspirasi/${aspirasi.id_aspirasi}`}
-              className="block space-y-1 px-1 py-4 hover:bg-aksi-muda"
-            >
-              <span className="block font-bold">
-                {aspirasi.ket_kategori}, {aspirasi.lokasi}
-              </span>
-              <span className="line-clamp-2">{aspirasi.ket}</span>
-              <span className="flex flex-wrap items-center justify-between gap-x-4 pt-1 text-sm">
-                <LabelStatus status={aspirasi.status} />
-                <span className="text-redup">{formatTanggal(aspirasi.dibuat_pada)}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <PindahHalaman meta={meta} buatHref={(nomor) => `/siswa?halaman=${nomor}`} />
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-redup wrap-anywhere">Halo, {siswa.nama.split(" ")[0]}</p>
+          <h1 className="text-2xl leading-tight font-semibold tracking-tight">Ada yang rusak?</h1>
+        </div>
+        <Lonceng belumDibaca={kabar.meta.belum_dibaca} />
+      </div>
+      {saya.meta.total === 0 && <AjakanLapor />}
+      {berjalan && <KartuBerjalan aspirasi={berjalan} />}
+      <Penilaian aspirasi={belumDinilai ?? null} />
+      {sekitar.data.length > 0 && (
+        <section>
+          <h2 className="mb-1 text-base font-semibold">Ngalamin ini juga?</h2>
+          <ul>
+            {sekitar.data.map((aspirasi) => (
+              <BarisSekitar key={aspirasi.id_aspirasi} aspirasi={aspirasi} />
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }
 
-/** Daftar aspirasi milik siswa. Input: nomor halaman dari alamat. */
-export default function HalamanSiswa({ searchParams }: Props) {
+/** Beranda siswa: laporan yang berjalan, penilaian, dan laporan siswa lain yang bisa didukung. */
+export default function BerandaSiswa() {
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">Aspirasi saya</h1>
+      <MuatUlangSaatKembali />
       <Suspense fallback={<Memuat />}>
-        <Daftar searchParams={searchParams} />
+        <Isi />
       </Suspense>
     </>
   );
