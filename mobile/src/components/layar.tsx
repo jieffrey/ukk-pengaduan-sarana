@@ -4,6 +4,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Muat } from "@/hooks/use-muat";
 import { warna } from "@/lib/warna";
 
+/** Jarak isi halaman dari tepi atas layar. */
+export const JARAK_ATAS = 24;
+
 type Props = {
   /** Kalau diisi, halamannya bisa dimuat ulang dengan menarik ke bawah. */
   segarkan?: Muat<unknown>["segarkan"];
@@ -21,7 +24,7 @@ export function Layar({ segarkan, kaki, children }: Props) {
         className="flex-1"
         contentContainerClassName="mx-auto w-full max-w-[560px] grow gap-[18px] px-[18px]"
         contentContainerStyle={{
-          paddingTop: tepi.top + 24,
+          paddingTop: tepi.top + JARAK_ATAS,
           paddingBottom: kaki ? 24 : tepi.bottom + 104,
         }}
         keyboardShouldPersistTaps="handled"
