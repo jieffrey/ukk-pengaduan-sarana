@@ -55,6 +55,17 @@ sed -i -E \
   "$ISI/4-laporan-evaluasi/evaluasi.md"
 sed -i 's#](\.\./docs/#](../../3-dokumentasi/#g' "$KODE/ml/README.md"
 
+# Versi Word berisi NIS, jadi tidak di-commit dan diambil dari paket/word/.
+sertakan_word() {
+  if [ -f "paket/word/$1" ]; then
+    cp "paket/word/$1" "$2/"
+  else
+    echo "Catatan: paket/word/$1 tidak ada, jadi paketnya tanpa file itu."
+  fi
+}
+sertakan_word "Dokumentasi.docx" "$DOKUMEN"
+sertakan_word "Laporan Evaluasi.docx" "$ISI/4-laporan-evaluasi"
+
 mkdir -p paket
 rm -f "paket/$NAMA.zip"
 "$TAR_WINDOWS" -a -c -f "paket/$NAMA.zip" -C "$(cygpath -w "$SEMENTARA")" "$NAMA"

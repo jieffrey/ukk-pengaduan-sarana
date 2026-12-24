@@ -269,6 +269,10 @@ Script ini mengumpulkan kode, database, dan dokumen dari `main` ke
 berhenti kalau masih ada perubahan yang belum di-commit. Cara menjalankannya untuk
 penguji ada di `BACA-DULU.txt` di dalam zip. Di Windows, jalankan lewat Git Bash.
 
+Dokumen versi Word ditaruh di `paket/word/`, dengan nama `Dokumentasi.docx` dan
+`Laporan Evaluasi.docx`. Kalau ada, keduanya ikut masuk ke zip. Folder itu tidak
+ikut ter-commit, karena dokumennya berisi NIS.
+
 ## Pull request
 
 `scripts/pr.sh` dipakai untuk membuka, melihat, dan merge PR dari terminal.
