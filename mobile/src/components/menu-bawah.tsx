@@ -16,8 +16,18 @@ const MENU = [
   { halaman: "akun", alamat: "/akun", teks: "Akun", Ikon: UserRound },
 ] as const;
 
-/** Menu berbentuk pil yang melayang di bawah. Input: nama halaman yang sedang dibuka. */
-export function MenuBawah({ aktif }: { aktif: string }) {
+type Props = {
+  /** Nama halaman yang sedang dibuka. */
+  aktif: string;
+  /**
+   * Cara berpindah. Halaman yang menumpuk di atas menu, misalnya progres, mengisi router.dismissTo
+   * supaya halamannya ikut ditutup.
+   */
+  pindah?: typeof router.dismissTo;
+};
+
+/** Menu berbentuk pil yang melayang di bawah. */
+export function MenuBawah({ aktif, pindah = router.navigate }: Props) {
   const tepi = useSafeAreaInsets();
   return (
     <View
@@ -39,7 +49,7 @@ export function MenuBawah({ aktif }: { aktif: string }) {
               role="tab"
               aria-label={teks}
               aria-selected={dipilih}
-              onPress={() => router.navigate(alamat)}
+              onPress={() => pindah(alamat)}
               className={cn(
                 "size-12 items-center justify-center rounded-full",
                 dipilih ? "bg-teks" : "active:bg-lembut",

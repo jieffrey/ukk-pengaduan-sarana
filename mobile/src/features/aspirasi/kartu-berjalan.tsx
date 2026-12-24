@@ -25,7 +25,7 @@ export function KartuBerjalan({ aspirasi }: { aspirasi: DetailAspirasi }) {
       )}
       <View className="min-w-0 flex-1 gap-3">
         <View className="gap-1">
-          <LabelStatus status={aspirasi.status} />
+          <LabelStatus status={aspirasi.status} className="self-start" />
           <JudulBagian className="mt-1 text-lg leading-6 text-permukaan">
             {aspirasi.ket_kategori}, {aspirasi.nama_ruangan ?? lokasi}
           </JudulBagian>

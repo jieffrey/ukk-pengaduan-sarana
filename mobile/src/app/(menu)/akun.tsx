@@ -3,15 +3,8 @@ import { Judul } from "@/components/judul";
 import { Layar } from "@/components/layar";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import { inisial } from "@/lib/format";
 import { useSesi } from "@/lib/sesi";
-
-function inisial(nama: string): string {
-  return nama
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((kata) => kata.charAt(0).toUpperCase())
-    .join("");
-}
 
 /** Akun siswa: nama, kelas, NIS, dan tombol keluar. */
 export default function Akun() {

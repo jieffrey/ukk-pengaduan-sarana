@@ -16,10 +16,12 @@ const TULISAN: Record<Status, string> = {
   Selesai: "text-selesai-teks",
 };
 
+type Props = { status: Status; className?: string };
+
 /** Label status berbentuk pil. Statusnya selalu tertulis, jadi tidak bergantung pada warna. */
-export function LabelStatus({ status }: { status: Status }) {
+export function LabelStatus({ status, className }: Props) {
   return (
-    <View className={cn("shrink-0 self-start rounded-full px-3 py-1", LATAR[status])}>
+    <View className={cn("shrink-0 rounded-full px-3 py-1", LATAR[status], className)}>
       <Text className={cn("font-semibold text-[13px] leading-5", TULISAN[status])}>
         {TULISAN_STATUS[status]}
       </Text>
