@@ -3,16 +3,29 @@ import { sql } from "../src/db/client";
 import { buatToken, type Role } from "../src/lib/token";
 import { NAMA_COOKIE } from "../src/middleware/wajib-login";
 
+// Tabel yang menunjuk ke tabel lain ditulis lebih dulu, supaya bisa dihapus berurutan.
+const TABEL_DATA = [
+  "dukungan",
+  "histori_aspirasi",
+  "aspirasi",
+  "input_aspirasi",
+  "ruangan",
+  "gedung",
+  "kategori",
+  "siswa",
+  "admin",
+];
+
 /** Mengosongkan semua tabel data. Menolak jalan di database yang namanya tidak berakhiran _test. */
 export async function kosongkanDatabase(): Promise<void> {
   const [baris] = await sql<{ nama: string }[]>`SELECT current_database() AS nama`;
   if (!baris?.nama.endsWith("_test")) {
     throw new Error(`Ditolak mengosongkan database "${baris?.nama}"`);
   }
-  await sql`
-    TRUNCATE dukungan, histori_aspirasi, aspirasi, input_aspirasi, ruangan, gedung, kategori, siswa,
-      admin RESTART IDENTITY
-  `;
+  // DELETE jauh lebih cepat daripada TRUNCATE untuk tabel yang isinya sedikit.
+  for (const tabel of TABEL_DATA) await sql`DELETE FROM ${sql(tabel)}`;
+  // Semua id dimulai lagi dari 1.
+  await sql`SELECT setval(seqrelid, 1, false) FROM pg_sequence`;
 }
 
 export const PASSWORD_TES = "rahasia123";
