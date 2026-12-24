@@ -8,29 +8,34 @@ type Props = {
   buatHref: (halaman: number) => string;
 };
 
-/** Tautan ke halaman sebelum dan sesudahnya. Tidak tampil kalau semua data muat di satu halaman. */
-export function PindahHalaman({ meta, buatHref }: Props) {
-  const jumlahHalaman = Math.ceil(meta.total / meta.per_halaman);
-  if (jumlahHalaman <= 1) return null;
+const TOMBOL = buttonVariants({ variant: "outline" });
 
+/** Keterangan jumlah data, dan tautan ke halaman sebelum dan sesudahnya kalau tidak muat semua. */
+export function PindahHalaman({ meta, buatHref }: Props) {
+  const { total, halaman, per_halaman: perHalaman } = meta;
+  const jumlahHalaman = Math.ceil(total / perHalaman);
+  const awal = (halaman - 1) * perHalaman + 1;
   return (
-    <nav aria-label="Pindah halaman" className="mt-6 flex items-center justify-between gap-3">
-      {meta.halaman > 1 ? (
-        <Link href={buatHref(meta.halaman - 1)} className={buttonVariants({ variant: "outline" })}>
-          <TeksTautan teks="Sebelumnya" />
-        </Link>
-      ) : (
-        <span />
-      )}
-      <span>
-        Halaman {meta.halaman} dari {jumlahHalaman}
+    <nav
+      aria-label="Pindah halaman"
+      className="flex min-h-11 flex-wrap items-center justify-between gap-3"
+    >
+      <span className="text-redup">
+        {awal} sampai {Math.min(halaman * perHalaman, total)} dari {total}
       </span>
-      {meta.halaman < jumlahHalaman ? (
-        <Link href={buatHref(meta.halaman + 1)} className={buttonVariants({ variant: "outline" })}>
-          <TeksTautan teks="Berikutnya" />
-        </Link>
-      ) : (
-        <span />
+      {jumlahHalaman > 1 && (
+        <span className="flex gap-2">
+          {halaman > 1 && (
+            <Link href={buatHref(halaman - 1)} className={TOMBOL}>
+              <TeksTautan teks="Sebelumnya" />
+            </Link>
+          )}
+          {halaman < jumlahHalaman && (
+            <Link href={buatHref(halaman + 1)} className={TOMBOL}>
+              <TeksTautan teks="Berikutnya" />
+            </Link>
+          )}
+        </span>
       )}
     </nav>
   );

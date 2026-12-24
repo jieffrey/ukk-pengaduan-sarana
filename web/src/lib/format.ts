@@ -57,6 +57,17 @@ export function bulanSekarang(): string {
   return HARI_WIB.format(new Date()).slice(0, 7);
 }
 
+/**
+ * Menyusun daftar bulan dari bulan berjalan ke belakang.
+ * Input: jumlah bulan. Output: daftar YYYY-MM, mulai dari yang terbaru.
+ */
+export function bulanKeBelakang(jumlah: number): string[] {
+  const [tahun = 0, bulan = 0] = bulanSekarang().split("-").map(Number);
+  return Array.from({ length: jumlah }, (_, i) =>
+    new Date(Date.UTC(tahun, bulan - 1 - i)).toISOString().slice(0, 7),
+  );
+}
+
 /** Menulis angka dengan koma dan paling banyak satu angka desimal, contoh "4,2". */
 export function formatAngka(angka: number): string {
   return SATU_DESIMAL.format(angka);

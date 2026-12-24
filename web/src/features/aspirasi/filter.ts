@@ -1,6 +1,7 @@
-const NAMA_FILTER = ["tanggal", "bulan", "nis", "id_kategori", "status"] as const;
+const NAMA_FILTER = ["tanggal", "bulan", "nis", "id_kategori", "id_ruangan", "status"] as const;
 
-export type NilaiFilter = Partial<Record<(typeof NAMA_FILTER)[number], string>>;
+export type NamaFilter = (typeof NAMA_FILTER)[number];
+export type NilaiFilter = Partial<Record<NamaFilter, string>>;
 
 /**
  * Mengambil filter yang terisi dari alamat halaman.
@@ -17,9 +18,11 @@ export function bacaFilter(params: Record<string, string | string[] | undefined>
 }
 
 /**
- * Menyusun query string dari filter dan nomor halaman.
+ * Menyusun query string dari filter dan nomor halaman. Yang kosong dan halaman 1 tidak ditulis.
  * Input: filter dan nomor halaman. Output: teks seperti "status=Proses&halaman=2".
  */
-export function susunQuery(filter: NilaiFilter, halaman: number): string {
-  return new URLSearchParams({ ...filter, halaman: String(halaman) }).toString();
+export function susunQuery(filter: NilaiFilter, halaman = 1): string {
+  const terisi = Object.entries(filter).filter(([, nilai]) => nilai);
+  if (halaman > 1) terisi.push(["halaman", String(halaman)]);
+  return new URLSearchParams(terisi).toString();
 }
