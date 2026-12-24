@@ -199,7 +199,7 @@ Response 200 tanpa tebakan:
 
 `data` bernilai null kalau:
 
-- modelnya ragu
+- modelnya ragu, atau mengenalinya sebagai benda lain
 - server ML mati, membalas error, atau tidak menjawab dalam 5 detik
 - kategorinya sudah dihapus atau diganti namanya oleh admin
 
@@ -218,8 +218,9 @@ yang memanggilnya, jadi alamat ini tidak bisa dibuka dari HP atau laptop lain.
 | GET    | `/health`  | -                                         | `{ "status": "ok" }`                                  |
 | POST   | `/predict` | `file`, satu foto (`multipart/form-data`) | `{ "kelas": "ac", "keyakinan": 0.97, "yakin": true }` |
 
-`kelas` berisi `ac`, `lampu`, `meja_kursi`, atau `proyektor`. `keyakinan` bernilai
-0 sampai 1. `yakin` bernilai false kalau `keyakinan` di bawah batas ragu.
+`kelas` berisi `ac`, `lampu`, `meja_kursi`, `proyektor`, atau `benda_lain`.
+`keyakinan` bernilai 0 sampai 1. `yakin` bernilai false kalau `keyakinan` di bawah
+batas ragu, atau kalau `kelas` berisi `benda_lain`.
 
 ## Siswa
 
@@ -497,6 +498,7 @@ opsional: `id_ruangan`, `halaman`, `per_halaman`.
       "id_kategori": 1,
       "ket_kategori": "AC",
       "ket": "AC menyala tapi tidak dingin",
+      "dibuat_pada": "2026-12-03T01:00:00.000Z",
       "status": "Menunggu",
       "jumlah_dukungan": 3,
       "sudah_ikut": false
@@ -507,6 +509,9 @@ opsional: `id_ruangan`, `halaman`, `per_halaman`.
 ```
 
 Nama, NIS, kelas, foto, umpan balik, dan histori pelapor tidak pernah ikut.
+
+Dipakai juga oleh pengingat di form lapor. Laporan milik sendiri diambil dari
+`GET /aspirasi/saya`.
 
 ### GET /aspirasi/unduh
 
@@ -538,6 +543,7 @@ paling lama. `nama_admin` kosong untuk baris dari siswa:
   "data": {
     "id_aspirasi": 12,
     "status": "Proses",
+    "jumlah_berulang": 3,
     "histori": [
       {
         "id_histori": 30,
@@ -557,6 +563,14 @@ paling lama. `nama_admin` kosong untuk baris dari siswa:
   }
 }
 ```
+
+`jumlah_berulang` hanya dikirim ke admin. Isinya banyaknya laporan dengan ruangan
+dan kategori yang sama, termasuk laporan ini, dalam 6 bulan sampai laporan ini
+dikirim. Laporan sesudahnya tidak dihitung. Nilainya 1 untuk laporan lama tanpa
+ruangan dan untuk kategori Lainnya.
+
+Yang dihitung adalah laporannya, bukan barangnya. Ruangan dengan dua AC dihitung
+bersama, karena laporan tidak mencatat AC yang mana.
 
 ### GET /aspirasi/:id/foto
 
