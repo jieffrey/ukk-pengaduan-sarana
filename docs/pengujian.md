@@ -1,15 +1,83 @@
 # Pengujian
 
-Aplikasi diuji dalam lima putaran, ditulis dari yang terbaru:
+Aplikasi diuji dalam enam putaran, ditulis dari yang terbaru:
 
+- Putaran keenam: panel lapor di ruangan
 - Putaran kelima: pengingat laporan yang sama dan laporan yang berulang
 - Putaran keempat: tebakan kategori dari foto
 - Putaran ketiga: halaman depan dan pengenalan di aplikasi HP
 - Putaran kedua: denah, "Saya juga", penilaian, kabar, dan aplikasi HP
 - Putaran pertama: versi 1.0
 
-Sesudah itu aplikasinya dicoba di [HP sungguhan](#hp-sungguhan), dan semua
-[test otomatis](#test-otomatis) dijalankan ulang.
+Sesudah putaran kelima, aplikasinya dicoba di [HP sungguhan](#hp-sungguhan). Sesudah
+putaran keenam, semua [test otomatis](#test-otomatis) dijalankan ulang.
+
+## Putaran keenam: panel lapor di ruangan
+
+Dijalankan pada 25 Desember 2026 dengan data demo di database khusus pengujian. Web
+memakai hasil build dan dibuka di Chromium dengan script.
+
+Alatnya belum ada, jadi yang mengirim laporan adalah
+[panel tiruan](../iot/README.md#menjalankan-panel-tiruan), dengan endpoint yang sama. Yang
+terbukti di sini adalah backend, web, dan aturan panelnya, bukan ESP32-nya.
+
+### Halaman Panel dan kartu siswa
+
+| No  | Kasus                         | Langkah                                                            | Hasil yang diharapkan           | Hasil sebenarnya                                                                                              | Status |
+| --- | ----------------------------- | ------------------------------------------------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------ |
+| N1  | Belum ada panel               | Buka Panel saat daftarnya kosong                                   | Ada penjelasan                  | "Belum ada panel. Siswa tetap bisa melapor lewat web dan aplikasi HP."                                        | Lolos  |
+| N2  | Tambah panel                  | Tambah panel untuk Ruang 13, lalu tutup dialognya                  | Kuncinya tampil sekali          | Kunci tampil bersama peringatannya. Setelah ditutup, kuncinya tidak ada lagi di halaman                       | Lolos  |
+| N3  | Salin kunci                   | Tekan Salin lewat `localhost` dan lewat alamat IP, lalu tempel     | Sama dengan kuncinya            | Sama persis di keduanya                                                                                       | Lolos  |
+| N4  | Satu ruangan satu panel       | Buka lagi Tambah panel                                             | Ruang 13 tidak bisa dipilih     | Tidak ada di pilihan                                                                                          | Lolos  |
+| N5  | Panel mulai menyala           | Kirim permintaan dengan kuncinya saat halaman Panel terbuka        | Keadaannya berubah sendiri      | "Belum pernah tersambung" menjadi "Tersambung" setelah 8 detik                                                | Lolos  |
+| N6  | Kartu belum terdaftar         | Tempelkan kartu yang tidak dikenal                                 | Nomornya muncul sendiri         | "Kartu belum terdaftar: AA:BB:CC:DD" beserta waktunya muncul setelah 10 detik                                 | Lolos  |
+| N7  | Mendaftarkan kartu            | Salin nomornya, lalu tempel di form siswa                          | Tersimpan                       | "Data Cahyo Nugroho disimpan.", dan nomornya hilang dari halaman Panel                                        | Lolos  |
+| N8  | Kartu milik siswa lain        | Isi nomor yang sama untuk siswa lain                               | Ditolak dengan alasannya        | "Kartu AA:BB:CC:DD sudah dipakai siswa lain"                                                                  | Lolos  |
+| N9  | Bentuk nomor kartu            | Isi nomor yang salah, lalu nomor yang benar dengan huruf kecil     | Ditolak, lalu dirapikan         | "Kartu harus 4 sampai 10 pasang angka atau huruf A-F, contoh 01:02:03:04". Yang kedua tersimpan `0A:0B:0C:0D` | Lolos  |
+| N10 | Melepas kartu                 | Kosongkan isian Kartu, lalu simpan                                 | Siswanya tidak punya kartu lagi | Sesuai                                                                                                        | Lolos  |
+| N11 | Ganti kunci                   | Ganti kuncinya, lalu coba kunci lama dan baru                      | Hanya kunci baru yang berlaku   | Kunci lama dibalas 401, kunci baru 200                                                                        | Lolos  |
+| N12 | Hapus panel                   | Tekan Hapus, lalu setujui                                          | Hilang dari daftar              | "Panel Lab Network dihapus."                                                                                  | Lolos  |
+| N13 | Keyboard                      | Tambah panel dan salin kuncinya tanpa mouse                        | Semuanya bisa dijangkau         | Urutannya sesuai tampilan, dan fokus kembali ke tombol pembuka setelah dialog ditutup                         | Lolos  |
+| N14 | Layar kecil dan aksesibilitas | Periksa daftar, semua dialog, dan form siswa di lebar 360 dan 1366 | Tampil utuh                     | Tidak bergeser ke samping, area tekan minimal 44 x 44, axe tanpa pelanggaran                                  | Lolos  |
+
+### Panel tiruan dan alur penuh
+
+Kasusnya satu cerita di Ruang 13. Sebelum mulai, Lampu di ruangan itu sudah dilaporkan
+lewat aplikasi, dan Adi sudah ikut mendukungnya.
+
+| No  | Kasus                        | Langkah                                                            | Hasil yang diharapkan            | Hasil sebenarnya                                                                                                 | Status |
+| --- | ---------------------------- | ------------------------------------------------------------------ | -------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------ |
+| R1  | Panel dinyalakan             | Buat panel di web, lalu jalankan panel tiruan dengan kuncinya      | Lampunya sesuai laporan yang ada | Hanya Lampu yang nyala, dan web menampilkan "Tersambung"                                                         | Lolos  |
+| R2  | Kartu lewat kartu asing      | Tempelkan kartu Adi dan Bunga, lalu daftarkan lewat web            | Kartunya dikenal                 | Awalnya lampu merah. Setelah didaftarkan, "Halo Adi Pratama" dan "Halo Bunga Lestari"                            | Lolos  |
+| R3  | Laporan baru                 | Adi menekan AC                                                     | Laporan tersimpan                | Lampu AC langsung nyala, dan laporannya ada di web atas nama Adi di Ruang 13                                     | Lolos  |
+| R4  | Sudah ikut                   | Adi menekan AC lagi, lalu Lampu yang sudah didukungnya di aplikasi | Tidak ada laporan dobel          | "Kamu sudah ikut di laporan ini." untuk keduanya                                                                 | Lolos  |
+| R5  | Siswa kedua                  | Bunga menekan AC                                                   | Ikut di laporan Adi              | "Jumlahnya 2 siswa." Di web tetap satu laporan, dengan "1 siswa lain mengalami hal yang sama"                    | Lolos  |
+| R6  | Diproses                     | Admin menekan Mulai proses di web                                  | Lampu AC berkedip                | Berkedip setelah 4 detik                                                                                         | Lolos  |
+| R7  | Selesai                      | Admin menekan Tandai selesai                                       | Lampu AC mati                    | Mati setelah 5 detik. Bunga mendapat kabar Diproses dan Selesai                                                  | Lolos  |
+| R8  | Rusak lagi                   | Adi menekan AC sesudah Selesai                                     | Laporan baru                     | Laporan kedua berstatus Menunggu, dan yang pertama tetap Selesai                                                 | Lolos  |
+| R9  | Batas 15 detik               | Tekan tombol, lalu diamkan                                         | Kartunya harus ditempel lagi     | Lampu hijau mati 15 detik setelah tombol terakhir, juga kalau tombol itu ditolak. Lampu merahnya menyala 1 detik | Lolos  |
+| R10 | Kunci diganti                | Ganti kuncinya saat panel menyala                                  | Kunci lama ditolak               | "Kunci alat salah atau sudah diganti.", dan programnya tidak berhenti. Dengan kunci baru jalan lagi              | Lolos  |
+| R11 | Backend mati                 | Matikan backend, tekan tombol, lalu hidupkan lagi                  | Tersambung lagi sendiri          | "Tidak tersambung" setelah 4,5 detik, tombolnya ditolak, lalu tersambung 3,3 detik setelah backend hidup         | Lolos  |
+| R12 | Dinyalakan saat backend mati | Jalankan panel, hidupkan backend, lalu langsung melapor            | Tetap jalan                      | "Meja/Kursi di Ruang 13 dilaporkan."                                                                             | Lolos  |
+| R13 | Panel dihapus                | Hapus panelnya di web                                              | Alatnya ditolak                  | Ditolak, dan kelima laporan yang pernah dikirimnya tetap ada                                                     | Lolos  |
+| R14 | Data rahasia                 | Cari kunci alat, hash-nya, dan nomor kartu                         | Tidak bocor                      | Tidak ada kunci maupun hash di log backend, dan tidak ada nomor kartu di balasan untuk siswa                     | Lolos  |
+
+### Tanpa panel
+
+Dijalankan saat tidak ada satu pun panel, dengan sambungan ke luar komputer diblokir di
+browsernya. Aplikasi HP dibuka di browser dari hasil build.
+
+| No  | Kasus                     | Langkah                                                        | Hasil yang diharapkan     | Hasil sebenarnya                                         | Status |
+| --- | ------------------------- | -------------------------------------------------------------- | ------------------------- | -------------------------------------------------------- | ------ |
+| R15 | Web siswa dan admin       | Siswa mengirim laporan, lalu admin memprosesnya sampai Selesai | Seperti biasa             | Terkirim, lalu Selesai dan menunggu penilaian            | Lolos  |
+| R16 | Aplikasi HP               | Login, buka semua halaman, lalu kirim laporan                  | Seperti biasa             | Semua halaman terisi, dan laporannya muncul di web admin | Lolos  |
+| R17 | Tidak bergantung internet | Catat semua permintaan browser selama R15 dan R16              | Hanya ke komputer sendiri | Hanya ke `localhost`                                     | Lolos  |
+
+### Hasil putaran keenam
+
+31 kasus, semuanya lolos. Dua bug ditemukan selama pengerjaan dan diperbaiki sebelum hasil
+di atas, yaitu [Bug 34 dan 35](debugging.md#ringkasan). Hasil simulasi rangkaiannya ada di
+[iot/README.md](../iot/README.md#hasil-uji-di-wokwi).
 
 ## Putaran kelima: pengingat dan laporan berulang
 
@@ -366,27 +434,35 @@ dicatat.
 
 ## Test otomatis
 
-Semuanya dijalankan ulang pada 24 Desember 2026, sesudah putaran kelima. axe untuk pertama
-kalinya dijalankan di semua halaman admin, dan menemukan
-[Bug 32 dan 33](debugging.md#ringkasan). Hasil di bawah ini sesudah keduanya diperbaiki.
+Semuanya dijalankan ulang pada 25 Desember 2026, sesudah putaran keenam. Yang tidak diulang
+hanya axe di form lapor saat ada tebakan dan saat pengingat terbuka. Hasilnya dari
+24 Desember 2026, dan form itu tidak berubah sejak itu.
 
-| Test                  | Cakupan                                                                                                                                                                                      | Hasil                             |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| `bun test` di backend | Migrasi, seed, login web dan HP, hak akses, validasi, ruangan, dukungan, penilaian, kabar, statistik, CSV, tebakan kategori, laporan berulang, dan data yang tidak boleh bocor ke siswa lain | 182 lolos                         |
-| Postman lewat Newman  | Semua endpoint, termasuk yang harus ditolak                                                                                                                                                  | 74 request, 100 pemeriksaan lolos |
-| `pytest` di ml        | Foto tiap kelas, PNG, WebP, foto miring, saat ragu, benda lain, foto rusak, bukan foto, dan foto terlalu besar                                                                               | 17 lolos                          |
-| axe (WCAG A dan AA)   | Semua 17 halaman web di lebar 360 dan 1366, 9 layar aplikasi HP, dan form lapor setelah ada tebakan dan saat pengingat terbuka                                                               | Tidak ada pelanggaran             |
-| Build tanpa internet  | Web dan aplikasi HP di-build saat semua sambungan ke luar komputer diblokir                                                                                                                  | Keduanya berhasil                 |
+| Test                  | Cakupan                                                                                                                                                                                                          | Hasil                             |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `bun test` di backend | Migrasi, seed, login web dan HP, hak akses, validasi, ruangan, dukungan, penilaian, kabar, statistik, CSV, tebakan kategori, laporan berulang, kartu siswa, panel, dan data yang tidak boleh bocor ke siswa lain | 221 lolos                         |
+| Postman lewat Newman  | Semua endpoint, termasuk yang harus ditolak                                                                                                                                                                      | 91 request, 125 pemeriksaan lolos |
+| `pytest` di ml        | Foto tiap kelas, PNG, WebP, foto miring, saat ragu, benda lain, foto rusak, bukan foto, dan foto terlalu besar                                                                                                   | 17 lolos                          |
+| axe (WCAG A dan AA)   | Semua 18 halaman web di lebar 360 dan 1366, dialog di halaman Panel, form siswa, 9 layar aplikasi HP, dan form lapor setelah ada tebakan dan saat pengingat terbuka                                              | Tidak ada pelanggaran             |
+| Build tanpa internet  | Web dan aplikasi HP di-build saat semua sambungan ke luar komputer diblokir                                                                                                                                      | Keduanya berhasil                 |
 
-Area tekan di halaman siswa juga diukur: semuanya minimal 44 x 44.
+Di halaman depan, axe di Chromium menandai dua tautan putih di bagian atas karena mengira
+latarnya hampir putih. Dihitung dari warna yang tampil di layar, latarnya biru tua dan
+kontrasnya 10,98:1, jadi tidak dihitung sebagai pelanggaran.
+
+axe untuk pertama kalinya dijalankan di semua halaman admin sesudah putaran kelima, dan
+menemukan [Bug 32 dan 33](debugging.md#ringkasan). Area tekan di halaman siswa juga diukur:
+semuanya minimal 44 x 44.
 
 ## Yang belum diuji
 
+- Panel dengan alat sungguhan: ESP32, pembaca kartu, tombol, lampu, dan WiFi. Kartu RFID
+  sungguhan juga belum pernah dibaca
 - Seberapa sering tebakannya benar untuk foto yang diambil di sekolah. Di HP sungguhan
   tebakannya sudah dicoba, tapi hasilnya tidak dihitung
 - Pengenalan di HP sungguhan: warna ikon status bar, kelancaran geserannya, dan ukuran
   huruf dari pengaturan HP
 - iPhone, dan lebih dari satu jenis HP Android
-- Browser selain Microsoft Edge
-- Banyak pengguna bersamaan. Yang sudah diuji hanya beberapa permintaan bersamaan
+- Browser selain Microsoft Edge dan Chromium
+- Banyak pengguna atau panel bersamaan. Yang sudah diuji hanya beberapa permintaan bersamaan
   pada aspirasi yang sama
