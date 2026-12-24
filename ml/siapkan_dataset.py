@@ -31,6 +31,22 @@ PORSI_LATIH = 0.70
 PORSI_VALIDASI = 0.15  # sisanya untuk uji
 MAKS_PER_KELAS = 300
 
+# Benda lain yang juga ada di sekolah. Tidak dilatih, hanya untuk memeriksa apakah model ragu
+# saat yang difoto bukan salah satu dari empat kelas.
+BENDA_LAIN = [
+    "Flat-Panel-Monitor",
+    "Flat-Panel-TV",
+    "Desktop-PC",
+    "Printer",
+    "Router",
+    "Smoke-Detector",
+    "Ceiling-Fan",
+    "Floor-Fan",
+    "Exhaust-Fan",
+    "Cooled-Dispenser",
+]
+JUMLAH_BENDA_LAIN = 100
+
 # Ruang di sekeliling benda, dibandingkan dengan sisi terpanjang kotaknya.
 PINGGIRAN = 0.15
 # Kotak yang lebih kecil dari ini (piksel) akan buram kalau dibesarkan ke 224.
@@ -238,6 +254,12 @@ def bagi(daftar: list) -> dict[str, list]:
     }
 
 
+def simpan(daftar: list[Image.Image], folder: Path, nama: str) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    for nomor, gambar in enumerate(daftar, start=1):
+        gambar.save(folder / f"{nama}-{nomor:03}.jpg", quality=95)
+
+
 def buat_lembar_contoh(acak: random.Random) -> None:
     """Delapan gambar acak per kelas, satu baris satu kelas."""
     kelas = sorted(folder.name for folder in (SIAP / "latih").iterdir())
@@ -249,6 +271,8 @@ def buat_lembar_contoh(acak: random.Random) -> None:
 
 
 def main() -> None:
+    acak = random.Random(SEED)
+    benda_lain = baca_yolo("e-waste-lengkap", "E-waste, benda lain", "benda_lain", BENDA_LAIN)
     lampu = ["Straight-Tube-Fluorescent-Lamp", "Compact-Fluorescent-Lamps"]
     # Proyektor dibaca lebih dulu, karena beberapa foto kelas memuat proyektor dan AC sekaligus.
     # Satu foto hanya dipakai sekali, dan di foto itu proyektornya lebih besar daripada AC-nya.
@@ -261,6 +285,7 @@ def main() -> None:
         *baca_yolo("e-waste-lengkap", "E-waste, lampu hemat energi", "lampu", lampu[1:]),
         *baca_furnitur("chair_dataset", "Furniture, kursi"),
         *baca_furnitur("table dataset", "Furniture, meja"),
+        *acak.sample(benda_lain, JUMLAH_BENDA_LAIN),
     ]
     with ProcessPoolExecutor() as pekerja:
         terbaca = [foto for foto in pekerja.map(ukur, ditemukan, chunksize=20) if foto]
@@ -269,7 +294,6 @@ def main() -> None:
     with ProcessPoolExecutor() as pekerja:
         potongan = [p for p in zip(unik, pekerja.map(potong, unik, chunksize=20)) if p[1]]
 
-    acak = random.Random(SEED)
     acak.shuffle(potongan)
     per_kelas = defaultdict(lambda: defaultdict(list))
     for foto, gambar in potongan:
@@ -277,6 +301,12 @@ def main() -> None:
 
     shutil.rmtree(SIAP, ignore_errors=True)
     HASIL.mkdir(exist_ok=True)
+
+    lain = per_kelas.pop("benda_lain")["E-waste, benda lain"]
+    tengah = len(lain) // 2
+    simpan(lain[:tengah], SIAP / "benda-lain" / "validasi", "benda-lain")
+    simpan(lain[tengah:], SIAP / "benda-lain" / "uji", "benda-lain")
+
     laporan = {"seed": SEED, "kelas": {}}
     for kelas, per_sumber in sorted(per_kelas.items()):
         jumlah = {"latih": 0, "validasi": 0, "uji": 0}
@@ -285,10 +315,7 @@ def main() -> None:
             nama = re.sub(r"\W+", "-", sumber.lower())
             # Tiap sumber dibagi sendiri, supaya semuanya ada di data latih, validasi, dan uji.
             for bagian, isi in bagi(daftar).items():
-                folder = SIAP / bagian / kelas
-                folder.mkdir(parents=True, exist_ok=True)
-                for nomor, gambar in enumerate(isi, start=1):
-                    gambar.save(folder / f"{nama}-{nomor:03}.jpg", quality=95)
+                simpan(isi, SIAP / bagian / kelas, nama)
                 jumlah[bagian] += len(isi)
             rincian[sumber] = {
                 "berkas": sum(f.banyak_berkas for f in ditemukan if f.sumber == sumber),
@@ -301,8 +328,9 @@ def main() -> None:
 
     total = [isi["total"] for isi in laporan["kelas"].values()]
     laporan["selisih_terbanyak_dan_tersedikit"] = round(max(total) / min(total), 2)
+    laporan["benda_lain"] = {"validasi": tengah, "uji": len(lain) - tengah}
     teks = json.dumps(laporan, indent=2, ensure_ascii=False)
-    (HASIL / "dataset.json").write_text(teks + "\n", encoding="utf-8")
+    (HASIL / "dataset.json").write_text(teks + "\n", encoding="utf-8", newline="\n")
     print(teks)
     buat_lembar_contoh(acak)
 

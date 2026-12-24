@@ -90,5 +90,9 @@
       }
     }
   },
-  "selisih_terbanyak_dan_tersedikit": 1.22
+  "selisih_terbanyak_dan_tersedikit": 1.22,
+  "benda_lain": {
+    "validasi": 33,
+    "uji": 34
+  }
 }
