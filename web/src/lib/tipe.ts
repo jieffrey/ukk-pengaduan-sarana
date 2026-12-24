@@ -17,6 +17,10 @@ export type Aspirasi = {
   kelas: string;
   id_kategori: number;
   ket_kategori: string;
+  /** Tiga isian tentang ruangan kosong di aspirasi lama yang belum punya ruangan. */
+  id_ruangan: number | null;
+  nama_ruangan: string | null;
+  label_ruangan: string | null;
   lokasi: string;
   ket: string;
   ada_foto: boolean;
@@ -24,6 +28,8 @@ export type Aspirasi = {
   status: Status;
   feedback: string | null;
   diperbarui_pada: string;
+  dinilai_beres_pada: string | null;
+  jumlah_dukungan: number;
 };
 
 export type Histori = {
@@ -39,6 +45,25 @@ export type DetailAspirasi = Aspirasi & { histori: Histori[] };
 export type DaftarAspirasi = {
   data: Aspirasi[];
   meta: { total: number; halaman: number; per_halaman: number };
+};
+
+export type Sisi = "atas" | "kanan" | "bawah" | "kiri" | "tengah" | "luar";
+
+/** Satu petak di denah. `nama` dan `label` kosong berarti lorong. */
+export type Ruangan = {
+  id_ruangan: number;
+  lantai: number;
+  sisi: Sisi;
+  urutan: number;
+  nama: string | null;
+  label: string | null;
+  datar: boolean;
+};
+
+export type Gedung<R extends Ruangan = Ruangan> = {
+  id_gedung: number;
+  nama: string;
+  ruangan: R[];
 };
 
 export type Siswa = { nis: string; nama: string; kelas: string };
