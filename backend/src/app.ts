@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { aspirasiRoutes } from "./modules/aspirasi/aspirasi.routes";
 import { authRoutes } from "./modules/auth/auth.routes";
@@ -13,7 +14,19 @@ import { ruanganRoutes } from "./modules/ruangan/ruangan.routes";
 import { siswaRoutes } from "./modules/siswa/siswa.routes";
 import { umpanBalikRoutes } from "./modules/umpan-balik/umpan-balik.routes";
 
+// Aplikasi HP yang dibuka di browser lewat `expo start --web`. Aplikasi di HP dan web Next.js tidak
+// memerlukan CORS, jadi origin lain tetap ditolak browser.
+const EXPO_WEB = "http://localhost:8081";
+
 export const app = new Hono().basePath("/api/v1");
+
+app.use(
+  cors({
+    origin: EXPO_WEB,
+    allowMethods: ["GET", "POST", "PUT", "DELETE"],
+    allowHeaders: ["Authorization", "Content-Type", "X-Klien"],
+  }),
+);
 
 app.route("/health", healthRoutes);
 app.route("/auth", authRoutes);

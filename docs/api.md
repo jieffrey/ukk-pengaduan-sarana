@@ -83,6 +83,10 @@ Ada dua cara membawa token login:
 | Web         | Cookie `token` yang httpOnly, otomatis | 8 jam   |
 | Aplikasi HP | Header `Authorization: Bearer <token>` | 30 hari |
 
+Kalau keduanya dikirim, header yang dipakai. CORS hanya mengizinkan
+`http://localhost:8081`, yaitu aplikasi HP yang dibuka di browser lewat
+`expo start --web`.
+
 ### POST /auth/login/siswa
 
 ```json
