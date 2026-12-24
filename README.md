@@ -72,7 +72,7 @@ cp web/.env.example web/.env
 ```
 
 Buka `backend/.env`, ganti `ganti_password` dengan password PostgreSQL, dan isi
-`JWT_SECRET` dengan teks acak.
+`JWT_SECRET` dengan teks acak minimal 32 karakter.
 Isi `web/.env` sudah cocok kalau backend memakai port 4000. Aplikasi HP tidak
 butuh `.env`.
 
@@ -257,6 +257,17 @@ yang sama di `biome.json`. Jalankan dari folder `backend/`, `web/`, atau `mobile
 | `bun run lint`      | Cek lint, format, dan urutan import              |
 | `bun run format`    | Rapikan format dan perbaiki yang aman diperbaiki |
 | `bun run typecheck` | Cek tipe TypeScript                              |
+
+## Paket untuk penguji
+
+```
+bash scripts/paket.sh
+```
+
+Script ini mengumpulkan kode, database, dan dokumen dari `main` ke
+`paket/pengaduan-sarana.zip`. Yang masuk hanya file yang sudah di-commit, dan script
+berhenti kalau masih ada perubahan yang belum di-commit. Cara menjalankannya untuk
+penguji ada di `BACA-DULU.txt` di dalam zip. Di Windows, jalankan lewat Git Bash.
 
 ## Pull request
 

@@ -64,4 +64,6 @@ CATATAN
 - Kategori yang terisi sendiri dari foto butuh server tebakan. Tanpa server itu, siswa
   memilih kategorinya sendiri.
 - Cara menjalankan server tebakan, aplikasi HP, dan test ada di 1-kode-program/README.md.
-  Di paket ini, folder docs/ yang disebut di sana adalah 3-dokumentasi/.
+  Kalau ada langkah yang gagal, lihat bagian "Kalau bermasalah" di file yang sama.
+- Folder docs/ yang disebut di dokumen adalah 3-dokumentasi/ di paket ini, dan
+  docs/database.sql adalah 2-database/database.sql.
