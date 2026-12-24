@@ -32,9 +32,13 @@ Detail tiap perbaikan bisa dilihat dengan `git show <commit>`.
 | 23  | Potongan huruf di samping gambar HP                     | Web     | Pemeriksaan akhir         | `11d5404`            |
 | 24  | Denah halaman depan terpotong di layar laptop           | Web     | Dipakai di laptop         | `d2eea5e`            |
 | 25  | Judul halaman depan hilang di atas denah                | Web     | Dipakai di laptop         | `dd72fe2`            |
+| 26  | Barang yang berbeda dianggap gambar kembar              | ML      | Melihat pasangan gambar   | `3b62556`            |
+| 27  | Batas ragu selalu 0                                     | ML      | Memeriksa hasil latihan   | `6da76d1`, `913c9f7` |
+| 28  | Model gagal diekspor                                    | ML      | Menjalankan pertama kali  | `0ab3904`            |
+| 29  | Keterangan tebakan terpotong di tengah kalimat          | Web     | Tangkapan layar           | `48dfa6f`            |
 
-Bug nomor 1, 3, 5, 11 sampai 15, dan 18 sampai 22 diperbaiki sebelum kodenya
-di-commit, jadi commit yang ditulis sudah berisi versi yang benar.
+Bug nomor 1, 3, 5, 11 sampai 15, 18 sampai 22, dan 26 sampai 29 diperbaiki sebelum
+kodenya di-commit, jadi commit yang ditulis sudah berisi versi yang benar.
 
 ## 1. `bun test` tidak selesai
 
@@ -264,3 +268,39 @@ di-commit, jadi commit yang ditulis sudah berisi versi yang benar.
   panjang pasti menabraknya saat digulir.
 - **Solusi:** ruangan di denah sekarang mulai di sebelah kanan baris judul
   terpanjang. Denahnya ditaruh di tengah layar, jadi bisa sedikit lebih besar.
+
+## 26. Barang yang berbeda dianggap gambar kembar
+
+- **Gejala:** saat dataset disusun, foto proyektor dan foto bohlam dianggap kembar,
+  jadi salah satunya dibuang.
+- **Sebab:** sidik gambarnya hanya mencatat apakah satu titik lebih terang dari titik
+  di sebelahnya. Foto produk dengan latar putih hampir tidak punya perbedaan itu, jadi
+  sidiknya mirip semua.
+- **Solusi:** sidiknya diganti dengan gambar abu-abu 16 x 16, lalu dihitung
+  korelasinya. Batas 0,93 dipilih setelah pasangan gambarnya dilihat sendiri.
+
+## 27. Batas ragu selalu 0
+
+- **Gejala:** batas ragu yang dipilih script bernilai 0, jadi foto apa pun pasti dapat
+  tebakan, termasuk foto monitor.
+- **Sebab:** batasnya dicari dari data validasi yang hanya berisi empat kelas, dan
+  hampir semuanya ditebak benar. Target 95% benar sudah tercapai tanpa batas.
+- **Solusi:** data validasi ditambah foto benda lain, dan tebakan apa pun untuk foto
+  itu dihitung salah. Batasnya menjadi 0,94.
+
+## 28. Model gagal diekspor
+
+- **Gejala:** `ekspor.py` berhenti dengan pesan bahwa modelnya belum pernah dipanggil.
+- **Sebab:** model yang baru dibuka dari file belum pernah menerima gambar, sedangkan
+  ekspor membutuhkan bentuk masukannya.
+- **Solusi:** tebakan model Keras untuk data uji dihitung dulu, baru modelnya diekspor.
+  Hitungan itu memang dibutuhkan untuk membandingkan hasilnya.
+
+## 29. Keterangan tebakan terpotong di tengah kalimat
+
+- **Gejala:** di layar 360px, "Salah? Pilih yang benar." untuk Meja/Kursi terpotong,
+  dan kata "benar." sendirian di baris kedua.
+- **Sebab:** judul dan keterangannya satu baris teks, jadi patah di mana saja saat
+  tempatnya habis.
+- **Solusi:** keterangannya diberi `inline-block`, jadi pindah ke baris kedua dalam
+  keadaan utuh.
