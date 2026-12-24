@@ -2,6 +2,7 @@ import { app } from "../src/app";
 import { sql } from "../src/db/client";
 import { buatToken, type Role } from "../src/lib/token";
 import { NAMA_COOKIE } from "../src/middleware/wajib-login";
+import { tambahPerangkat } from "../src/modules/perangkat/perangkat.service";
 
 // Tabel yang menunjuk ke tabel lain ditulis lebih dulu, supaya bisa dihapus berurutan.
 const TABEL_DATA = [
@@ -63,6 +64,12 @@ export async function isiRuanganTes(): Promise<void> {
 /** Membuat header Cookie untuk pengguna yang sudah login. */
 export async function cookieLogin(role: Role, id: string): Promise<string> {
   return `${NAMA_COOKIE}=${await buatToken({ role, id })}`;
+}
+
+/** Memasang panel di sebuah ruangan. Input: id ruangan. Output: header berisi kunci alatnya. */
+export async function pasangPanel(idRuangan: number): Promise<{ "X-Kunci-Alat": string }> {
+  const { kunci } = await tambahPerangkat(idRuangan);
+  return { "X-Kunci-Alat": kunci };
 }
 
 type Opsi = {

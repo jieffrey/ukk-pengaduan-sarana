@@ -5,8 +5,8 @@ import { cariKategori } from "./tebakan.repository";
 
 const BATAS_WAKTU = 5000;
 
-// Kelas yang dikenali model dan nama kategorinya di database.
-const NAMA_KATEGORI: Record<string, string> = {
+/** Kelas yang dikenali model dan nama kategorinya di database. Dipakai juga oleh tombol di panel. */
+export const NAMA_KATEGORI: Record<string, string> = {
   ac: "AC",
   lampu: "Lampu",
   meja_kursi: "Meja/Kursi",
