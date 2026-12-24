@@ -22,6 +22,7 @@ export function Layar({ segarkan, kaki, children }: Props) {
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-permukaan">
       <ScrollView
         className="flex-1"
+        showsVerticalScrollIndicator={false}
         contentContainerClassName="mx-auto w-full max-w-[560px] grow gap-[18px] px-[18px]"
         contentContainerStyle={{
           paddingTop: tepi.top + JARAK_ATAS,
