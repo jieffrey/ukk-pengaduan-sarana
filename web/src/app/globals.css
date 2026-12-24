@@ -39,6 +39,16 @@
   --color-selesai-teks: #04603f;
   --color-bahaya: #dc2626;
 
+  /* Denah. Muka atas balok memakai warna status di atas, muka depan dan sampingnya lebih gelap. */
+  --color-denah-garis: #b7c8d8;
+  --color-lapangan: #cfe9d8;
+  --color-aman-depan: #dce7f2;
+  --color-aman-samping: #cbd9e7;
+  --color-menunggu-depan: #e0951a;
+  --color-menunggu-samping: #bf7c0e;
+  --color-proses-depan: #0d479f;
+  --color-proses-samping: #0a3880;
+
   /* md untuk tombol dan isian, lg untuk kotak kecil, xl untuk kartu */
   --radius-md: 8px;
   --radius-lg: 12px;
@@ -48,6 +58,14 @@
   --shadow-segmen: 0 1px 3px rgb(27 26 58 / 0.14);
   --shadow-lembar: 0 -10px 30px rgb(27 26 58 / 0.08);
   --shadow-pil: 0 8px 28px rgb(27 26 58 / 0.16);
+
+  /* Ruangan yang baru dipilih di denah terangkat. */
+  --animate-naik: naik 200ms ease-out;
+  @keyframes naik {
+    from {
+      transform: translateY(8px);
+    }
+  }
 }
 
 /* Nama warna yang dipakai komponen shadcn/ui di components/ui. Isinya menunjuk ke warna di atas. */
