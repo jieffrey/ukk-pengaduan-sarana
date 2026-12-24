@@ -8,3 +8,5 @@ dataset/
 
 # Model hasil latihan. Yang dipakai server adalah model/kategori.onnx.
 *.keras
+# Model pertama, hanya untuk dibandingkan dengan yang baru.
+model/kategori-lama.json
