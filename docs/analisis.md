@@ -11,73 +11,134 @@ menyimpan histori penanganannya.
 
 ## Pengguna
 
-| Role  | Siapa                           | Perangkat utama | Login dengan          |
-| ----- | ------------------------------- | --------------- | --------------------- |
-| Siswa | Siswa yang terdaftar di sekolah | HP              | NIS dan password      |
-| Admin | Petugas sarana dan prasarana    | Laptop          | Username dan password |
+| Role  | Siapa                           | Aplikasi                         | Login dengan          |
+| ----- | ------------------------------- | -------------------------------- | --------------------- |
+| Siswa | Siswa yang terdaftar di sekolah | Aplikasi HP, atau web di HP      | NIS dan password      |
+| Admin | Petugas sarana dan prasarana    | Web di laptop, tetap jalan di HP | Username dan password |
 
 Tidak ada pendaftaran mandiri. Akun siswa dibuat oleh admin.
+
+Web siswa punya fitur yang sama dengan aplikasi HP. Gunanya sebagai cadangan
+kalau aplikasi HP tidak bisa dipakai.
 
 ## Kebutuhan fungsional
 
 ### Siswa
 
-| Kode | Kebutuhan                                                            |
-| ---- | -------------------------------------------------------------------- |
-| S1   | Login memakai NIS dan logout                                         |
-| S2   | Mengirim aspirasi: kategori, lokasi, keterangan, dan foto (opsional) |
-| S3   | Melihat status penyelesaian tiap aspirasi miliknya                   |
-| S4   | Melihat histori aspirasi yang pernah dikirim                         |
-| S5   | Melihat umpan balik dari admin                                       |
-| S6   | Melihat progres perbaikan beserta tanggal dan catatannya             |
+| Kode | Kebutuhan                                                                                   |
+| ---- | ------------------------------------------------------------------------------------------- |
+| S1   | Login memakai NIS dan logout                                                                |
+| S2   | Mengirim aspirasi: ruangan dari denah, kategori, keterangan, dan foto (opsional)            |
+| S3   | Melihat status penyelesaian tiap aspirasi miliknya                                          |
+| S4   | Melihat histori aspirasi yang pernah dikirim                                                |
+| S5   | Melihat umpan balik dari admin                                                              |
+| S6   | Melihat progres perbaikan beserta tanggal dan catatannya                                    |
+| S7   | Melihat denah sekolah: ruangan mana yang sedang bermasalah                                  |
+| S8   | Ikut mendukung aspirasi siswa lain lewat tombol "Saya juga", supaya tidak ada laporan dobel |
+| S9   | Menilai hasil perbaikan: "Sudah beres" atau "Masih rusak"                                   |
+| S10  | Menerima kabar perubahan pada aspirasi miliknya dan yang dia dukung                         |
 
 ### Admin
 
-| Kode | Kebutuhan                                                                    |
-| ---- | ---------------------------------------------------------------------------- |
-| A1   | Login memakai username dan logout                                            |
-| A2   | Melihat semua aspirasi, disaring per tanggal, bulan, siswa, kategori, status |
-| A3   | Mengubah status penyelesaian                                                 |
-| A4   | Mengisi umpan balik                                                          |
-| A5   | Menambah catatan progres tanpa mengubah status                               |
-| A6   | Melihat histori tiap aspirasi                                                |
-| A7   | Mengelola data kategori dan siswa                                            |
-| A8   | Melihat ringkasan laporan bulan berjalan                                     |
+| Kode | Kebutuhan                                                                             |
+| ---- | ------------------------------------------------------------------------------------- |
+| A1   | Login memakai username dan logout                                                     |
+| A2   | Melihat semua aspirasi, disaring per tanggal, bulan, siswa, kategori, ruangan, status |
+| A3   | Mengubah status penyelesaian                                                          |
+| A4   | Mengisi umpan balik                                                                   |
+| A5   | Menambah catatan progres tanpa mengubah status                                        |
+| A6   | Melihat histori tiap aspirasi                                                         |
+| A7   | Mengelola data kategori dan siswa                                                     |
+| A8   | Melihat dashboard: jumlah, tren per bulan, kategori, dan ruangan yang sering rusak    |
+| A9   | Melihat denah sekolah dan menangani laporan langsung dari denah                       |
+| A10  | Mengelola gedung dan ruangan, termasuk letaknya di denah                              |
+| A11  | Mencetak laporan bulanan dan mengunduh daftar aspirasi sebagai CSV                    |
 
 ## Kebutuhan nonfungsional
 
-- Berjalan di localhost tanpa internet setelah dependency terpasang.
-- Password disimpan dalam bentuk hash, tidak pernah dikirim balik ke browser.
+- Berjalan di jaringan lokal tanpa internet setelah dependency terpasang.
+- Password disimpan dalam bentuk hash, tidak pernah dikirim balik ke pengguna.
 - Hak akses diperiksa di backend, bukan cuma disembunyikan di tampilan.
+- Identitas pelapor tidak pernah dikirim ke siswa lain, termasuk di JSON.
 - Halaman siswa nyaman dipakai di layar 360px.
 - Pencarian aspirasi memakai index database.
+- Halaman admin memperbarui datanya sendiri kalau ada laporan baru.
 
 ## Aturan bisnis
 
+### Mengirim aspirasi
+
 1. Aspirasi baru selalu berstatus **Menunggu**.
-2. Status hanya bergerak maju: Menunggu, Proses, Selesai. Admin boleh langsung
+2. Aspirasi baru **wajib memilih ruangan** dari denah. Lorong tidak bisa
+   dilaporkan. Server menulis `lokasi` dari data ruangan, contoh
+   `Ruang 4, Gedung 1 lantai 1`.
+3. `lokasi` tidak ikut berubah kalau nama ruangan diganti, karena itu catatan
+   saat laporan dikirim. Aspirasi lama yang belum punya ruangan tampil dari
+   `lokasi`.
+4. Foto berformat JPG, PNG, atau WebP, maksimal 8 MB.
+5. Aspirasi yang sudah terkirim tidak bisa diedit atau dihapus siswa.
+
+### Menangani aspirasi
+
+6. Admin hanya bisa memajukan status: Menunggu, Proses, Selesai. Boleh langsung
    dari Menunggu ke Selesai untuk perbaikan yang cepat.
-3. Umpan balik **wajib** diisi saat status diubah ke Selesai, dan opsional saat
+7. Umpan balik **wajib** diisi saat status diubah ke Selesai, dan opsional saat
    diubah ke Proses.
-4. Aspirasi yang sudah Selesai tidak bisa diubah atau ditambah catatan lagi.
-   Kalau kerusakan terjadi lagi, siswa mengirim aspirasi baru.
-5. Setiap perubahan status dan catatan progres tersimpan di histori bersama
+8. Admin tidak bisa mengubah atau menambah catatan di aspirasi yang sudah
+   Selesai.
+9. Setiap perubahan status dan catatan progres tersimpan di histori bersama
    waktu dan nama adminnya.
-6. Siswa hanya bisa melihat aspirasi dan foto miliknya sendiri.
-7. Aspirasi yang sudah terkirim tidak bisa diedit atau dihapus siswa.
-8. Foto berformat JPG, PNG, atau WebP, maksimal 8 MB.
-9. Kategori dan siswa yang masih dipakai aspirasi tidak bisa dihapus.
-10. Batas hari dan bulan mengikuti zona waktu Asia/Jakarta (WIB).
+
+Di database nilainya `Proses`, di tampilan tertulis **Diproses**.
+
+### Penilaian
+
+10. Setelah Selesai, pemilik aspirasi memilih satu:
+    - **Sudah beres**: waktunya dicatat, dan aspirasi terkunci selamanya.
+    - **Masih rusak**, dengan alasan yang wajib diisi: status kembali ke
+      Menunggu. Alasannya masuk histori tanpa nama admin, dan umpan balik yang
+      lama tetap ada di histori.
+11. "Masih rusak" adalah satu-satunya jalan status mundur.
+
+### Saya juga
+
+12. Siswa bisa mendukung aspirasi siswa lain yang masih Menunggu atau Proses,
+    satu kali per aspirasi, dan bisa membatalkannya.
+13. Pemilik tidak bisa mendukung aspirasinya sendiri. Aspirasi yang sudah Selesai
+    tidak bisa didukung lagi.
+14. Siswa lain hanya melihat ruangan, kategori, keterangan, status, dan jumlah
+    dukungan. Nama, NIS, kelas, foto, umpan balik, dan histori hanya untuk
+    pemilik dan admin.
+
+### Kabar
+
+15. Kabar diambil dari histori yang dibuat admin, untuk aspirasi milik siswa itu
+    dan yang dia dukung.
+16. Untuk aspirasi yang didukung, siswa hanya menerima perubahan status sejak dia
+    ikut mendukung, bukan catatannya.
+17. Kabar dianggap belum dibaca kalau lebih baru dari terakhir kali siswa membuka
+    halaman Kabar.
+
+### Data master
+
+18. Kategori, siswa, dan ruangan yang sudah dipakai aspirasi tidak bisa dihapus.
+    Namanya tetap boleh diganti.
+19. Nama ruangan tidak boleh dobel dalam satu gedung.
+20. Batas hari dan bulan mengikuti zona waktu Asia/Jakarta (WIB).
 
 ## Metode pengembangan
 
-Memakai **Waterfall**. Kebutuhannya sudah ditentukan soal dan tidak berubah di
-tengah jalan, dan pengerjanya satu orang, jadi tahap yang berurutan cukup.
+Memakai **Waterfall**. Kebutuhannya sudah ditentukan di awal, dan pengerjanya
+satu orang, jadi tahap yang berurutan cukup.
 
 | Tahap        | Kegiatan                                            | Hasil                                                   |
 | ------------ | --------------------------------------------------- | ------------------------------------------------------- |
 | Analisis     | Menentukan role, kebutuhan, dan aturan bisnis       | `docs/analisis.md`                                      |
 | Desain       | Merancang database, alur program, API, dan tampilan | `docs/erd.md`, `flowchart.md`, `api.md`, `wireframe.md` |
-| Implementasi | Membuat database, backend, lalu web                 | Kode di `backend/` dan `web/`                           |
-| Pengujian    | Test otomatis backend dan uji alur di browser       | `docs/pengujian.md`, `docs/debugging.md`                |
+| Implementasi | Membuat database, backend, web, lalu aplikasi HP    | Kode di `backend/`, `web/`, dan `mobile/`               |
+| Pengujian    | Test otomatis backend dan uji alur tiap aplikasi    | `docs/pengujian.md`, `docs/debugging.md`                |
 | Pemeliharaan | Memperbaiki bug yang ditemukan saat pengujian       | Commit perbaikan                                        |
+
+Tahapan ini dijalankan dua kali. Putaran pertama menghasilkan versi 1.0 dengan
+semua fitur yang diminta soal. Putaran kedua menambah denah, "Saya juga",
+penilaian, kabar, dan aplikasi HP, dimulai lagi dari analisis.
