@@ -50,7 +50,7 @@ sed -i -E \
   -e 's#\]\(evaluasi\.md#](../4-laporan-evaluasi/evaluasi.md#g' \
   "$DOKUMEN"/*.md
 sed -i -E \
-  -e 's#\]\(\.\./ml/#](../1-kode-program/ml/#g' \
+  -e 's#\]\(\.\./(ml|iot)/#](../1-kode-program/\1/#g' \
   -e 's#\]\(([a-z]+\.md)#](../3-dokumentasi/\1#g' \
   "$ISI/4-laporan-evaluasi/evaluasi.md"
 sed -i 's#](\.\./docs/#](../../3-dokumentasi/#g' "$KODE/ml/README.md"

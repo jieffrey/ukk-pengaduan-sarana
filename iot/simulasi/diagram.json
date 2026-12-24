@@ -1,0 +1,481 @@
+{
+  "version": 1,
+  "author": "jieffrey",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 110,
+      "left": 420,
+      "attrs": {}
+    },
+    {
+      "type": "board-mfrc522",
+      "id": "kartu",
+      "top": 60,
+      "left": 640,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "tombol-ac",
+      "top": 20,
+      "left": 0,
+      "attrs": {
+        "color": "blue",
+        "label": "AC"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led-ac",
+      "top": 0,
+      "left": 100,
+      "attrs": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r-ac",
+      "top": 36.4,
+      "left": 160,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "tombol-lampu",
+      "top": 120,
+      "left": 0,
+      "attrs": {
+        "color": "blue",
+        "label": "Lampu"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led-lampu",
+      "top": 100,
+      "left": 100,
+      "attrs": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r-lampu",
+      "top": 136.4,
+      "left": 160,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "tombol-proyektor",
+      "top": 220,
+      "left": 0,
+      "attrs": {
+        "color": "blue",
+        "label": "Proyektor"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led-proyektor",
+      "top": 200,
+      "left": 100,
+      "attrs": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r-proyektor",
+      "top": 236.4,
+      "left": 160,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "tombol-meja",
+      "top": 320,
+      "left": 0,
+      "attrs": {
+        "color": "blue",
+        "label": "Meja/Kursi"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led-meja",
+      "top": 300,
+      "left": 100,
+      "attrs": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r-meja",
+      "top": 336.4,
+      "left": 160,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led-hijau",
+      "top": 288,
+      "left": 690,
+      "attrs": {
+        "color": "limegreen",
+        "label": "Kartu dikenal",
+        "flip": "1"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r-hijau",
+      "top": 324.4,
+      "left": 600,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led-merah",
+      "top": 378,
+      "left": 690,
+      "attrs": {
+        "color": "red",
+        "label": "Ditolak",
+        "flip": "1"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r-merah",
+      "top": 414.4,
+      "left": 600,
+      "attrs": {
+        "value": "220"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "tombol-ac:1.r",
+      "esp:D32",
+      "#c2410c",
+      [
+        "v-41",
+        "h233",
+        "v190.2"
+      ]
+    ],
+    [
+      "tombol-ac:2.r",
+      "esp:GND.2",
+      "black",
+      [
+        "v4",
+        "h173",
+        "v203"
+      ]
+    ],
+    [
+      "led-ac:A",
+      "r-ac:1",
+      "gold",
+      []
+    ],
+    [
+      "r-ac:2",
+      "esp:D27",
+      "gold",
+      [
+        "h121.2",
+        "v178.8"
+      ]
+    ],
+    [
+      "led-ac:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v14",
+        "h125",
+        "v203"
+      ]
+    ],
+    [
+      "tombol-lampu:1.r",
+      "esp:D33",
+      "#1d4ed8",
+      [
+        "v-41",
+        "h223",
+        "v99.7"
+      ]
+    ],
+    [
+      "tombol-lampu:2.r",
+      "esp:GND.2",
+      "black",
+      [
+        "v4",
+        "h173",
+        "v103"
+      ]
+    ],
+    [
+      "led-lampu:A",
+      "r-lampu:1",
+      "gold",
+      []
+    ],
+    [
+      "r-lampu:2",
+      "esp:D14",
+      "gold",
+      [
+        "h111.2",
+        "v88"
+      ]
+    ],
+    [
+      "led-lampu:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v14",
+        "h125",
+        "v103"
+      ]
+    ],
+    [
+      "tombol-proyektor:1.r",
+      "esp:D25",
+      "#7e22ce",
+      [
+        "v-41",
+        "h213",
+        "v9.3"
+      ]
+    ],
+    [
+      "tombol-proyektor:2.r",
+      "esp:GND.2",
+      "black",
+      [
+        "v4",
+        "h173",
+        "v3"
+      ]
+    ],
+    [
+      "led-proyektor:A",
+      "r-proyektor:1",
+      "gold",
+      []
+    ],
+    [
+      "r-proyektor:2",
+      "esp:D13",
+      "gold",
+      [
+        "h101.2",
+        "v7.5"
+      ]
+    ],
+    [
+      "led-proyektor:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v14",
+        "h125",
+        "v3"
+      ]
+    ],
+    [
+      "tombol-meja:1.r",
+      "esp:D26",
+      "#15803d",
+      [
+        "v-41",
+        "h203",
+        "v-81"
+      ]
+    ],
+    [
+      "tombol-meja:2.r",
+      "esp:GND.2",
+      "black",
+      [
+        "v4",
+        "h173",
+        "v-97"
+      ]
+    ],
+    [
+      "led-meja:A",
+      "r-meja:1",
+      "gold",
+      []
+    ],
+    [
+      "r-meja:2",
+      "esp:D4",
+      "gold",
+      [
+        "h321.2",
+        "v-112"
+      ]
+    ],
+    [
+      "led-meja:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v14",
+        "h125",
+        "v-97"
+      ]
+    ],
+    [
+      "esp:RX2",
+      "r-hijau:1",
+      "limegreen",
+      [
+        "h38.7",
+        "v109.2"
+      ]
+    ],
+    [
+      "r-hijau:2",
+      "led-hijau:A",
+      "limegreen",
+      []
+    ],
+    [
+      "led-hijau:C",
+      "esp:GND.1",
+      "black",
+      [
+        "v14",
+        "h-140",
+        "v-85"
+      ]
+    ],
+    [
+      "esp:TX2",
+      "r-merah:1",
+      "red",
+      [
+        "h28.7",
+        "v209"
+      ]
+    ],
+    [
+      "r-merah:2",
+      "led-merah:A",
+      "red",
+      []
+    ],
+    [
+      "led-merah:C",
+      "esp:GND.1",
+      "black",
+      [
+        "v14",
+        "h-140",
+        "v-175"
+      ]
+    ],
+    [
+      "kartu:SDA",
+      "esp:D21",
+      "green",
+      [
+        "h-56.1",
+        "v71.9"
+      ]
+    ],
+    [
+      "kartu:SCK",
+      "esp:D18",
+      "orange",
+      [
+        "h-40.1",
+        "v81.1"
+      ]
+    ],
+    [
+      "kartu:MOSI",
+      "esp:D23",
+      "blue",
+      [
+        "h-66.1",
+        "v13.8"
+      ]
+    ],
+    [
+      "kartu:MISO",
+      "esp:D19",
+      "purple",
+      [
+        "h-48.1",
+        "v52.4"
+      ]
+    ],
+    [
+      "kartu:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "h-24.1",
+        "v110"
+      ]
+    ],
+    [
+      "kartu:RST",
+      "esp:D22",
+      "gray",
+      [
+        "h-32.1",
+        "v-14.6"
+      ]
+    ],
+    [
+      "kartu:3.3V",
+      "esp:3V3",
+      "red",
+      [
+        "h-16.1",
+        "v100.3"
+      ]
+    ],
+    [
+      "esp:TX0",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX0",
+      "$serialMonitor:TX",
+      "",
+      []
+    ]
+  ],
+  "dependencies": {}
+}
