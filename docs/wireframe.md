@@ -195,11 +195,27 @@ HP, Kabar dibuka dari lonceng di Beranda.
 | ----------------------------------------- | -------------------------------------------- |
 | ![Lapor kerusakan](desain/7-hp-lapor.png) | ![Progres aspirasi](desain/8-hp-progres.png) |
 
-Dua hal di gambar yang sengaja dibuat berbeda di aplikasi:
+Satu hal di gambar yang sengaja dibuat berbeda di aplikasi: label Diproses selalu
+biru. Di gambar Beranda warnanya kuning.
 
-- Label Diproses selalu biru. Di gambar Beranda warnanya kuning.
-- Judul "Dari fotonya, ini AC" di Lapor diganti "Apa yang rusak?", dan siswa
-  memilih kategori sendiri. Tebakan dari foto menunggu fase machine learning.
+### Judul kategori di Lapor
+
+Judul di atas pilihan kategori mengikuti keadaan tebakannya:
+
+| Keadaan                            | Judul                 | Keterangan               | Kategori       |
+| ---------------------------------- | --------------------- | ------------------------ | -------------- |
+| Belum ada foto                     | Apa yang rusak?       | -                        | Belum terpilih |
+| Menunggu tebakan                   | Apa yang rusak?       | Mengenali foto...        | Belum terpilih |
+| Ada tebakan                        | Dari fotonya, ini AC. | Salah? Pilih yang benar. | AC terpilih    |
+| Tebakannya diganti siswa           | Apa yang rusak?       | -                        | Pilihan siswa  |
+| Ragu, server ML mati, terlalu lama | Apa yang rusak?       | -                        | Belum terpilih |
+| Siswa memilih sebelum tebakan jadi | Apa yang rusak?       | -                        | Pilihan siswa  |
+
+- Judul dan keterangannya ada di satu baris, jadi kotak kategori tidak bergeser
+  saat tulisannya berganti.
+- Kalau fotonya dihapus atau diganti, tebakan yang lama dibatalkan. Pilihan yang
+  dibuat siswa tidak ikut hilang.
+- Tombol "Kirim laporan" tidak menunggu tebakan.
 
 ### Kabar
 
