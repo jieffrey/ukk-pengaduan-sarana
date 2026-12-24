@@ -1,18 +1,18 @@
 # API
 
 Base URL: `http://localhost:4000/api/v1`. Dari browser, alamat yang sama bisa
-dipanggil lewat `http://localhost:3000/api/v1`.
+dipanggil lewat `http://localhost:3000/api/v1`. Aplikasi HP memanggil port 4000 di
+alamat IP laptop.
 
 ## Aturan umum
 
-- Body dan response berupa JSON, kecuali kirim aspirasi (`multipart/form-data`)
-  dan foto (gambar).
-- Login menghasilkan cookie `token` yang httpOnly. Cookie ini dikirim otomatis
-  oleh browser, dan berlaku 8 jam.
+- Body dan response berupa JSON, kecuali kirim aspirasi (`multipart/form-data`),
+  foto (gambar), dan unduhan daftar (CSV).
 - Response sukses dibungkus `data`. Daftar yang dibagi per halaman juga membawa
   `meta`.
 - Response gagal berbentuk `{ "message": "..." }`.
-- Waktu dikirim dalam format ISO 8601 UTC. Filter tanggal dan bulan memakai WIB.
+- Waktu dikirim dalam format ISO 8601 UTC. Filter tanggal dan bulan, dan hitungan
+  hari, memakai WIB.
 
 | Kode | Arti                                                                 |
 | ---- | -------------------------------------------------------------------- |
@@ -28,33 +28,60 @@ dipanggil lewat `http://localhost:3000/api/v1`.
 
 ## Daftar endpoint
 
-| Method | Path                    | Role           | Fungsi                              |
-| ------ | ----------------------- | -------------- | ----------------------------------- |
-| GET    | `/health`               | Semua          | Cek backend dan database            |
-| POST   | `/auth/login/siswa`     | Semua          | Login siswa                         |
-| POST   | `/auth/login/admin`     | Semua          | Login admin                         |
-| POST   | `/auth/logout`          | Semua          | Hapus cookie login                  |
-| GET    | `/auth/me`              | Siswa, Admin   | Data akun yang sedang login         |
-| GET    | `/kategori`             | Siswa, Admin   | Daftar kategori                     |
-| POST   | `/kategori`             | Admin          | Tambah kategori                     |
-| PUT    | `/kategori/:id`         | Admin          | Ubah kategori                       |
-| DELETE | `/kategori/:id`         | Admin          | Hapus kategori                      |
-| GET    | `/siswa`                | Admin          | Daftar siswa                        |
-| POST   | `/siswa`                | Admin          | Tambah siswa                        |
-| PUT    | `/siswa/:nis`           | Admin          | Ubah siswa                          |
-| DELETE | `/siswa/:nis`           | Admin          | Hapus siswa                         |
-| POST   | `/aspirasi`             | Siswa          | Kirim aspirasi                      |
-| GET    | `/aspirasi/saya`        | Siswa          | Daftar aspirasi milik sendiri       |
-| GET    | `/aspirasi`             | Admin          | Daftar semua aspirasi dengan filter |
-| GET    | `/aspirasi/:id`         | Pemilik, Admin | Detail aspirasi dan historinya      |
-| GET    | `/aspirasi/:id/foto`    | Pemilik, Admin | Foto aspirasi                       |
-| PATCH  | `/aspirasi/:id/status`  | Admin          | Ubah status dan isi umpan balik     |
-| POST   | `/aspirasi/:id/progres` | Admin          | Tambah catatan progres              |
-| GET    | `/dashboard`            | Admin          | Ringkasan bulan berjalan            |
+| Method | Path                      | Role           | Fungsi                                     |
+| ------ | ------------------------- | -------------- | ------------------------------------------ |
+| GET    | `/health`                 | Semua          | Cek backend dan database                   |
+| POST   | `/auth/login/siswa`       | Semua          | Login siswa                                |
+| POST   | `/auth/login/admin`       | Semua          | Login admin                                |
+| POST   | `/auth/logout`            | Semua          | Hapus cookie login                         |
+| GET    | `/auth/me`                | Siswa, Admin   | Data akun yang sedang login                |
+| GET    | `/kategori`               | Siswa, Admin   | Daftar kategori                            |
+| POST   | `/kategori`               | Admin          | Tambah kategori                            |
+| PUT    | `/kategori/:id`           | Admin          | Ubah kategori                              |
+| DELETE | `/kategori/:id`           | Admin          | Hapus kategori                             |
+| GET    | `/siswa`                  | Admin          | Daftar siswa                               |
+| POST   | `/siswa`                  | Admin          | Tambah siswa                               |
+| PUT    | `/siswa/:nis`             | Admin          | Ubah siswa                                 |
+| DELETE | `/siswa/:nis`             | Admin          | Hapus siswa                                |
+| GET    | `/ruangan`                | Siswa, Admin   | Semua gedung beserta ruangannya            |
+| GET    | `/ruangan/denah`          | Siswa, Admin   | Sama, ditambah keadaan tiap ruangan        |
+| POST   | `/ruangan/gedung`         | Admin          | Tambah gedung                              |
+| PUT    | `/ruangan/gedung/:id`     | Admin          | Ganti nama gedung                          |
+| POST   | `/ruangan`                | Admin          | Tambah satu ruangan                        |
+| POST   | `/ruangan/kelas`          | Admin          | Tambah kelas bernomor, dari nomor sampai   |
+| POST   | `/ruangan/lorong`         | Admin          | Tambah lorong                              |
+| DELETE | `/ruangan/sisi`           | Admin          | Kosongkan satu sisi                        |
+| PUT    | `/ruangan/:id`            | Admin          | Ganti nama dan label ruangan               |
+| PATCH  | `/ruangan/:id/urutan`     | Admin          | Geser ruangan satu langkah                 |
+| DELETE | `/ruangan/:id`            | Admin          | Hapus ruangan atau lorong                  |
+| POST   | `/aspirasi`               | Siswa          | Kirim aspirasi                             |
+| GET    | `/aspirasi/saya`          | Siswa          | Daftar aspirasi milik sendiri              |
+| GET    | `/aspirasi/sekitar`       | Siswa          | Aspirasi aktif siswa lain, tanpa identitas |
+| GET    | `/aspirasi`               | Admin          | Daftar semua aspirasi dengan filter        |
+| GET    | `/aspirasi/unduh`         | Admin          | Daftar yang sama sebagai file CSV          |
+| GET    | `/aspirasi/penanda`       | Admin          | Penanda perubahan untuk pembaruan otomatis |
+| GET    | `/aspirasi/:id`           | Pemilik, Admin | Detail aspirasi dan historinya             |
+| GET    | `/aspirasi/:id/foto`      | Pemilik, Admin | Foto aspirasi                              |
+| PUT    | `/aspirasi/:id/dukungan`  | Siswa          | Ikut mendukung ("Saya juga")               |
+| DELETE | `/aspirasi/:id/dukungan`  | Siswa          | Batal mendukung                            |
+| POST   | `/aspirasi/:id/penilaian` | Pemilik        | Menilai hasil perbaikan                    |
+| PATCH  | `/aspirasi/:id/status`    | Admin          | Ubah status dan isi umpan balik            |
+| POST   | `/aspirasi/:id/progres`   | Admin          | Tambah catatan progres                     |
+| GET    | `/kabar`                  | Siswa          | Kabar dari admin                           |
+| POST   | `/kabar/dibaca`           | Siswa          | Tandai semua kabar sudah dibaca            |
+| GET    | `/dashboard`              | Admin          | Ringkasan dan tren                         |
+| GET    | `/dashboard/laporan`      | Admin          | Data laporan bulanan untuk dicetak         |
 
-`:id` adalah `id_aspirasi`.
+`:id` di `/aspirasi` adalah `id_aspirasi`.
 
 ## Autentikasi
+
+Ada dua cara membawa token login:
+
+| Klien       | Cara                                   | Berlaku |
+| ----------- | -------------------------------------- | ------- |
+| Web         | Cookie `token` yang httpOnly, otomatis | 8 jam   |
+| Aplikasi HP | Header `Authorization: Bearer <token>` | 30 hari |
 
 ### POST /auth/login/siswa
 
@@ -74,6 +101,9 @@ Response 200:
   }
 }
 ```
+
+Dengan header `X-Klien: mobile`, `data` ditambah `token` dan cookie tidak dibuat.
+Aplikasi HP menyimpan token itu di penyimpanan aman milik sistem.
 
 Response 401, pesannya sama untuk akun tidak ada dan password salah:
 
@@ -179,18 +209,164 @@ tetap dipakai.
 
 Response 200: `{ "data": null }`. Siswa yang punya aspirasi dibalas 409.
 
+## Ruangan
+
+### GET /ruangan
+
+Gedung diurutkan dari yang pertama dibuat. Ruangan diurutkan lantai, sisi, lalu
+urutan. `nama` dan `label` kosong berarti lorong.
+
+```json
+{
+  "data": [
+    {
+      "id_gedung": 1,
+      "nama": "Gedung 1",
+      "ruangan": [
+        {
+          "id_ruangan": 1,
+          "lantai": 1,
+          "sisi": "atas",
+          "urutan": 1,
+          "nama": "Ruang TU",
+          "label": "TU",
+          "datar": false
+        }
+      ]
+    }
+  ]
+}
+```
+
+### GET /ruangan/denah
+
+Bentuknya sama, dan tiap ruangan ditambah tiga isian:
+
+```json
+{ "status": "Menunggu", "jumlah_aktif": 2, "hari_terlama": 40 }
+```
+
+| Isian          | Arti                                                                              |
+| -------------- | --------------------------------------------------------------------------------- |
+| `status`       | `Menunggu` kalau ada satu saja yang Menunggu, lalu `Proses`, lalu null            |
+| `jumlah_aktif` | Jumlah aspirasi yang belum Selesai                                                |
+| `hari_terlama` | Umur aspirasi aktif yang paling lama, dalam hari. Null kalau tidak ada yang aktif |
+
+### POST /ruangan/gedung dan PUT /ruangan/gedung/:id
+
+```json
+{ "nama": "Gedung 3" }
+```
+
+Response 201 (tambah) atau 200 (ganti nama) berisi `id_gedung` dan `nama`. Nama
+yang sudah dipakai dibalas 409.
+
+### POST /ruangan
+
+```json
+{
+  "id_gedung": 1,
+  "lantai": 2,
+  "sisi": "bawah",
+  "nama": "Laboratorium Bahasa",
+  "label": "Bahasa"
+}
+```
+
+| Field       | Wajib | Aturan                                                                          |
+| ----------- | ----- | ------------------------------------------------------------------------------- |
+| `id_gedung` | Ya    | Gedung yang terdaftar                                                           |
+| `lantai`    | Ya    | 1 sampai 10                                                                     |
+| `sisi`      | Ya    | `atas`, `kanan`, `bawah`, `kiri`, `tengah`, atau `luar`                         |
+| `nama`      | Ya    | Maksimal 30 karakter                                                            |
+| `label`     | Tidak | Tulisan di denah, maksimal 10 karakter. Wajib kalau nama lebih dari 10 karakter |
+| `datar`     | Tidak | true untuk tempat terbuka di sisi `luar`. Sisi `tengah` selalu datar            |
+
+Sisi `tengah` dan `luar` hanya ada di lantai 1, dan `tengah` hanya bisa diisi
+satu. Ruangan baru masuk ke urutan terakhir.
+
+Response 201 berisi ruangan yang tersimpan. Response 409 menyebut nama yang dobel:
+
+```json
+{ "message": "Lab RPL sudah ada di Gedung 1. Pakai nama lain" }
+```
+
+### POST /ruangan/kelas
+
+Menambah beberapa kelas sekaligus, maksimal 12, dalam satu transaksi.
+
+```json
+{ "id_gedung": 1, "lantai": 1, "sisi": "bawah", "dari": 28, "sampai": 29 }
+```
+
+Response 201 berisi daftar ruangan baru, bernama `Ruang 28` dan `Ruang 29`. Kalau
+satu nomor saja sudah ada, tidak ada yang disimpan:
+
+```json
+{ "message": "Ruang 28, Ruang 29 sudah ada di Gedung 1. Ganti nomornya" }
+```
+
+### POST /ruangan/lorong
+
+```json
+{ "id_gedung": 1, "lantai": 1, "sisi": "bawah" }
+```
+
+Response 201 berisi petak lorong yang baru.
+
+### PUT /ruangan/:id
+
+```json
+{ "nama": "Perpustakaan Baru", "label": "Perpus" }
+```
+
+`lokasi` di aspirasi yang sudah terkirim tidak ikut berubah.
+
+### PATCH /ruangan/:id/urutan
+
+`geser` bernilai `-1` (ke arah awal) atau `1` (ke arah akhir).
+
+```json
+{ "geser": -1 }
+```
+
+Response 200 berisi semua ruangan di sisi itu sesuai urutan baru. Ruangan yang
+sudah di ujung tidak berpindah.
+
+### DELETE /ruangan/:id
+
+Response 200: `{ "data": null }`. Urutan yang tersisa dirapikan jadi 1, 2, 3.
+
+Response 409:
+
+```json
+{
+  "message": "Ruang 4 sudah dipakai aspirasi, jadi tidak bisa dihapus. Namanya masih bisa diganti"
+}
+```
+
+### DELETE /ruangan/sisi
+
+Query `id_gedung`, `lantai`, dan `sisi`, semuanya wajib. Contoh:
+`/ruangan/sisi?id_gedung=1&lantai=1&sisi=bawah`.
+
+Response 200: `{ "data": null }`. Kalau ada ruangan yang sudah dipakai aspirasi,
+tidak ada yang dihapus dan responsenya 409.
+
 ## Aspirasi
 
 ### POST /aspirasi
 
 `multipart/form-data`:
 
-| Field         | Wajib | Aturan                             |
-| ------------- | ----- | ---------------------------------- |
-| `id_kategori` | Ya    | Kategori yang terdaftar            |
-| `lokasi`      | Ya    | Maksimal 50 karakter               |
-| `ket`         | Ya    | Maksimal 500 karakter              |
-| `foto`        | Tidak | JPG, PNG, atau WebP, maksimal 8 MB |
+| Field         | Wajib | Aturan                               |
+| ------------- | ----- | ------------------------------------ |
+| `id_kategori` | Ya    | Kategori yang terdaftar              |
+| `id_ruangan`  | Ya    | Ruangan yang terdaftar, bukan lorong |
+| `ket`         | Ya    | Maksimal 500 karakter                |
+| `foto`        | Tidak | JPG, PNG, atau WebP, maksimal 8 MB   |
+
+`lokasi` ditulis server dari data ruangan.
 
 Response 201:
 
@@ -212,6 +388,7 @@ Semua query opsional dan bisa digabung:
 | `bulan`       | `2026-12`    | Dikirim pada bulan itu               |
 | `nis`         | `0051234501` | Dikirim siswa itu                    |
 | `id_kategori` | `2`          | Berkategori itu                      |
+| `id_ruangan`  | `4`          | Terjadi di ruangan itu               |
 | `status`      | `Proses`     | `Menunggu`, `Proses`, atau `Selesai` |
 | `halaman`     | `1`          | Mulai dari 1                         |
 | `per_halaman` | `10`         | 1 sampai 100, bawaannya 10           |
@@ -228,23 +405,76 @@ Response 200, diurutkan dari yang terbaru:
       "kelas": "XII RPL 1",
       "id_kategori": 2,
       "ket_kategori": "Lampu",
-      "lokasi": "Lab RPL 1",
+      "id_ruangan": 13,
+      "nama_ruangan": "Lab RPL",
+      "label_ruangan": "Lab RPL",
+      "lokasi": "Lab RPL, Gedung 1 lantai 3",
       "ket": "Dua lampu di baris belakang mati",
       "ada_foto": false,
       "dibuat_pada": "2026-12-05T01:00:00.000Z",
       "status": "Proses",
       "feedback": "Lampu pengganti sedang dibeli",
-      "diperbarui_pada": "2026-12-06T03:00:00.000Z"
+      "diperbarui_pada": "2026-12-06T03:00:00.000Z",
+      "dinilai_beres_pada": null,
+      "jumlah_dukungan": 4
     }
   ],
   "meta": { "total": 1, "halaman": 1, "per_halaman": 10 }
 }
 ```
 
+`nama_ruangan` mengikuti nama terbaru. Tiga isian tentang ruangan bernilai null
+di aspirasi lama yang belum punya ruangan.
+
+### GET /aspirasi/sekitar
+
+Aspirasi siswa lain yang belum Selesai, dari yang paling banyak didukung. Query
+opsional: `id_ruangan`, `halaman`, `per_halaman`.
+
+```json
+{
+  "data": [
+    {
+      "id_aspirasi": 4,
+      "id_ruangan": 11,
+      "nama_ruangan": "Ruang 4",
+      "label_ruangan": "4",
+      "lokasi": "Ruang 4, Gedung 1 lantai 1",
+      "id_kategori": 1,
+      "ket_kategori": "AC",
+      "ket": "AC menyala tapi tidak dingin",
+      "status": "Menunggu",
+      "jumlah_dukungan": 3,
+      "sudah_ikut": false
+    }
+  ],
+  "meta": { "total": 1, "halaman": 1, "per_halaman": 10 }
+}
+```
+
+Nama, NIS, kelas, foto, umpan balik, dan histori pelapor tidak pernah ikut.
+
+### GET /aspirasi/unduh
+
+Query filternya sama dengan `GET /aspirasi`, tanpa pembagian halaman. Response
+200 berupa file CSV (UTF-8 dengan BOM). Isian yang diawali `=`, `+`, `-`, atau
+`@` diberi tanda kutip satu di depan, supaya Excel tidak menjalankannya sebagai
+rumus.
+
+### GET /aspirasi/penanda
+
+```json
+{ "data": { "penanda": "33-12-1766534400" } }
+```
+
+Isinya berubah kalau ada aspirasi, status, catatan, penilaian, atau dukungan
+baru. Halaman admin memeriksanya tiap 10 detik, dan memuat ulang data hanya kalau
+penandanya berbeda.
+
 ### GET /aspirasi/:id
 
-Satu data seperti di atas, ditambah `histori` yang diurutkan dari yang paling
-lama:
+Satu data seperti di `GET /aspirasi`, ditambah `histori` yang diurutkan dari yang
+paling lama. `nama_admin` kosong untuk baris dari siswa:
 
 ```json
 {
@@ -275,6 +505,38 @@ lama:
 
 Response 200 berupa gambar. Aspirasi tanpa foto dibalas 404.
 
+### PUT dan DELETE /aspirasi/:id/dukungan
+
+Tanpa body. Aman diulang: hasil akhirnya sama walaupun dikirim dua kali.
+
+```json
+{
+  "data": { "id_aspirasi": 4, "jumlah_dukungan": 4, "sudah_ikut": true }
+}
+```
+
+Response 409 kalau aspirasinya milik sendiri atau sudah Selesai.
+
+### POST /aspirasi/:id/penilaian
+
+```json
+{ "beres": false, "alasan": "Kerannya menetes lagi" }
+```
+
+`alasan` wajib kalau `beres` bernilai false, maksimal 500 karakter. Response 200:
+
+```json
+{
+  "data": {
+    "id_aspirasi": 6,
+    "status": "Menunggu",
+    "dinilai_beres_pada": null
+  }
+}
+```
+
+Response 409 kalau aspirasi belum Selesai atau sudah dinilai beres.
+
 ### PATCH /aspirasi/:id/status
 
 ```json
@@ -304,32 +566,97 @@ Response 409 kalau status tidak bergerak maju, atau aspirasi sudah Selesai.
 
 Response 201 berisi baris histori yang baru. Status aspirasi tidak berubah.
 
+## Kabar
+
+### GET /kabar
+
+30 kabar terbaru. `milik_sendiri` bernilai false untuk aspirasi yang didukung, dan
+`catatan`-nya selalu null.
+
+```json
+{
+  "data": [
+    {
+      "id_histori": 31,
+      "id_aspirasi": 12,
+      "milik_sendiri": true,
+      "ket_kategori": "Lampu",
+      "nama_ruangan": "Lab RPL",
+      "label_ruangan": "Lab RPL",
+      "lokasi": "Lab RPL, Gedung 1 lantai 3",
+      "status": "Proses",
+      "status_berubah": true,
+      "catatan": "Lampu pengganti sedang dibeli",
+      "dibuat_pada": "2026-12-06T03:00:00.000Z",
+      "belum_dibaca": true
+    }
+  ],
+  "meta": { "belum_dibaca": 1 }
+}
+```
+
+`status_berubah` bernilai false untuk catatan progres. `meta.belum_dibaca`
+menghitung semua kabar, bukan hanya yang ada di `data`.
+
+### POST /kabar/dibaca
+
+Response 200: `{ "data": null }`
+
 ## Dashboard
 
 ### GET /dashboard
 
-`per_status` dan `per_kategori` menghitung aspirasi yang dikirim bulan ini.
-`menunggu_terlama` berisi paling banyak lima aspirasi, dari bulan apa pun.
+Query `bulan_terakhir` bernilai `3` atau `6` (bawaan). Dipakai untuk `per_bulan`,
+`per_kategori`, dan `ruangan_tersering`, termasuk bulan berjalan.
 
 ```json
 {
   "data": {
     "bulan": "2026-12",
-    "per_status": [
-      { "status": "Menunggu", "jumlah": 3 },
-      { "status": "Proses", "jumlah": 2 },
-      { "status": "Selesai", "jumlah": 3 }
+    "menunggu": 5,
+    "proses": 3,
+    "menunggu_terlama": {
+      "id_aspirasi": 4,
+      "nama_ruangan": "Ruang 4",
+      "lokasi": "Ruang 4, Gedung 1 lantai 1",
+      "hari": 40
+    },
+    "selesai_minggu_ini": 1,
+    "masuk_bulan_ini": 32,
+    "selesai_bulan_ini": 24,
+    "rata_rata_hari": { "bulan_ini": 4.2, "bulan_lalu": 5.3 },
+    "per_bulan": [{ "bulan": "2026-07", "masuk": 14, "selesai": 12 }],
+    "per_kategori": [{ "id_kategori": 1, "ket_kategori": "AC", "jumlah": 12 }],
+    "ruangan_tersering": [
+      { "id_ruangan": 11, "nama": "Ruang 4", "jumlah": 11 }
     ],
-    "per_kategori": [{ "id_kategori": 1, "ket_kategori": "AC", "jumlah": 2 }],
-    "menunggu_terlama": [
-      {
-        "id_aspirasi": 4,
-        "lokasi": "Kelas XI TKJ 1",
-        "ket_kategori": "AC",
-        "nama_siswa": "Bunga Lestari",
-        "dibuat_pada": "2026-11-12T02:00:00.000Z"
-      }
-    ]
+    "terbaru": []
   }
 }
 ```
+
+- `terbaru` berisi 5 aspirasi terakhir, bentuknya sama dengan `GET /aspirasi`.
+- Lama penyelesaian dihitung dari aspirasi dikirim sampai terakhir kali
+  diselesaikan. Nilainya null kalau belum ada yang selesai di bulan itu.
+- Aspirasi yang dibuka lagi karena masih rusak tidak dihitung selesai.
+
+### GET /dashboard/laporan
+
+Query `bulan` wajib, contoh `2026-12`.
+
+```json
+{
+  "data": {
+    "bulan": "2026-12",
+    "masuk": 32,
+    "selesai": 24,
+    "rata_rata_hari": 4.2,
+    "per_status": [{ "status": "Menunggu", "jumlah": 5 }],
+    "per_kategori": [{ "id_kategori": 1, "ket_kategori": "AC", "jumlah": 12 }],
+    "aspirasi": []
+  }
+}
+```
+
+`per_status`, `per_kategori`, dan `aspirasi` berisi aspirasi yang dikirim di bulan
+itu. `selesai` dan `rata_rata_hari` menghitung yang diselesaikan di bulan itu.
