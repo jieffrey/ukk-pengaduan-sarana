@@ -47,11 +47,11 @@ export default function LayoutAdmin({ children }: { children: ReactNode }) {
   return (
     <div className="text-sm lg:flex">
       <LewatiMenu />
-      <header className="sticky top-0 z-30 flex items-center gap-1 border-b bg-permukaan px-2 py-1.5 lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center gap-1 border-b bg-permukaan px-2 py-1.5 lg:hidden print:hidden">
         <MenuGeser akun={<AkunAdmin />} />
         <p className="text-lg font-bold tracking-tight">Pengaduan Sarana</p>
       </header>
-      <aside className="sticky top-0 hidden h-dvh w-58 shrink-0 flex-col gap-5.5 overflow-y-auto border-r bg-permukaan px-4 py-5.5 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-58 shrink-0 flex-col gap-5.5 overflow-y-auto border-r bg-permukaan px-4 py-5.5 lg:flex print:hidden">
         <p className="px-3 text-lg font-bold tracking-tight">Pengaduan Sarana</p>
         <Suspense fallback={<DaftarMenu />}>
           <MenuAdmin />
@@ -63,7 +63,7 @@ export default function LayoutAdmin({ children }: { children: ReactNode }) {
       <main
         id={ID_ISI}
         tabIndex={-1}
-        className="mx-auto w-full max-w-7xl min-w-0 grow space-y-5 px-4 py-5 outline-none sm:px-6 lg:px-8 lg:py-7"
+        className="mx-auto w-full max-w-7xl min-w-0 grow space-y-5 px-4 py-5 outline-none sm:px-6 lg:px-8 lg:py-7 print:p-0"
       >
         {children}
       </main>

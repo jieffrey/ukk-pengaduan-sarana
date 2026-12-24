@@ -98,3 +98,14 @@ export type Dashboard = {
   ruangan_tersering: { id_ruangan: number; nama: string; jumlah: number }[];
   terbaru: Aspirasi[];
 };
+
+/** Laporan satu bulan untuk dicetak. */
+export type Laporan = {
+  bulan: string;
+  masuk: number;
+  selesai: number;
+  rata_rata_hari: number | null;
+  per_status: { status: Status; jumlah: number }[];
+  per_kategori: JumlahKategori[];
+  aspirasi: Aspirasi[];
+};

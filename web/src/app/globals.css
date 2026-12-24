@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Aplikasi ini hanya punya tampilan terang, walaupun komputernya memakai mode gelap. */
+@custom-variant dark (&:is(.dark *));
+
 /*
  * Semua warna, radius, dan bayangan aplikasi ada di sini, supaya tidak ada kode warna di komponen.
  * Akhiran -muda dipakai sebagai latar, dan -teks sebagai tulisan di atas latar itu.
@@ -49,6 +52,13 @@
   --color-proses-depan: #0d479f;
   --color-proses-samping: #0a3880;
 
+  /* Grafik */
+  --color-chart-1: #ffb22e;
+  --color-chart-2: #1259c3;
+  --color-chart-3: #0f2f66;
+  --color-chart-4: #5fb8f0;
+  --color-chart-5: #b7c8d8;
+
   /* md untuk tombol dan isian, lg untuk kotak kecil, xl untuk kartu */
   --radius-md: 8px;
   --radius-lg: 12px;
@@ -80,8 +90,38 @@
   --color-primary: var(--color-aksi);
   --color-primary-foreground: var(--color-permukaan);
   --color-destructive: var(--color-bahaya);
+  --color-chart-label: var(--color-redup);
+  --color-chart-tooltip-background: var(--color-permukaan);
+  --color-chart-tooltip-foreground: var(--color-teks);
 
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Nama warna yang dibaca langsung oleh grafik Bklit di components/charts. */
+:root {
+  --background: var(--color-permukaan);
+  --foreground: var(--color-teks);
+  --muted-foreground: var(--color-redup);
+  --chart-1: var(--color-chart-1);
+  --chart-2: var(--color-chart-2);
+  --chart-3: var(--color-chart-3);
+  --chart-4: var(--color-chart-4);
+  --chart-5: var(--color-chart-5);
+  --chart-background: var(--color-permukaan);
+  --chart-foreground: var(--color-teks);
+  --chart-foreground-muted: var(--color-redup);
+  --chart-label: var(--color-redup);
+  --chart-grid: var(--color-garis);
+  --chart-crosshair: var(--color-garis-isian);
+  --chart-indicator-color: var(--color-teks);
+  --chart-indicator-secondary-color: var(--color-garis);
+  --chart-tooltip-background: var(--color-permukaan);
+}
+
+/* Halaman cetak laporan. */
+@page {
+  size: A4;
+  margin: 15mm;
 }
 
 @layer base {
