@@ -1,9 +1,12 @@
+import { cn } from "cn";
 import Image from "next/image";
 
+type Props = { id: number; lokasi: string; className?: string };
+
 /** Foto sebuah aspirasi. Browser mengambilnya lewat /api/v1, jadi cookie login ikut terkirim. */
-export function FotoAspirasi({ id, lokasi }: { id: number; lokasi: string }) {
+export function FotoAspirasi({ id, lokasi, className }: Props) {
   return (
-    <div className="relative h-72 rounded-md border border-garis bg-permukaan">
+    <div className={cn("relative h-72 overflow-hidden rounded-xl bg-lembut", className)}>
       <Image
         src={`/api/v1/aspirasi/${id}/foto`}
         alt={`Foto dari ${lokasi}`}
