@@ -1,4 +1,5 @@
 import { unlink } from "node:fs/promises";
+import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
 import { env } from "../../config/env";
 import { inputSalah } from "../../lib/validasi";
@@ -23,9 +24,38 @@ export function kenaliFoto(isi: Uint8Array): Ekstensi | null {
   return null;
 }
 
-/** Membuat error 413 untuk foto yang terlalu besar. Output: HTTPException untuk di-throw. */
-export function fotoTerlaluBesar(): HTTPException {
+function fotoTerlaluBesar(): HTTPException {
   return new HTTPException(413, { message: "Foto maksimal 8 MB. Pilih foto yang lebih kecil" });
+}
+
+/** Middleware yang menolak kiriman terlalu besar sebelum seluruh isinya diterima. Gagal: 413. */
+export const batasiUkuranFoto = bodyLimit({
+  // Sisa 1 MB untuk isian teks dan pembungkus multipart.
+  maxSize: UKURAN_FOTO_MAKS + 1024 * 1024,
+  onError: () => {
+    throw fotoTerlaluBesar();
+  },
+});
+
+/** Mengambil foto dari isian form. Output: file, atau null kalau tidak diisi. Gagal: 400. */
+export function bacaFoto(nilai: unknown): File | null {
+  if (nilai === undefined || nilai === "") return null;
+  if (!(nilai instanceof File)) throw inputSalah("Foto harus berupa file");
+  // Browser tetap mengirim file berukuran 0 kalau tidak ada foto yang dipilih.
+  return nilai.size === 0 ? null : nilai;
+}
+
+/**
+ * Memeriksa ukuran dan jenis foto.
+ * Input: file dari form. Output: isi foto dan ekstensinya. Gagal: 400 atau 413.
+ */
+export async function periksaFoto(file: File) {
+  if (file.size > UKURAN_FOTO_MAKS) throw fotoTerlaluBesar();
+
+  const isi = new Uint8Array(await file.arrayBuffer());
+  const ekstensi = kenaliFoto(isi);
+  if (!ekstensi) throw inputSalah("Foto harus berupa file JPG, PNG, atau WebP");
+  return { isi, ekstensi };
 }
 
 /**
@@ -33,12 +63,7 @@ export function fotoTerlaluBesar(): HTTPException {
  * Input: file dari form. Output: nama file yang tersimpan. Gagal: 400 atau 413.
  */
 export async function simpanFoto(file: File): Promise<string> {
-  if (file.size > UKURAN_FOTO_MAKS) throw fotoTerlaluBesar();
-
-  const isi = new Uint8Array(await file.arrayBuffer());
-  const ekstensi = kenaliFoto(isi);
-  if (!ekstensi) throw inputSalah("Foto harus berupa file JPG, PNG, atau WebP");
-
+  const { isi, ekstensi } = await periksaFoto(file);
   const nama = `${crypto.randomUUID()}.${ekstensi}`;
   await Bun.write(`${env.uploadDir}/${nama}`, isi);
   return nama;

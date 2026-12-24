@@ -30,6 +30,16 @@ export async function bacaJson(c: Context): Promise<Record<string, unknown>> {
 }
 
 /**
+ * Membaca body multipart, yaitu form yang bisa membawa file.
+ * Input: context Hono. Output: isi form. Gagal: 400.
+ */
+export async function bacaForm(c: Context): Promise<Record<string, unknown>> {
+  return c.req.parseBody().catch(() => {
+    throw inputSalah("Form tidak bisa dibaca. Kirim sebagai multipart/form-data");
+  });
+}
+
+/**
  * Memeriksa teks yang boleh kosong, sekaligus membuang spasi di ujungnya.
  * Input: nilai mentah, nama kolom untuk pesan, dan panjang maksimal.
  * Output: teks bersih, atau teks kosong kalau tidak diisi. Gagal: 400.

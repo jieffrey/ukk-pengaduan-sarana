@@ -1,7 +1,7 @@
 import { type Context, Hono } from "hono";
-import { bodyLimit } from "hono/body-limit";
 import {
   angkaWajib,
+  bacaForm,
   bacaHalaman,
   idDariPath,
   inputSalah,
@@ -17,19 +17,9 @@ import {
   hitungPenanda,
 } from "./aspirasi.repository";
 import { bukaFoto, kirimAspirasi, susunUnduhan } from "./aspirasi.service";
-import { fotoTerlaluBesar, UKURAN_FOTO_MAKS } from "./foto";
-
-// Sisa 1 MB untuk isian teks dan pembungkus multipart.
-const UKURAN_BODY_MAKS = UKURAN_FOTO_MAKS + 1024 * 1024;
+import { bacaFoto, batasiUkuranFoto } from "./foto";
 
 export const aspirasiRoutes = new Hono<EnvSesi>();
-
-function bacaFoto(nilai: unknown): File | null {
-  if (nilai === undefined || nilai === "") return null;
-  if (!(nilai instanceof File)) throw inputSalah("Foto harus berupa file");
-  // Browser tetap mengirim file berukuran 0 kalau tidak ada foto yang dipilih.
-  return nilai.size === 0 ? null : nilai;
-}
 
 function bacaRentang(
   nilai: string,
@@ -66,29 +56,17 @@ async function balasDaftar(c: Context, filter: FilterAspirasi) {
   return c.json({ data: baris, meta: { total, halaman, per_halaman: perHalaman } });
 }
 
-aspirasiRoutes.post(
-  "/",
-  wajibLogin("siswa"),
-  bodyLimit({
-    maxSize: UKURAN_BODY_MAKS,
-    onError: () => {
-      throw fotoTerlaluBesar();
-    },
-  }),
-  async (c) => {
-    const form = await c.req.parseBody().catch(() => {
-      throw inputSalah("Form tidak bisa dibaca. Kirim sebagai multipart/form-data");
-    });
-    const data = {
-      nis: c.get("sesi").id,
-      idKategori: angkaWajib(form.id_kategori, "Kategori"),
-      idRuangan: angkaWajib(form.id_ruangan, "Ruangan"),
-      ket: teksWajib(form.ket, "Keterangan", 500),
-    };
-    const idAspirasi = await kirimAspirasi(data, bacaFoto(form.foto));
-    return c.json({ data: { id_aspirasi: idAspirasi } }, 201);
-  },
-);
+aspirasiRoutes.post("/", wajibLogin("siswa"), batasiUkuranFoto, async (c) => {
+  const form = await bacaForm(c);
+  const data = {
+    nis: c.get("sesi").id,
+    idKategori: angkaWajib(form.id_kategori, "Kategori"),
+    idRuangan: angkaWajib(form.id_ruangan, "Ruangan"),
+    ket: teksWajib(form.ket, "Keterangan", 500),
+  };
+  const idAspirasi = await kirimAspirasi(data, bacaFoto(form.foto));
+  return c.json({ data: { id_aspirasi: idAspirasi } }, 201);
+});
 
 aspirasiRoutes.get("/", wajibLogin("admin"), (c) => balasDaftar(c, bacaFilter(c)));
 
