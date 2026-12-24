@@ -1,9 +1,10 @@
 import { formatTanggalJam } from "@/lib/format";
 import type { DetailAspirasi } from "@/lib/tipe";
 import { FotoAspirasi } from "./foto-aspirasi";
-import { JejakLengkap } from "./jejak";
+import { GarisWaktu } from "./garis-waktu";
+import { susunLangkah } from "./langkah";
 
-/** Isi laporan, umpan balik, dan jejaknya. Dipakai di halaman detail siswa dan admin. */
+/** Isi laporan, umpan balik, dan garis waktunya di halaman detail siswa. */
 export function IsiAspirasi({ aspirasi }: { aspirasi: DetailAspirasi }) {
   return (
     <div className="space-y-8">
@@ -24,7 +25,7 @@ export function IsiAspirasi({ aspirasi }: { aspirasi: DetailAspirasi }) {
 
       <section>
         <h2 className="mb-3 text-lg font-bold">Progres dan histori</h2>
-        <JejakLengkap histori={aspirasi.histori} />
+        <GarisWaktu langkah={susunLangkah(aspirasi, "Menunggu petugas")} />
       </section>
     </div>
   );
