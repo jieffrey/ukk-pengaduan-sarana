@@ -16,18 +16,6 @@ export type HistoriBaru = {
 };
 
 /**
- * Membaca status aspirasi sekaligus mengunci barisnya sampai transaksi selesai, supaya admin lain
- * yang mengubah aspirasi yang sama harus menunggu.
- * Input: transaksi dan id_aspirasi. Output: status, atau undefined kalau tidak ada.
- */
-export async function kunciStatus(tx: TransactionSql, idAspirasi: number) {
-  const [baris] = await tx<{ status: Status }[]>`
-    SELECT status FROM aspirasi WHERE id_aspirasi = ${idAspirasi} FOR UPDATE
-  `;
-  return baris?.status;
-}
-
-/**
  * Menyimpan kondisi terbaru aspirasi.
  * Input: transaksi, id_aspirasi, id_admin, status, dan umpan balik (null berarti tidak diubah).
  * Output: kondisi setelah disimpan.

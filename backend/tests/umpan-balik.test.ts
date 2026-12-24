@@ -1,15 +1,16 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { sql } from "../src/db/client";
 import { simpanAspirasi } from "../src/modules/aspirasi/aspirasi.repository";
-import { cookieLogin, denganHistoriGagal, isiAkunTes, panggil } from "./bantu";
+import { cookieLogin, denganHistoriGagal, isiAkunTes, isiRuanganTes, panggil } from "./bantu";
 
 const admin = await cookieLogin("admin", "1");
 const siswa = await cookieLogin("siswa", "0011");
 
 beforeEach(async () => {
   await isiAkunTes();
+  await isiRuanganTes();
   await sql`INSERT INTO kategori (ket_kategori) VALUES ('AC')`;
-  await simpanAspirasi({ nis: "0011", idKategori: 1, lokasi: "Lab", ket: "Rusak", foto: null });
+  await simpanAspirasi({ nis: "0011", idKategori: 1, idRuangan: 1, ket: "Rusak", foto: null });
 });
 
 const ubahStatus = (json: unknown, cookie: string | undefined = admin, id: number | string = 1) =>

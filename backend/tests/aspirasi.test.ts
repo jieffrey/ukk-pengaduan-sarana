@@ -3,7 +3,7 @@ import { readdir, rm } from "node:fs/promises";
 import { app } from "../src/app";
 import { env } from "../src/config/env";
 import { sql } from "../src/db/client";
-import { cookieLogin, denganHistoriGagal, isiAkunTes, panggil } from "./bantu";
+import { cookieLogin, denganHistoriGagal, isiAkunTes, isiRuanganTes, panggil } from "./bantu";
 
 const admin = await cookieLogin("admin", "1");
 const ani = await cookieLogin("siswa", "0011");
@@ -19,7 +19,7 @@ const file = (isi: number[] | string, nama = "foto.png", type = "image/png") =>
 type IsiForm = Record<string, string | File | null>;
 
 function form(ubah: IsiForm = {}): FormData {
-  const isi = { id_kategori: "1", lokasi: "Lab RPL", ket: "Lampu mati", ...ubah };
+  const isi = { id_kategori: "1", id_ruangan: "1", ket: "Lampu mati", ...ubah };
   const hasil = new FormData();
   for (const [nama, nilai] of Object.entries(isi)) {
     if (nilai !== null) hasil.append(nama, nilai);
@@ -42,6 +42,7 @@ async function jumlahBaris() {
 
 beforeEach(async () => {
   await isiAkunTes();
+  await isiRuanganTes();
   await sql`INSERT INTO kategori (ket_kategori) VALUES ('AC'), ('Lampu')`;
   await hapusFolderFoto();
 });
@@ -66,6 +67,29 @@ describe("kirim aspirasi", () => {
       status_histori: "Menunggu",
       catatan: null,
     });
+  });
+
+  test("lokasi ditulis server dari data ruangan, bukan dari kiriman siswa", async () => {
+    await panggil("POST", "/aspirasi", { cookie: ani, form: form({ lokasi: "Kantin" }) });
+    await panggil("POST", "/aspirasi", { cookie: ani, form: form({ id_ruangan: "3" }) });
+    const baris = await sql`SELECT id_ruangan, lokasi FROM input_aspirasi ORDER BY id_pelaporan`;
+    expect([...baris]).toEqual([
+      { id_ruangan: 1, lokasi: "Ruang 4, Gedung 1 lantai 1" },
+      { id_ruangan: 3, lokasi: "Lab RPL, Gedung 1 lantai 3" },
+    ]);
+  });
+
+  test("lorong dan ruangan yang tidak ada ditolak, dan fotonya tidak tertinggal", async () => {
+    for (const id_ruangan of ["2", "77"]) {
+      const { status, isi } = await panggil("POST", "/aspirasi", {
+        cookie: ani,
+        form: form({ id_ruangan, foto: file(PNG) }),
+      });
+      expect(status).toBe(400);
+      expect(isi.message).toContain("Ruangan tidak ditemukan");
+    }
+    expect(await daftarFoto()).toEqual([]);
+    expect(await jumlahBaris()).toEqual({ input: 0, aspirasi: 0, histori: 0 });
   });
 
   test("foto JPG, PNG, dan WebP disimpan dengan nama acak sesuai isinya", async () => {
@@ -138,8 +162,9 @@ describe("kirim aspirasi", () => {
       { id_kategori: "0" },
       { id_kategori: "99999999999" },
       { id_kategori: "77" },
-      { lokasi: "  " },
-      { lokasi: "x".repeat(51) },
+      { id_ruangan: null },
+      { id_ruangan: "Lab RPL" },
+      { id_ruangan: "0" },
       { ket: "" },
       { ket: "x".repeat(501) },
       { foto: "bukan file" },
@@ -148,7 +173,7 @@ describe("kirim aspirasi", () => {
       const { status } = await panggil("POST", "/aspirasi", { cookie: ani, form: form(ubah) });
       expect(status).toBe(400);
     }
-    const json = await panggil("POST", "/aspirasi", { cookie: ani, json: { lokasi: "a" } });
+    const json = await panggil("POST", "/aspirasi", { cookie: ani, json: { ket: "a" } });
     expect(json.status).toBe(400);
     expect(await jumlahBaris()).toEqual({ input: 0, aspirasi: 0, histori: 0 });
   });
@@ -212,19 +237,19 @@ describe("foto", () => {
 describe("daftar aspirasi", () => {
   // Urutan id: 1 sampai 5. Waktu ditulis dalam UTC, dan sengaja dekat batas hari WIB.
   const DATA = [
-    { nis: "0011", kategori: 1, waktu: "2026-11-30T16:59:59Z", status: "Selesai" }, // 30 Nov 23.59 WIB
-    { nis: "0011", kategori: 2, waktu: "2026-11-30T17:00:00Z", status: "Menunggu" }, // 1 Des 00.00 WIB
-    { nis: "0022", kategori: 1, waktu: "2026-12-01T16:59:59Z", status: "Proses" }, // 1 Des 23.59 WIB
-    { nis: "0022", kategori: 2, waktu: "2026-12-01T17:00:00Z", status: "Menunggu" }, // 2 Des 00.00 WIB
-    { nis: "0011", kategori: 1, waktu: "2026-12-31T17:00:00Z", status: "Menunggu" }, // 1 Jan 00.00 WIB
+    { nis: "0011", kategori: 1, waktu: "2026-11-30T16:59:59Z", status: "Selesai", ruangan: null }, // 30 Nov 23.59 WIB
+    { nis: "0011", kategori: 2, waktu: "2026-11-30T17:00:00Z", status: "Menunggu", ruangan: 1 }, // 1 Des 00.00 WIB
+    { nis: "0022", kategori: 1, waktu: "2026-12-01T16:59:59Z", status: "Proses", ruangan: 3 }, // 1 Des 23.59 WIB
+    { nis: "0022", kategori: 2, waktu: "2026-12-01T17:00:00Z", status: "Menunggu", ruangan: 1 }, // 2 Des 00.00 WIB
+    { nis: "0011", kategori: 1, waktu: "2026-12-31T17:00:00Z", status: "Menunggu", ruangan: 1 }, // 1 Jan 00.00 WIB
   ];
 
   beforeEach(async () => {
-    for (const { nis, kategori, waktu, status } of DATA) {
+    for (const { nis, kategori, waktu, status, ruangan } of DATA) {
       await sql`
         WITH pelaporan AS (
-          INSERT INTO input_aspirasi (nis, id_kategori, lokasi, ket, dibuat_pada)
-          VALUES (${nis}, ${kategori}, 'Lab', 'Rusak', ${waktu}) RETURNING id_pelaporan
+          INSERT INTO input_aspirasi (nis, id_kategori, id_ruangan, lokasi, ket, dibuat_pada)
+          VALUES (${nis}, ${kategori}, ${ruangan}, 'Lab', 'Rusak', ${waktu}) RETURNING id_pelaporan
         )
         INSERT INTO aspirasi (id_pelaporan, status) SELECT id_pelaporan, ${status} FROM pelaporan
       `;
@@ -238,6 +263,7 @@ describe("daftar aspirasi", () => {
   };
 
   test("admin melihat semua, dari yang terbaru, tanpa nama file foto dan password", async () => {
+    await sql`INSERT INTO dukungan (id_aspirasi, nis) VALUES (5, '0022')`;
     const { isi } = await panggil("GET", "/aspirasi", { cookie: admin });
     expect(isi.meta).toEqual({ total: 5, halaman: 1, per_halaman: 10 });
     expect(isi.data[0]).toEqual({
@@ -247,6 +273,9 @@ describe("daftar aspirasi", () => {
       kelas: "X RPL",
       id_kategori: 1,
       ket_kategori: "AC",
+      id_ruangan: 1,
+      nama_ruangan: "Ruang 4",
+      label_ruangan: "4",
       lokasi: "Lab",
       ket: "Rusak",
       ada_foto: false,
@@ -254,8 +283,20 @@ describe("daftar aspirasi", () => {
       status: "Menunggu",
       feedback: null,
       diperbarui_pada: expect.any(String),
+      dinilai_beres_pada: null,
+      jumlah_dukungan: 1,
     });
     expect(await cariId("")).toEqual([5, 4, 3, 2, 1]);
+  });
+
+  test("aspirasi lama tanpa ruangan tetap tampil dari lokasinya", async () => {
+    const { isi } = await panggil("GET", "/aspirasi?status=Selesai", { cookie: admin });
+    expect(isi.data[0]).toMatchObject({
+      id_ruangan: null,
+      nama_ruangan: null,
+      label_ruangan: null,
+      lokasi: "Lab",
+    });
   });
 
   test("filter tanggal dan bulan memakai batas hari WIB", async () => {
@@ -265,9 +306,11 @@ describe("daftar aspirasi", () => {
     expect(await cariId("bulan=2027-01")).toEqual([5]);
   });
 
-  test("filter siswa, kategori, dan status", async () => {
+  test("filter siswa, kategori, ruangan, dan status", async () => {
     expect(await cariId("nis=0022")).toEqual([4, 3]);
     expect(await cariId("id_kategori=2")).toEqual([4, 2]);
+    expect(await cariId("id_ruangan=1")).toEqual([5, 4, 2]);
+    expect(await cariId("id_ruangan=1&status=Menunggu&nis=0022")).toEqual([4]);
     expect(await cariId("status=Menunggu")).toEqual([5, 4, 2]);
   });
 
@@ -275,7 +318,9 @@ describe("daftar aspirasi", () => {
     expect(await cariId("bulan=2026-12&nis=0022&id_kategori=2&status=Menunggu")).toEqual([4]);
     expect(await cariId("tanggal=2026-12-01&bulan=2026-12&nis=0011")).toEqual([2]);
     expect(await cariId("tanggal=2026-12-01&bulan=2026-11")).toEqual([]);
-    expect(await cariId("tanggal=&bulan=&nis=&id_kategori=&status=&halaman=")).toHaveLength(5);
+    expect(
+      await cariId("tanggal=&bulan=&nis=&id_kategori=&id_ruangan=&status=&halaman="),
+    ).toHaveLength(5);
   });
 
   test("pagination membagi halaman tanpa baris dobel", async () => {
@@ -292,6 +337,7 @@ describe("daftar aspirasi", () => {
       "tanggal=besok",
       "bulan=2026-13",
       "id_kategori=AC",
+      "id_ruangan=lab",
       "status=menunggu",
       "nis=%00",
       "halaman=0",

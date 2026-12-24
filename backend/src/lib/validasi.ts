@@ -86,3 +86,14 @@ export function angkaWajib(nilai: unknown, label: string, maks = 999_999_999): n
   }
   return angka;
 }
+
+/**
+ * Membaca pembagian halaman dari query.
+ * Input: context Hono. Output: nomor halaman (bawaan 1) dan jumlah baris (bawaan 10). Gagal: 400.
+ */
+export function bacaHalaman(c: Context): { halaman: number; perHalaman: number } {
+  return {
+    halaman: angkaWajib(c.req.query("halaman") || 1, "Halaman"),
+    perHalaman: angkaWajib(c.req.query("per_halaman") || 10, "Per halaman", 100),
+  };
+}

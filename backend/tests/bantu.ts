@@ -44,6 +44,21 @@ export async function isiAkunTes(): Promise<void> {
   `;
 }
 
+/**
+ * Mengisi Gedung 1 dengan tiga petak. Jalankan setelah isiAkunTes.
+ * Id 1: Ruang 4 di lantai 1. Id 2: lorong di sebelahnya. Id 3: Lab RPL di lantai 3.
+ */
+export async function isiRuanganTes(): Promise<void> {
+  await sql`INSERT INTO gedung (nama) VALUES ('Gedung 1')`;
+  await sql`
+    INSERT INTO ruangan (id_gedung, lantai, sisi, urutan, nama, label)
+    VALUES
+      (1, 1, 'bawah', 1, 'Ruang 4', '4'),
+      (1, 1, 'bawah', 2, NULL, NULL),
+      (1, 3, 'bawah', 1, 'Lab RPL', 'Lab RPL')
+  `;
+}
+
 /** Membuat header Cookie untuk pengguna yang sudah login. */
 export async function cookieLogin(role: Role, id: string): Promise<string> {
   return `${NAMA_COOKIE}=${await buatToken({ role, id })}`;

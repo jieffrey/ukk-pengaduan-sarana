@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { sql } from "../src/db/client";
 import { simpanAspirasi } from "../src/modules/aspirasi/aspirasi.repository";
-import { cookieLogin, isiAkunTes, panggil } from "./bantu";
+import { cookieLogin, isiAkunTes, isiRuanganTes, panggil } from "./bantu";
 
 const admin = await cookieLogin("admin", "1");
 const pemilik = await cookieLogin("siswa", "0011");
@@ -9,8 +9,9 @@ const siswaLain = await cookieLogin("siswa", "0022");
 
 beforeAll(async () => {
   await isiAkunTes();
+  await isiRuanganTes();
   await sql`INSERT INTO kategori (ket_kategori) VALUES ('AC')`;
-  const data = { idKategori: 1, lokasi: "Lab", ket: "Rusak", foto: null };
+  const data = { idKategori: 1, idRuangan: 1, ket: "Rusak", foto: null };
   await simpanAspirasi({ ...data, nis: "0011" });
   await simpanAspirasi({ ...data, nis: "0022" });
   await panggil("PATCH", "/aspirasi/1/status", { cookie: admin, json: { status: "Proses" } });
@@ -31,6 +32,10 @@ describe("detail aspirasi", () => {
         nis: "0011",
         nama_siswa: "Ani",
         ket_kategori: "AC",
+        id_ruangan: 1,
+        nama_ruangan: "Ruang 4",
+        lokasi: "Ruang 4, Gedung 1 lantai 1",
+        jumlah_dukungan: 0,
         status: "Selesai",
         feedback: "Sudah dingin",
       });
