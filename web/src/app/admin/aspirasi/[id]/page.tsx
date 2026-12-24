@@ -8,6 +8,7 @@ import { TautanKembali } from "@/components/tautan-kembali";
 import { FotoAspirasi } from "@/features/aspirasi/foto-aspirasi";
 import { GarisWaktu } from "@/features/aspirasi/garis-waktu";
 import { susunLangkah } from "@/features/aspirasi/langkah";
+import { LaporanBerulang } from "@/features/aspirasi/laporan-berulang";
 import { FormProgres } from "@/features/umpan-balik/form-progres";
 import { FormTindakan } from "@/features/umpan-balik/form-tindakan";
 import { ambil } from "@/lib/api-server";
@@ -45,6 +46,7 @@ async function Detail({ params }: Props) {
                 </>
               )}
             </p>
+            <LaporanBerulang aspirasi={data} />
             {data.feedback && (
               <div>
                 <h2 className="mb-1 font-semibold">Umpan balik terakhir</h2>

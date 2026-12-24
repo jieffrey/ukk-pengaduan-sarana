@@ -40,7 +40,11 @@ export type Histori = {
   dibuat_pada: string;
 };
 
-export type DetailAspirasi = Aspirasi & { histori: Histori[] };
+export type DetailAspirasi = Aspirasi & {
+  histori: Histori[];
+  /** Banyaknya laporan yang sama dalam 6 bulan. Hanya dikirim ke admin. */
+  jumlah_berulang?: number;
+};
 
 export type DaftarAspirasi = {
   data: Aspirasi[];

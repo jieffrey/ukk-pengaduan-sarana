@@ -1,19 +1,26 @@
 import Link from "next/link";
 import { LabelStatus } from "@/components/label-status";
 import { FotoAspirasi } from "@/features/aspirasi/foto-aspirasi";
+import { LaporanBerulang } from "@/features/aspirasi/laporan-berulang";
 import { FormTindakan } from "@/features/umpan-balik/form-tindakan";
 import { ambil } from "@/lib/api-server";
 import { hariLalu } from "@/lib/format";
-import type { Aspirasi, DaftarAspirasi, RuanganDenah, Status } from "@/lib/tipe";
+import type { DaftarAspirasi, DetailAspirasi, RuanganDenah, Status } from "@/lib/tipe";
 
-async function ambilLaporanAktif(idRuangan: number): Promise<Aspirasi[]> {
+async function ambilLaporanAktif(idRuangan: number): Promise<DetailAspirasi[]> {
   const ambilStatus = (status: Status) =>
     ambil<DaftarAspirasi>(`/aspirasi?id_ruangan=${idRuangan}&status=${status}&per_halaman=100`);
   const [menunggu, proses] = await Promise.all([ambilStatus("Menunggu"), ambilStatus("Proses")]);
-  return [...menunggu.data, ...proses.data];
+  // Jumlah laporan yang berulang hanya ada di detailnya.
+  const detail = await Promise.all(
+    [...menunggu.data, ...proses.data].map(({ id_aspirasi }) =>
+      ambil<{ data: DetailAspirasi }>(`/aspirasi/${id_aspirasi}`),
+    ),
+  );
+  return detail.map(({ data }) => data);
 }
 
-function Laporan({ aspirasi, sendirian }: { aspirasi: Aspirasi; sendirian: boolean }) {
+function Laporan({ aspirasi, sendirian }: { aspirasi: DetailAspirasi; sendirian: boolean }) {
   const { id_aspirasi: id, status, jumlah_dukungan: dukungan } = aspirasi;
   if (status === "Selesai") return null;
   return (
@@ -37,6 +44,7 @@ function Laporan({ aspirasi, sendirian }: { aspirasi: Aspirasi; sendirian: boole
           </>
         )}
       </p>
+      <LaporanBerulang aspirasi={aspirasi} />
       {aspirasi.feedback && (
         <p className="rounded-lg bg-lembut px-3.5 py-2.5 whitespace-pre-line wrap-anywhere">
           {aspirasi.feedback}
