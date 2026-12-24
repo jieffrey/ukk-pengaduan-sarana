@@ -8,6 +8,9 @@ Aplikasi diuji dalam lima putaran, ditulis dari yang terbaru:
 - Putaran kedua: denah, "Saya juga", penilaian, kabar, dan aplikasi HP
 - Putaran pertama: versi 1.0
 
+Sesudah itu aplikasinya dicoba di [HP sungguhan](#hp-sungguhan), dan semua
+[test otomatis](#test-otomatis) dijalankan ulang.
+
 ## Putaran kelima: pengingat dan laporan berulang
 
 Dijalankan pada 24 Desember 2026 dengan data demo di database khusus pengujian. Web
@@ -341,33 +344,49 @@ diuji lagi di Microsoft Edge lewat port 3000, dengan `bun run start` dan
 | F3  | Pilih foto 8,5 MB di form        | Ditolak dengan alasannya | "Ukuran foto 8,5 MB, maksimal 8 MB. Pilih foto yang lebih kecil."                | Lolos  |
 | F4  | Kirim 8 MB + 1 byte tanpa form   | Ditolak backend          | 413, "Foto maksimal 8 MB. Pilih foto yang lebih kecil", tidak ada yang tersimpan | Lolos  |
 
+## HP sungguhan
+
+Dicoba langsung di HP Android, bukan lewat script. Merek HP dan versi Android-nya tidak
+dicatat.
+
+| No  | Yang dicoba                                                          | Hasil    |
+| --- | -------------------------------------------------------------------- | -------- |
+| D1  | Login, membuka denah, mengirim laporan, dan melihat progresnya       | Berhasil |
+| D2  | Memotret dari kamera                                                 | Berhasil |
+| D3  | Memilih foto dari galeri                                             | Berhasil |
+| D4  | Tebakan kategori dari foto. Jumlah foto dan yang benar tidak dicatat | Berhasil |
+| D5  | Mengirim laporan saat server ML dimatikan                            | Berhasil |
+| D6  | Pengingat laporan yang sama, "Saya juga", dan "Bukan, ini beda"      | Berhasil |
+| D7  | Setelah "Saya juga", tombol kembali Android tidak membuka form lapor | Berhasil |
+| D8  | Pengenalan digeser, dan tombol kembali Android di pengenalan         | Berhasil |
+| D9  | Menarik ke bawah untuk memuat ulang                                  | Berhasil |
+| D10 | Keyboard tidak menutupi isian dan tombol kirim                       | Berhasil |
+| D11 | Tersambung lewat hotspot HP, tanpa internet                          | Berhasil |
+| D12 | TalkBack, pembaca layar bawaan Android                               | Berhasil |
+
 ## Test otomatis
 
-Dijalankan lagi di putaran kelima. Untuk axe, yang diperiksa lagi hanya form lapor dan
-detail aspirasi admin. Hasil 16 halaman lainnya dari putaran kedua.
+Semuanya dijalankan ulang pada 24 Desember 2026, sesudah putaran kelima. axe untuk pertama
+kalinya dijalankan di semua halaman admin, dan menemukan
+[Bug 32 dan 33](debugging.md#ringkasan). Hasil di bawah ini sesudah keduanya diperbaiki.
 
 | Test                  | Cakupan                                                                                                                                                                                      | Hasil                             |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | `bun test` di backend | Migrasi, seed, login web dan HP, hak akses, validasi, ruangan, dukungan, penilaian, kabar, statistik, CSV, tebakan kategori, laporan berulang, dan data yang tidak boleh bocor ke siswa lain | 182 lolos                         |
 | Postman lewat Newman  | Semua endpoint, termasuk yang harus ditolak                                                                                                                                                  | 74 request, 100 pemeriksaan lolos |
 | `pytest` di ml        | Foto tiap kelas, PNG, WebP, foto miring, saat ragu, benda lain, foto rusak, bukan foto, dan foto terlalu besar                                                                               | 17 lolos                          |
-| axe (WCAG A dan AA)   | 16 halaman siswa di web dan aplikasi HP, form lapor setelah ada tebakan dan saat pengingat terbuka, dan detail aspirasi admin                                                                | Tidak ada pelanggaran             |
+| axe (WCAG A dan AA)   | Semua 17 halaman web di lebar 360 dan 1366, 9 layar aplikasi HP, dan form lapor setelah ada tebakan dan saat pengingat terbuka                                                               | Tidak ada pelanggaran             |
 | Build tanpa internet  | Web dan aplikasi HP di-build saat semua sambungan ke luar komputer diblokir                                                                                                                  | Keduanya berhasil                 |
 
 Area tekan di halaman siswa juga diukur: semuanya minimal 44 x 44.
 
 ## Yang belum diuji
 
-- Tebakan untuk foto yang diambil di sekolah, dan foto langsung dari kamera HP
-- HP sungguhan dengan Expo Go, termasuk kamera dan izinnya, keyboard, tarik ke
-  bawah untuk memuat ulang, TalkBack, dan sambungan lewat hotspot. Yang sudah
-  diperiksa: laptop mengirim aplikasi versi Android dan data backend lewat alamat
-  jaringannya
-- Pengenalan di HP sungguhan: tombol kembali Android, warna ikon status bar,
-  TalkBack, kelancaran geserannya, dan ukuran huruf dari pengaturan HP. Semua kasus
-  P dijalankan di browser
-- Pengingat di HP sungguhan, termasuk dibacakan TalkBack. Semua kasus G dijalankan di
-  browser
+- Seberapa sering tebakannya benar untuk foto yang diambil di sekolah. Di HP sungguhan
+  tebakannya sudah dicoba, tapi hasilnya tidak dihitung
+- Pengenalan di HP sungguhan: warna ikon status bar, kelancaran geserannya, dan ukuran
+  huruf dari pengaturan HP
+- iPhone, dan lebih dari satu jenis HP Android
 - Browser selain Microsoft Edge
 - Banyak pengguna bersamaan. Yang sudah diuji hanya beberapa permintaan bersamaan
   pada aspirasi yang sama
