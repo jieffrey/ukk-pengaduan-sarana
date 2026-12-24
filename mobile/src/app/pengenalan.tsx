@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { warna } from "@/lib/warna";
 
 // Warna bidangnya sama dengan arti warna di denah: kuning menunggu, biru diproses.
+// \u00a0 adalah spasi yang tidak bisa patah, supaya nama tombolnya tetap satu baris.
 const LANGKAH = [
   {
     judul: "Tunjuk ruangannya.",
@@ -35,7 +36,7 @@ const LANGKAH = [
   },
   {
     judul: "Kirim, atau ikut Saya juga.",
-    isi: "Kuning artinya menunggu petugas. Kalau sudah ada yang lapor, cukup tekan Saya juga.",
+    isi: "Kuning artinya menunggu petugas. Kalau sudah ada yang lapor, cukup tekan Saya\u00a0juga.",
     bidang: warna.menunggu,
     alas: warna["menunggu-muda"],
     tulisan: "text-teks",
@@ -44,7 +45,7 @@ const LANGKAH = [
   },
   {
     judul: "Pantau sampai beres.",
-    isi: "Biru artinya sedang diproses. Setelah diperbaiki, kamu sendiri yang menilai hasilnya.",
+    isi: "Biru artinya sedang diproses. Setelah diperbaiki, kamu sendiri yang menilai.",
     bidang: warna.aksi,
     alas: warna["aksi-tekan"],
     tulisan: "text-permukaan",
