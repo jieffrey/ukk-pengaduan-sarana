@@ -1,8 +1,8 @@
 # API
 
 Base URL: `http://localhost:4000/api/v1`. Dari browser, alamat yang sama bisa
-dipanggil lewat `http://localhost:3000/api/v1`. Aplikasi HP memanggil port 4000 di
-alamat IP laptop.
+dipanggil lewat `http://localhost:3000/api/v1`. Aplikasi HP dan panel di ruangan
+memanggil port 4000 di alamat IP laptop.
 
 ## Aturan umum
 
@@ -19,7 +19,7 @@ alamat IP laptop.
 | 200  | Berhasil                                                             |
 | 201  | Data berhasil dibuat                                                 |
 | 400  | Input salah                                                          |
-| 401  | Belum login, sesi habis, atau login gagal                            |
+| 401  | Belum login, sesi habis, login gagal, atau kunci alat salah          |
 | 403  | Role tidak berhak                                                    |
 | 404  | Data tidak ada, atau bukan milik siswa yang login                    |
 | 409  | Bentrok dengan data yang ada, misalnya nama dobel atau masih dipakai |
@@ -55,6 +55,13 @@ alamat IP laptop.
 | PUT    | `/ruangan/:id`            | Admin          | Ganti nama dan label ruangan               |
 | PATCH  | `/ruangan/:id/urutan`     | Admin          | Geser ruangan satu langkah                 |
 | DELETE | `/ruangan/:id`            | Admin          | Hapus ruangan atau lorong                  |
+| GET    | `/perangkat`              | Admin          | Daftar panel                               |
+| POST   | `/perangkat`              | Admin          | Tambah panel dan buat kuncinya             |
+| POST   | `/perangkat/:id/kunci`    | Admin          | Ganti kunci panel                          |
+| DELETE | `/perangkat/:id`          | Admin          | Hapus panel                                |
+| GET    | `/panel`                  | Alat           | Nama ruangan dan status tiap barang        |
+| POST   | `/panel/kartu`            | Alat           | Memeriksa kartu siswa                      |
+| POST   | `/panel/laporan`          | Alat           | Melapor, atau ikut di laporan yang ada     |
 | POST   | `/aspirasi`               | Siswa          | Kirim aspirasi                             |
 | GET    | `/aspirasi/saya`          | Siswa          | Daftar aspirasi milik sendiri              |
 | GET    | `/aspirasi/sekitar`       | Siswa          | Aspirasi aktif siswa lain, tanpa identitas |
@@ -73,7 +80,8 @@ alamat IP laptop.
 | GET    | `/dashboard`              | Admin          | Ringkasan dan tren                         |
 | GET    | `/dashboard/laporan`      | Admin          | Data laporan bulanan untuk dicetak         |
 
-`:id` di `/aspirasi` adalah `id_aspirasi`.
+`:id` di `/aspirasi` adalah `id_aspirasi`, dan di `/perangkat` adalah
+`id_perangkat`. Alat adalah panel di ruangan.
 
 ## Autentikasi
 
@@ -87,6 +95,16 @@ Ada dua cara membawa token login:
 Kalau keduanya dikirim, header yang dipakai. CORS hanya mengizinkan
 `http://localhost:8081`, yaitu aplikasi HP yang dibuka di browser lewat
 `expo start --web`.
+
+Panel di ruangan tidak login. Tiap permintaannya membawa header
+`X-Kunci-Alat: <kunci>`, yang berlaku sampai kuncinya diganti atau panelnya dihapus.
+Kunci alat hanya bisa dipakai di `/panel`, dan token siswa atau admin tidak bisa
+dipakai di sana.
+
+Kuncinya dibuat server dari 32 byte acak dan ditulis sebagai 64 karakter
+heksadesimal. Yang disimpan hanya hash SHA-256-nya. Password memakai hash yang lambat
+karena bisa ditebak. Kunci alat acak dan panjang, jadi tidak bisa ditebak dan
+SHA-256 cukup.
 
 ### POST /auth/login/siswa
 
@@ -232,9 +250,19 @@ Query `cari` (opsional) mencocokkan sebagian NIS, nama, atau kelas.
 
 ```json
 {
-  "data": [{ "nis": "0051234501", "nama": "Adi Pratama", "kelas": "XII RPL 1" }]
+  "data": [
+    {
+      "nis": "0051234501",
+      "nama": "Adi Pratama",
+      "kelas": "XII RPL 1",
+      "uid_kartu": "01:02:03:04"
+    }
+  ]
 }
 ```
+
+`uid_kartu` bernilai null kalau siswanya belum punya kartu. Isian ini hanya ada di
+`/siswa`, yang hanya bisa dibuka admin.
 
 ### POST /siswa
 
@@ -243,20 +271,30 @@ Query `cari` (opsional) mencocokkan sebagian NIS, nama, atau kelas.
   "nis": "0051234506",
   "nama": "Fajar Nugroho",
   "kelas": "XI TKJ 2",
-  "password": "siswa123"
+  "password": "siswa123",
+  "uid_kartu": "0a 1b 2c 3d"
 }
 ```
 
 Password minimal 8 karakter. Response 201 berisi data siswa tanpa password. NIS
 yang sudah terdaftar dibalas 409.
 
+`uid_kartu` opsional, berisi 4 sampai 10 pasang angka atau huruf A-F. Pemisahnya
+boleh titik dua, spasi, tanda hubung, atau tidak ada. Yang disimpan selalu berbentuk
+`0A:1B:2C:3D`. Kartu yang sudah dipakai siswa lain dibalas 409.
+
 ### PUT /siswa/:nis
 
 NIS tidak bisa diubah. `password` opsional, kalau tidak dikirim password lama
-tetap dipakai.
+tetap dipakai. `uid_kartu` yang kosong atau tidak dikirim berarti kartunya dilepas
+dari siswa itu.
 
 ```json
-{ "nama": "Fajar Nugroho", "kelas": "XII TKJ 2" }
+{
+  "nama": "Fajar Nugroho",
+  "kelas": "XII TKJ 2",
+  "uid_kartu": "0A:1B:2C:3D"
+}
 ```
 
 ### DELETE /siswa/:nis
@@ -409,6 +447,136 @@ Query `id_gedung`, `lantai`, dan `sisi`, semuanya wajib. Contoh:
 
 Response 200: `{ "data": null }`. Kalau ada ruangan yang sudah dipakai aspirasi,
 tidak ada yang dihapus dan responsenya 409.
+
+## Perangkat
+
+Dipakai admin untuk mengelola panel di ruangan.
+
+### GET /perangkat
+
+```json
+{
+  "data": [
+    {
+      "id_perangkat": 1,
+      "id_ruangan": 31,
+      "nama_ruangan": "Ruang 13",
+      "lokasi": "Ruang 13, Gedung 1 lantai 3",
+      "tersambung": true,
+      "terakhir_aktif": "2026-12-25T03:00:00.000Z",
+      "kartu_asing": "AA:BB:CC:DD",
+      "kartu_asing_pada": "2026-12-25T02:58:00.000Z"
+    }
+  ]
+}
+```
+
+| Isian            | Arti                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------- |
+| `tersambung`     | true kalau panelnya menghubungi backend dalam 30 detik terakhir                                         |
+| `terakhir_aktif` | Null kalau panelnya belum pernah menghubungi backend                                                    |
+| `kartu_asing`    | Kartu terakhir yang ditempelkan tapi belum terdaftar. Null kalau tidak ada atau sudah didaftarkan admin |
+
+### POST /perangkat
+
+```json
+{ "id_ruangan": 31 }
+```
+
+Response 201:
+
+```json
+{ "data": { "id_perangkat": 1, "kunci": "<64 karakter>" } }
+```
+
+`kunci` hanya ada di balasan ini. Ruangan yang tidak ada atau berupa lorong dibalas
+400, dan ruangan yang sudah punya panel dibalas 409.
+
+### POST /perangkat/:id/kunci
+
+Tanpa body. Response 200 berisi kunci baru, bentuknya sama dengan `POST /perangkat`.
+Kunci yang lama langsung ditolak.
+
+### DELETE /perangkat/:id
+
+Response 200: `{ "data": null }`. Kuncinya langsung ditolak. Laporan yang pernah
+dikirim lewat panel itu tidak ikut terhapus.
+
+## Panel
+
+Dipanggil alatnya, dengan header `X-Kunci-Alat`. Kunci yang kosong, salah, atau sudah
+diganti dibalas 401. Tiap permintaan yang kuncinya benar mengisi `terakhir_aktif`.
+
+Ruangannya diambil dari data panel, bukan dari isi permintaan. Balasannya dibuat
+pendek supaya mudah dibaca ESP32, dan tidak memuat data siswa selain nama pemilik
+kartunya.
+
+### GET /panel
+
+```json
+{
+  "data": {
+    "ruangan": "Ruang 13",
+    "status": {
+      "ac": "Menunggu",
+      "lampu": null,
+      "proyektor": "Proses",
+      "meja_kursi": null
+    }
+  }
+}
+```
+
+Null berarti tidak ada laporan aktif, atau kategorinya sudah dihapus atau diganti
+namanya oleh admin. Kalau ada beberapa laporan aktif untuk barang yang sama, yang
+dipakai satu: yang Proses dulu, lalu yang paling lama.
+
+### POST /panel/kartu
+
+```json
+{ "uid": "01:02:03:04" }
+```
+
+Response 200:
+
+```json
+{ "data": { "nama": "Adi Pratama" } }
+```
+
+Kartu yang belum terdaftar dibalas 404, dan nomornya disimpan di `kartu_asing` milik
+panel itu. Bentuk `uid` sama dengan `uid_kartu` di data siswa.
+
+### POST /panel/laporan
+
+```json
+{ "uid": "01:02:03:04", "barang": "ac" }
+```
+
+`barang` berisi `ac`, `lampu`, `proyektor`, atau `meja_kursi`, sama dengan nama kelas
+di [server ML](#server-ml).
+
+Response 201 kalau barang itu belum punya laporan aktif, jadi laporannya dibuat:
+
+```json
+{ "data": { "hasil": "dilaporkan", "jumlah": 1 } }
+```
+
+Response 200 kalau laporannya sudah ada, jadi siswa ikut di sana seperti "Saya juga":
+
+```json
+{ "data": { "hasil": "ikut", "jumlah": 2 } }
+```
+
+`jumlah` menghitung pelapor dan semua siswa yang ikut.
+
+| Kode | Kapan                                                                                               |
+| ---- | --------------------------------------------------------------------------------------------------- |
+| 400  | `uid` atau `barang` salah, atau kategorinya sudah dihapus atau diganti namanya                      |
+| 404  | Kartunya belum terdaftar. Nomornya disimpan seperti di `POST /panel/kartu`                          |
+| 409  | Siswa itu sudah melapor atau ikut di salah satu laporan aktif barang itu, di panel atau di aplikasi |
+
+Laporan dari panel dikerjakan satu per satu. Kalau permintaan yang sama terkirim dua
+kali karena WiFi putus, yang kedua dibalas 409, jadi laporannya tidak dobel.
 
 ## Aspirasi
 
