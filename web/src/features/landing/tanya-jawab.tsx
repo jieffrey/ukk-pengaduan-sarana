@@ -38,14 +38,16 @@ export function TanyaJawab() {
       <div className="border-t">
         {DAFTAR.map(({ tanya, jawab }) => (
           <details key={tanya} className="group border-b">
-            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold hover:text-aksi [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg text-pretty font-semibold hover:text-aksi [&::-webkit-details-marker]:hidden">
               {tanya}
               <ChevronDown
                 aria-hidden="true"
                 className="size-6 shrink-0 transition-transform duration-200 group-open:rotate-180"
               />
             </summary>
-            <p className="max-w-[60ch] pb-6 text-base leading-[1.55] text-redup">{jawab}</p>
+            <p className="max-w-[60ch] pb-6 text-base text-pretty leading-[1.55] text-redup">
+              {jawab}
+            </p>
           </details>
         ))}
       </div>

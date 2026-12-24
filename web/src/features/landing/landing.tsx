@@ -50,7 +50,7 @@ function LayarPertama() {
           <span className="block">Ada yang rusak?</span>{" "}
           <span className="block">Tunjuk ruangannya.</span>
         </h1>
-        <p className="mt-3 max-w-[26rem] text-base leading-[1.55] text-tua-redup lg:mt-6 lg:text-lg">
+        <p className="mt-3 max-w-[26rem] text-base text-pretty leading-[1.55] text-tua-redup lg:mt-6 lg:text-lg">
           Pilih ruangan di denah, kirim laporannya, lalu pantau sampai beres.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 lg:mt-8">

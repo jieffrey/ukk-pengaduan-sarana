@@ -17,7 +17,7 @@ export function SayaJuga() {
         AC yang sama tidak perlu dilaporkan lima kali.
       </h2>
       <div className="mt-10 grid gap-x-12 gap-y-6 lg:mt-16 lg:grid-cols-[5fr_7fr] lg:items-center">
-        <p className="max-w-[26rem] text-base leading-[1.55] lg:text-lg">
+        <p className="max-w-[26rem] text-base text-pretty leading-[1.55] lg:text-lg">
           Kalau sudah ada yang lapor, tekan Saya juga. Petugas melihat berapa siswa yang mengalami
           hal yang sama.
         </p>
