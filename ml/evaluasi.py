@@ -1,6 +1,6 @@
-"""Menguji model dengan gambar yang belum pernah dilihatnya.
+"""Menguji model yang dipakai server dengan gambar yang belum pernah dilihatnya.
 
-Jalankan dari folder ml/ setelah latih.py:  python evaluasi.py
+Jalankan dari folder ml/:  python evaluasi.py
 Hasilnya masuk ke hasil/evaluasi.json, hasil/confusion-matrix.png, dan hasil/salah-tebak.png.
 Gambar yang sama tapi tidak dipotong ke bendanya diuji terpisah ke hasil/foto-utuh.json.
 Kalau dataset/foto-sekolah/<kelas>/ ada isinya, hasilnya ditulis terpisah ke hasil/foto-sekolah.json.
@@ -14,8 +14,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from gambar import BENDA_LAIN, baca_folder
-from latih import HASIL, ML, MODEL, SIAP, tulis_json, yang_ditampilkan
+from latih import HASIL, ML, SIAP, tulis_json, yang_ditampilkan
 
+MODEL = ML / "model" / "kategori.keras"
 FOTO_SEKOLAH = ML / "dataset" / "foto-sekolah"
 NAMA = {
     "ac": "AC",
@@ -157,12 +158,10 @@ def main() -> None:
     hasil, salah = uji(model, SIAP / "uji", kelas, batas_ragu)
     hasil["benda_lain"], salah_lain = uji_benda_lain(model, "uji", kelas, batas_ragu)
     # Jenis benda yang tidak pernah ada di data latih.
-    hasil["benda_lain_jenis_baru"], salah_baru = uji_benda_lain(
-        model, "uji-baru", kelas, batas_ragu
-    )
+    hasil["benda_lain_jenis_baru"], _ = uji_benda_lain(model, "uji-baru", kelas, batas_ragu)
     tulis_json(HASIL / "evaluasi.json", hasil)
     gambar_matriks(hasil["confusion_matrix"], kelas)
-    gambar_salah(salah + salah_lain + salah_baru)
+    gambar_salah(salah + salah_lain)
     print(json.dumps(hasil, indent=2))
 
     hasil_utuh, _ = uji(model, SIAP / "foto-utuh", kelas, batas_ragu)

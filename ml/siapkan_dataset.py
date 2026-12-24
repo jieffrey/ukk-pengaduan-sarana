@@ -1,8 +1,8 @@
 """Menyusun gambar latih, validasi, dan uji dari dataset yang sudah diunduh.
 
 Jalankan dari folder ml/:  python siapkan_dataset.py
-Gambarnya masuk ke dataset/siap/, jumlahnya ke hasil/dataset.json, dan contohnya ke
-hasil/contoh-dataset.png.
+Gambarnya masuk ke dataset/siap/, jumlahnya ke hasil/dataset-baru.json, dan contohnya ke
+hasil/contoh-dataset-baru.png.
 """
 
 import ast
@@ -352,7 +352,7 @@ def buat_lembar_contoh(acak: random.Random) -> None:
         gambar = sorted((SIAP / "latih" / nama).glob("*.jpg"))
         for kolom, berkas in enumerate(acak.sample(gambar, 8)):
             lembar.paste(Image.open(berkas), (kolom * 224, baris * 224))
-    lembar.save(HASIL / "contoh-dataset.png")
+    lembar.save(HASIL / "contoh-dataset-baru.png")
 
 
 def susun_empat_kelas(acak: random.Random) -> tuple[dict, list[Foto], list[Foto]]:
@@ -492,7 +492,7 @@ def main() -> None:
         "selisih_terbanyak_dan_tersedikit": round(max(total.values()) / min(total.values()), 2),
     }
     teks = json.dumps(laporan, indent=2, ensure_ascii=False)
-    (HASIL / "dataset.json").write_text(teks + "\n", encoding="utf-8", newline="\n")
+    (HASIL / "dataset-baru.json").write_text(teks + "\n", encoding="utf-8", newline="\n")
     print(teks)
     buat_lembar_contoh(acak)
 

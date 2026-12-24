@@ -1,0 +1,98 @@
+{
+  "seed": 42,
+  "kelas": {
+    "ac": {
+      "latih": 184,
+      "validasi": 39,
+      "uji": 40,
+      "total": 263,
+      "sumber": {
+        "AC dinding": {
+          "berkas": 105,
+          "foto_asal": 35,
+          "tanpa_kembar": 35,
+          "layak_potong": 33,
+          "dipakai": 33
+        },
+        "E-waste, AC": {
+          "berkas": 105,
+          "foto_asal": 105,
+          "tanpa_kembar": 85,
+          "layak_potong": 65,
+          "dipakai": 65
+        },
+        "AC kaset": {
+          "berkas": 587,
+          "foto_asal": 249,
+          "tanpa_kembar": 227,
+          "layak_potong": 165,
+          "dipakai": 165
+        }
+      }
+    },
+    "lampu": {
+      "latih": 151,
+      "validasi": 32,
+      "uji": 32,
+      "total": 215,
+      "sumber": {
+        "E-waste, lampu hemat energi": {
+          "berkas": 50,
+          "foto_asal": 50,
+          "tanpa_kembar": 29,
+          "layak_potong": 27,
+          "dipakai": 27
+        },
+        "E-waste, lampu tabung": {
+          "berkas": 381,
+          "foto_asal": 221,
+          "tanpa_kembar": 218,
+          "layak_potong": 188,
+          "dipakai": 188
+        }
+      }
+    },
+    "meja_kursi": {
+      "latih": 172,
+      "validasi": 36,
+      "uji": 37,
+      "total": 245,
+      "sumber": {
+        "Furniture, kursi": {
+          "berkas": 3000,
+          "foto_asal": 140,
+          "tanpa_kembar": 118,
+          "layak_potong": 118,
+          "dipakai": 118
+        },
+        "Furniture, meja": {
+          "berkas": 3000,
+          "foto_asal": 138,
+          "tanpa_kembar": 127,
+          "layak_potong": 127,
+          "dipakai": 127
+        }
+      }
+    },
+    "proyektor": {
+      "latih": 159,
+      "validasi": 34,
+      "uji": 34,
+      "total": 227,
+      "sumber": {
+        "E-waste, proyektor": {
+          "berkas": 378,
+          "foto_asal": 308,
+          "tanpa_kembar": 270,
+          "layak_potong": 227,
+          "dipakai": 227
+        }
+      }
+    }
+  },
+  "selisih_terbanyak_dan_tersedikit": 1.22,
+  "benda_lain": {
+    "validasi": 33,
+    "uji": 34
+  }
+}

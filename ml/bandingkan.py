@@ -1,7 +1,7 @@
 """Membandingkan model lama dan model baru dengan data uji yang sama.
 
 Jalankan dari folder ml/ setelah latih.py:  python bandingkan.py
-Model lamanya model/kategori-lama.keras, yang barunya model/kategori.keras.
+Model lamanya model/kategori-lama.keras, yang barunya model/kategori-baru.keras.
 Hasilnya masuk ke hasil/perbandingan.json.
 """
 
@@ -9,9 +9,9 @@ import json
 from pathlib import Path
 
 from evaluasi import muat, uji, uji_benda_lain
-from latih import HASIL, MODEL, SIAP, tulis_json
+from latih import HASIL, ML, MODEL_BARU, SIAP, tulis_json
 
-MODEL_LAMA = MODEL.with_name("kategori-lama.keras")
+MODEL_LAMA = ML / "model" / "kategori-lama.keras"
 
 
 def ringkas(hasil: dict) -> dict:
@@ -54,7 +54,7 @@ def periksa_syarat(lama: dict, baru: dict) -> dict[str, bool]:
 
 
 def main() -> None:
-    lama, baru = nilai_model(MODEL_LAMA), nilai_model(MODEL)
+    lama, baru = nilai_model(MODEL_LAMA), nilai_model(MODEL_BARU)
     syarat = periksa_syarat(lama, baru)
     hasil = {
         "syarat": syarat,

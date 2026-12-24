@@ -77,5 +77,15 @@
       "meja_kursi": 2,
       "proyektor": 7
     }
+  },
+  "benda_lain_jenis_baru": {
+    "jumlah": 30,
+    "dapat_tebakan": 23,
+    "ditebak": {
+      "ac": 4,
+      "lampu": 0,
+      "meja_kursi": 0,
+      "proyektor": 19
+    }
   }
 }

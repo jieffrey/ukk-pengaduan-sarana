@@ -10,8 +10,9 @@ import keras
 import numpy as np
 import onnxruntime as ort
 
+from evaluasi import MODEL
 from gambar import baca_folder
-from latih import HASIL, MODEL, SIAP, tulis_json
+from latih import HASIL, SIAP, tulis_json
 
 SELISIH_TERBESAR = 0.01
 

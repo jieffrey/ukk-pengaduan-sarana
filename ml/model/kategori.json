@@ -1,10 +1,9 @@
 {
   "kelas": [
     "ac",
-    "benda_lain",
     "lampu",
     "meja_kursi",
     "proyektor"
   ],
-  "batas_ragu": 0.0
+  "batas_ragu": 0.94
 }
