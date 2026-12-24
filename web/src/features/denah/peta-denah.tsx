@@ -42,10 +42,11 @@ type Props = {
   ukuran: { lebar: number; tinggi: number; angka: number; teks: number };
   /** Membuat alamat untuk memilih sebuah ruangan. */
   buatHref: (idRuangan: number) => string;
+  className?: string;
 };
 
 /** Denah miring satu lantai. Tiap ruangan adalah tautan, jadi bisa dipilih lewat keyboard. */
-export function PetaDenah({ ruangan, lantai, dipilih, ukuran, buatHref }: Props) {
+export function PetaDenah({ ruangan, lantai, dipilih, ukuran, buatHref, className }: Props) {
   const { alas, bidang, label } = gambarDenah(
     ruangan,
     lantai,
@@ -58,7 +59,7 @@ export function PetaDenah({ ruangan, lantai, dipilih, ukuran, buatHref }: Props)
   return (
     <svg
       viewBox={`0 0 ${ukuran.lebar} ${ukuran.tinggi}`}
-      className="block w-full stroke-denah-garis stroke-1 [stroke-linejoin:round]"
+      className={cn("block w-full stroke-denah-garis stroke-1 [stroke-linejoin:round]", className)}
     >
       <title>{`Denah lantai ${lantai}`}</title>
       <polygon points={alas} className="fill-lembut stroke-none" />
