@@ -175,6 +175,27 @@ export async function ambilAspirasi(idAspirasi: number) {
 }
 
 /**
+ * Menghitung laporan dengan ruangan dan kategori yang sama, dalam 6 bulan sampai laporan ini
+ * dikirim.
+ * Input: id_aspirasi yang punya ruangan. Output: jumlah, termasuk laporan ini.
+ */
+export async function hitungBerulang(idAspirasi: number): Promise<number> {
+  const [baris] = await sql<{ jumlah: number }[]>`
+    SELECT count(*)::int AS jumlah
+    FROM aspirasi a
+    JOIN input_aspirasi ini USING (id_pelaporan)
+    JOIN input_aspirasi sama
+      ON sama.id_ruangan = ini.id_ruangan
+      AND sama.id_kategori = ini.id_kategori
+      AND sama.dibuat_pada <= ini.dibuat_pada
+      AND sama.dibuat_pada AT TIME ZONE 'Asia/Jakarta'
+        >= ini.dibuat_pada AT TIME ZONE 'Asia/Jakarta' - interval '6 months'
+    WHERE a.id_aspirasi = ${idAspirasi}
+  `;
+  return baris?.jumlah ?? 0;
+}
+
+/**
  * Mengambil pemilik dan nama file foto sebuah aspirasi.
  * Input: id_aspirasi. Output: NIS dan nama foto, atau undefined kalau tidak ada.
  */
