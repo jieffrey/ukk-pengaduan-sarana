@@ -1,0 +1,61 @@
+import type { LucideIcon } from "lucide-react-native";
+import AirVent from "lucide-react-native/icons/air-vent";
+import Armchair from "lucide-react-native/icons/armchair";
+import Lightbulb from "lucide-react-native/icons/lightbulb";
+import Projector from "lucide-react-native/icons/projector";
+import Wrench from "lucide-react-native/icons/wrench";
+import { Pressable, View } from "react-native";
+import { JudulBagian } from "@/components/judul";
+import { Text } from "@/components/ui/text";
+import type { Kategori } from "@/lib/tipe";
+import { cn } from "@/lib/utils";
+import { warna } from "@/lib/warna";
+
+// Kategori bisa ditambah admin, jadi yang belum punya ikon memakai kunci inggris.
+const IKON: Record<string, LucideIcon> = {
+  AC: AirVent,
+  Lampu: Lightbulb,
+  Proyektor: Projector,
+  "Meja/Kursi": Armchair,
+};
+
+type Props = { daftar: Kategori[]; dipilih: number | null; pilih: (id: number) => void };
+
+/** Pilihan kategori berupa kotak bergambar. Siswa memilih sendiri, belum ada tebakan dari foto. */
+export function PilihKategori({ daftar, dipilih, pilih }: Props) {
+  return (
+    <View className="gap-2.5">
+      <JudulBagian className="text-sm">Apa yang rusak?</JudulBagian>
+      <View role="radiogroup" aria-label="Apa yang rusak?" className="flex-row flex-wrap gap-1.5">
+        {daftar.map(({ id_kategori: id, ket_kategori: nama }) => {
+          const Ikon = IKON[nama] ?? Wrench;
+          const aktif = id === dipilih;
+          return (
+            <Pressable
+              key={id}
+              role="radio"
+              aria-checked={aktif}
+              aria-label={nama}
+              onPress={() => pilih(id)}
+              className={cn(
+                "min-h-[80px] min-w-[60px] flex-1 items-center justify-center gap-1.5 rounded-lg border-2 py-2",
+                aktif ? "border-aksi bg-aksi-muda" : "border-garis bg-permukaan active:bg-lembut",
+              )}
+            >
+              <Ikon size={24} color={aktif ? warna["aksi-tekan"] : warna.teks} />
+              {/* \u200B menandai tempat yang boleh dipotong, supaya "Meja/Kursi" pindah baris di "/". */}
+              <Text
+                className={cn(
+                  "text-center font-semibold text-[11px] leading-[14px]",
+                  aktif && "text-aksi-tekan",
+                )}
+              >
+                {nama.replaceAll("/", "/\u200B")}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}

@@ -1,14 +1,12 @@
 import { useState } from "react";
 import { View } from "react-native";
+import { Isian } from "@/components/isian";
 import { PesanBerhasil, PesanGagal } from "@/components/pesan";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import { Textarea } from "@/components/ui/textarea";
 import { useSementara } from "@/hooks/use-sementara";
 import { bentrok, panggil, pesanError } from "@/lib/api";
 import type { Aspirasi } from "@/lib/tipe";
-
-const LABEL_ALASAN = "Apa yang masih rusak?";
 
 type PropsForm = {
   aspirasi: Aspirasi;
@@ -61,16 +59,14 @@ function FormPenilaian({ aspirasi, selesai, muatUlang }: PropsForm) {
         Beneran beres?
       </Text>
       {masihRusak && (
-        <View className="gap-1.5">
-          <Text className="font-medium">{LABEL_ALASAN}</Text>
-          <Textarea
-            aria-label={LABEL_ALASAN}
-            value={alasan}
-            onChangeText={setAlasan}
-            maxLength={500}
-            autoFocus
-          />
-        </View>
+        <Isian
+          label="Apa yang masih rusak?"
+          banyakBaris
+          value={alasan}
+          onChangeText={setAlasan}
+          maxLength={500}
+          autoFocus
+        />
       )}
       {masihRusak ? (
         <View className="flex-row gap-2">

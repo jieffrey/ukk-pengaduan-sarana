@@ -44,6 +44,7 @@ function Halaman() {
       {/* Halaman yang tidak lolos guard ditutup sendiri, jadi keluar langsung kembali ke login. */}
       <Stack.Protected guard={siswa !== null}>
         <Stack.Screen name="(menu)" />
+        <Stack.Screen name="lapor" />
         <Stack.Screen name="aspirasi/[id]" />
         <Stack.Screen name="kabar" />
       </Stack.Protected>
