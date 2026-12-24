@@ -21,3 +21,12 @@ export function formatTanggalJam(iso: string): string {
 export function formatBulan(bulan: string): string {
   return BULAN.format(new Date(`${bulan}-01T00:00:00+07:00`));
 }
+
+/** Mengambil huruf depan dua kata pertama, contoh "Petugas Sarana" menjadi "PS". */
+export function inisial(nama: string): string {
+  return nama
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((kata) => kata.charAt(0).toUpperCase())
+    .join("");
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Tombol } from "@/components/tombol";
+import { Button } from "@/components/ui/button";
 import { kirim, pesanError } from "@/lib/api-browser";
 
 /** Tombol logout. */
@@ -21,8 +21,8 @@ export function TombolKeluar() {
   }
 
   return (
-    <Tombol onClick={keluar} disabled={memproses}>
+    <Button variant="destructive" onClick={keluar} disabled={memproses}>
       Keluar
-    </Tombol>
+    </Button>
   );
 }
