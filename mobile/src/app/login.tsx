@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, View } from "react-native";
+import { View } from "react-native";
 import { Isian } from "@/components/isian";
 import { Judul } from "@/components/judul";
 import { Layar } from "@/components/layar";
@@ -34,41 +34,39 @@ export default function Login() {
   }
 
   return (
-    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-permukaan">
-      <Layar>
-        <View className="grow justify-center gap-6">
-          <View className="gap-1">
-            <Judul>Pengaduan Sarana</Judul>
-            <Text className="text-redup">
-              Laporkan sarana sekolah yang rusak, lalu pantau perbaikannya.
-            </Text>
-          </View>
-          <View className="gap-4">
-            <Isian
-              label="NIS"
-              value={nis}
-              onChangeText={setNis}
-              inputMode="numeric"
-              autoComplete="username"
-              maxLength={10}
-            />
-            <Isian
-              label="Password"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              autoCapitalize="none"
-              autoComplete="current-password"
-              maxLength={100}
-              onSubmitEditing={tekanMasuk}
-            />
-            <PesanGagal pesan={gagal ?? pesan} />
-            <Button disabled={memproses} onPress={tekanMasuk} className="min-h-[52px]">
-              <Text className="text-[15px]">{memproses ? "Memeriksa..." : "Masuk"}</Text>
-            </Button>
-          </View>
+    <Layar>
+      <View className="grow justify-center gap-6">
+        <View className="gap-1">
+          <Judul>Pengaduan Sarana</Judul>
+          <Text className="text-redup">
+            Laporkan sarana sekolah yang rusak, lalu pantau perbaikannya.
+          </Text>
         </View>
-      </Layar>
-    </KeyboardAvoidingView>
+        <View className="gap-4">
+          <Isian
+            label="NIS"
+            value={nis}
+            onChangeText={setNis}
+            inputMode="numeric"
+            autoComplete="username"
+            maxLength={10}
+          />
+          <Isian
+            label="Password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoCapitalize="none"
+            autoComplete="current-password"
+            maxLength={100}
+            onSubmitEditing={tekanMasuk}
+          />
+          <PesanGagal pesan={gagal ?? pesan} />
+          <Button disabled={memproses} onPress={tekanMasuk} className="min-h-[52px]">
+            <Text className="text-[15px]">{memproses ? "Memeriksa..." : "Masuk"}</Text>
+          </Button>
+        </View>
+      </View>
+    </Layar>
   );
 }
