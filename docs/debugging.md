@@ -17,9 +17,16 @@ Detail tiap perbaikan bisa dilihat dengan `git show <commit>`.
 | 8   | Foto kosong terkirim tanpa pesan                        | Web     | Pengujian, kasus K3       | `69404d0`            |
 | 9   | Pesan sesi habis tidak menyebut cara melanjutkan        | Backend | Pengujian, kasus K4       | `99f1890`            |
 | 10  | Teks panjang tanpa spasi melebarkan halaman             | Web     | Pengujian, kasus K5       | `b8d3684`            |
+| 11  | Dialog dan data lama muncul lagi setelah tombol Back    | Web     | Tes browser               | `97ebb78`, `c7d7464` |
+| 12  | Ruangan di denah berpindah sendiri dan ketikan hilang   | Web     | Tes browser               | `156f01f`            |
+| 13  | Aplikasi HP berhenti saat dibuka di browser             | HP      | Menjalankan pertama kali  | `5baefb1`            |
+| 14  | Denah hilang setelah ruangannya jadi tombol             | HP      | Tes browser               | `ba697f0`            |
+| 15  | Ruangan yang terpilih bukan yang ditekan                | HP      | Tes browser               | `ba697f0`            |
+| 16  | Beranda HP tidak mengambil data setelah login           | HP      | Pengujian, kasus H1       | `f1eface`            |
+| 17  | Nama yang panjang terpotong di layar kecil              | Web, HP | Pengujian, kasus T3       | `aeda6cf`, `21db70f` |
 
-Bug nomor 1, 3, dan 5 diperbaiki sebelum kodenya di-commit, jadi commit yang
-ditulis sudah berisi versi yang benar.
+Bug nomor 1, 3, 5, dan 11 sampai 15 diperbaiki sebelum kodenya di-commit, jadi
+commit yang ditulis sudah berisi versi yang benar.
 
 ## 1. `bun test` tidak selesai
 
@@ -110,3 +117,69 @@ ditulis sudah berisi versi yang benar.
 - **Solusi:** pemotongan kata diatur sekali di `globals.css`, tabel dan header
   memakai `wrap-anywhere`, dan kolom grid dibuat boleh menyusut. Kolom tabel
   diberi lebar minimum supaya kata biasa tidak ikut terpotong.
+
+## 11. Dialog dan data lama muncul lagi setelah tombol Back
+
+- **Gejala:** admin membuka dialog Ubah kategori, menekan Back, lalu Forward.
+  Dialognya terbuka lagi. Di beranda siswa, dukungan yang sudah dibatalkan di denah
+  masih tampil setelah menekan Back.
+- **Sebab:** sama dengan nomor 6. Next.js menyimpan halaman yang ditinggalkan di
+  memori, lengkap dengan state dan datanya.
+- **Solusi:** hook `useSementara` mengosongkan state saat halaman ditinggalkan, dan
+  komponen `MuatUlangSaatKembali` mengambil data lagi saat halaman ditampilkan
+  kembali.
+
+## 12. Ruangan di denah berpindah sendiri dan ketikan hilang
+
+- **Gejala:** admin mengetik umpan balik di denah. Saat data diperbarui otomatis,
+  panelnya pindah ke ruangan lain dan ketikannya hilang.
+- **Sebab:** kalau belum ada yang dipilih, halaman membuka ruangan dengan laporan
+  paling lama. Pilihan itu dihitung ulang tiap data diperbarui, jadi bisa berubah.
+- **Solusi:** pilihan awal langsung ditulis ke alamat halaman dengan
+  `history.replaceState`, jadi tidak dihitung ulang.
+
+## 13. Aplikasi HP berhenti saat dibuka di browser
+
+- **Gejala:** muncul "Cannot manually set color scheme, as dark mode is type
+  'media'".
+- **Sebab:** NativeWind mengatur tema gelap lewat class, sedangkan bawaan Tailwind
+  memakai media query.
+- **Solusi:** `darkMode: "class"` di `mobile/tailwind.config.ts`.
+
+## 14. Denah hilang setelah ruangannya jadi tombol
+
+- **Gejala:** setelah tiap ruangan diberi `role="button"` untuk pembaca layar,
+  seluruh denah di versi browser aplikasi HP hilang.
+- **Sebab:** di browser, role itu diubah menjadi elemen `<button>`. Elemen HTML
+  tidak digambar di dalam SVG.
+- **Solusi:** di browser dipakai `role="img"` dengan `onClick`, di HP tetap
+  `onPress`.
+
+## 15. Ruangan yang terpilih bukan yang ditekan
+
+- **Gejala:** setelah memilih satu ruangan, tekanan berikutnya kadang mengenai
+  ruangan sebelahnya.
+- **Sebab:** lembar bawah bertambah tinggi begitu laporannya selesai dimuat,
+  sehingga denah bergeser di bawah jari.
+- **Solusi:** tulisan "Memuat..." dibuat setinggi satu baris laporan, jadi letak
+  denah tidak berubah.
+
+## 16. Beranda HP tidak mengambil data setelah login
+
+- **Gejala:** setelah login lewat form, beranda berhenti di "Memuat..." dan tidak
+  ada permintaan ke backend. Kalau aplikasinya dibuka ulang, datanya tampil.
+- **Sebab:** `useFocusEffect` dari expo-router menunggu kejadian "layar dibuka".
+  Saat login, kejadian itu dikirim sebelum hook-nya mulai mendengarkan, dan tidak
+  dikirim lagi. Tes sebelumnya memasang sesi langsung tanpa lewat form, jadi tidak
+  ketahuan.
+- **Solusi:** `use-muat.ts` memakai `useIsFocused`, yang membaca keadaan layar saat
+  ini.
+
+## 17. Nama yang panjang terpotong di layar kecil
+
+- **Gejala:** di layar 360px, nama ruangan 30 huruf tanpa spasi keluar dari layar
+  HP. Kategori "Stopkontak" tertulis "Stopkonta" lalu "k" di baris berikutnya.
+- **Sebab:** judul tidak bisa lebih sempit dari kata terpanjangnya, dan lebar kotak
+  kategori dibagi rata tanpa melihat isinya.
+- **Solusi:** judul diberi `min-w-0` supaya bisa menyempit, dan lebar terkecil kotak
+  kategori mengikuti kata terpanjang di dalamnya.
