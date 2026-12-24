@@ -18,7 +18,7 @@ Dokumen analisis dan desain ada di folder `docs/`.
 | `backend/` | REST API: Bun, Hono, TypeScript, raw SQL lewat postgres-js |
 | `web/`     | Aplikasi web: Next.js, TypeScript, Tailwind CSS            |
 | `mobile/`  | Aplikasi HP siswa: Expo, TypeScript, NativeWind            |
-| `ml/`      | Machine learning (fase berikutnya)                         |
+| `ml/`      | Server yang menebak kategori dari foto: Python, FastAPI    |
 | `iot/`     | Perangkat IoT (fase berikutnya)                            |
 | `docs/`    | Dokumentasi project                                        |
 | `scripts/` | Script bantu untuk pengembangan                            |
@@ -27,12 +27,13 @@ Dokumen analisis dan desain ada di folder `docs/`.
 
 ### 1. Pasang yang dibutuhkan
 
-| Alat                                              | Versi                              |
-| ------------------------------------------------- | ---------------------------------- |
-| [Git](https://git-scm.com)                        | bebas                              |
-| [Bun](https://bun.sh)                             | dites di 1.3.13                    |
-| [Node.js](https://nodejs.org)                     | minimal 20.9, dites di 22.14       |
-| [PostgreSQL](https://www.postgresql.org/download) | dites di 18.4, service harus jalan |
+| Alat                                              | Versi                               |
+| ------------------------------------------------- | ----------------------------------- |
+| [Git](https://git-scm.com)                        | bebas                               |
+| [Bun](https://bun.sh)                             | dites di 1.3.13                     |
+| [Node.js](https://nodejs.org)                     | minimal 20.9, dites di 22.14        |
+| [PostgreSQL](https://www.postgresql.org/download) | dites di 18.4, service harus jalan  |
+| [uv](https://docs.astral.sh/uv/)                  | dites di 0.13.7, untuk tebakan foto |
 
 ### 2. Ambil kode dan pasang dependency
 
@@ -46,6 +47,9 @@ cd ../web
 bun install
 cd ../mobile
 bun install
+cd ../ml
+uv venv --python 3.12
+uv pip install -r requirements.txt
 cd ..
 ```
 
@@ -95,7 +99,7 @@ Akun demo:
 
 ### 5. Jalankan
 
-Butuh dua terminal, dua-duanya dimulai dari folder utama project.
+Butuh tiga terminal, semuanya dimulai dari folder utama project.
 
 Terminal 1, backend di port 4000:
 
@@ -111,6 +115,16 @@ cd web
 bun run dev
 ```
 
+Terminal 3, server yang menebak kategori dari foto, di port 8000:
+
+```
+cd ml
+.venv/Scripts/python api.py
+```
+
+Server ini boleh tidak dijalankan. Tanpa server ini, siswa memilih kategorinya
+sendiri. Cara melatih modelnya ada di [ml/README.md](ml/README.md).
+
 Buka <http://localhost:3000>. Yang tampil adalah halaman depan untuk pengunjung.
 Tekan **Masuk**, lalu pakai akun demo admin. Kalau berhasil, Dasbor menampilkan
 jumlah laporan dan grafiknya. Setelah login, alamat yang sama langsung membuka
@@ -119,7 +133,7 @@ Dasbor.
 ### Mode produksi
 
 Untuk demo, pakai hasil build supaya halaman lebih cepat dibuka. Backend cukup
-`bun run start`. Untuk web:
+`bun run start`, dan server tebakan dijalankan dengan perintah yang sama. Untuk web:
 
 ```
 cd web
@@ -152,7 +166,8 @@ dan laptop harus berada di jaringan yang sama. Internet tidak dibutuhkan.
 
 1. Nyalakan hotspot di HP. Data seluler boleh mati.
 2. Sambungkan Wi-Fi laptop ke hotspot itu.
-3. Jalankan backend dengan `bun run start` di folder `backend/`.
+3. Jalankan backend dengan `bun run start` di folder `backend/`, dan server tebakan
+   dengan `.venv/Scripts/python api.py` di folder `ml/`.
 4. Di terminal lain, jalankan Expo:
 
    ```
@@ -194,6 +209,8 @@ Pengenalan bisa digeser dengan mouse.
 | Status Database "Terputus"             | PostgreSQL belum jalan, database belum dibuat, atau `DATABASE_URL` salah. Detail errornya ada di terminal backend |
 | `Environment variable ... belum diisi` | File `.env` belum dibuat (langkah 4)                                                                              |
 | `EADDRINUSE`                           | Port 3000, 4000, atau 8081 sedang dipakai program lain                                                            |
+| `[Errno 10048]` di folder `ml/`        | Port 8000 sudah dipakai, biasanya oleh server tebakan yang belum ditutup                                          |
+| Kategori tidak pernah terpilih sendiri | Server tebakan belum jalan. Buka <http://127.0.0.1:8000/health> di laptop. Kalau jalan, modelnya memang ragu      |
 
 Untuk aplikasi HP:
 
@@ -223,10 +240,17 @@ bun test
 Isi database test dihapus tiap kali test jalan. Test menolak jalan kalau nama
 databasenya tidak berakhiran `_test`.
 
+Test server tebakan tidak memakai database:
+
+```
+cd ml
+.venv/Scripts/python -m pytest
+```
+
 ## Lint dan format
 
-Ketiga aplikasi memakai [Biome](https://biomejs.dev) dengan aturan yang sama di
-`biome.json`. Jalankan dari folder `backend/`, `web/`, atau `mobile/`:
+Backend, web, dan aplikasi HP memakai [Biome](https://biomejs.dev) dengan aturan
+yang sama di `biome.json`. Jalankan dari folder `backend/`, `web/`, atau `mobile/`:
 
 | Perintah            | Fungsi                                           |
 | ------------------- | ------------------------------------------------ |

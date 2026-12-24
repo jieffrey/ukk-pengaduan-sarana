@@ -1,8 +1,47 @@
 # Pengujian
 
-Aplikasi diuji dalam tiga putaran. Putaran ketiga menguji halaman depan dan
-pengenalan di aplikasi HP. Putaran kedua menguji denah, "Saya juga", penilaian,
+Aplikasi diuji dalam empat putaran. Putaran keempat menguji tebakan kategori dari
+foto. Putaran ketiga menguji halaman depan dan pengenalan di aplikasi HP. Putaran kedua menguji denah, "Saya juga", penilaian,
 kabar, dan aplikasi HP. Putaran pertama menguji versi 1.0.
+
+## Putaran keempat: tebakan kategori dari foto
+
+Dijalankan pada 24 Desember 2026 dengan data demo di database khusus pengujian. Web
+dan aplikasi HP memakai hasil build dan dibuka di Microsoft Edge dengan script
+Playwright: web di lebar 360 dan 1366, aplikasi HP di lebar 360. Semua kasus dijalankan
+di keduanya, kecuali T14 yang hanya di web.
+
+Fotonya diambil dari data uji, jadi belum pernah dilihat model saat dilatih. Tebakannya
+selalu dari model yang asli. Di kasus T5 dan T10 sampai T14, jawabannya lewat server
+perantara yang bisa menahannya 1,5 sampai 4 detik, karena jawaban aslinya terlalu cepat
+untuk diuji.
+
+| No  | Kasus                                | Langkah                                                  | Hasil yang diharapkan                           | Hasil sebenarnya                                                                         | Status |
+| --- | ------------------------------------ | -------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------- | ------ |
+| T1  | Satu foto tiap kelas                 | Pilih foto AC, lampu, proyektor, lalu meja               | Kategorinya terpilih                            | Keempatnya benar, dan judulnya menjadi "Dari fotonya, ini AC. Salah? Pilih yang benar."  | Lolos  |
+| T2  | Benda lain, model ragu               | Pilih foto benda lain yang ditolak model                 | Form seperti biasa                              | Judul tetap "Apa yang rusak?", tidak ada yang terpilih                                   | Lolos  |
+| T3  | Benda lain, tebakannya keliru        | Pilih foto router, lalu tekan Lainnya                    | Siswa bisa membetulkan                          | Sempat terpilih Proyektor. Setelah ditekan, yang terpilih Lainnya                        | Lolos  |
+| T4  | AC yang jauh di ruangan penuh        | Pilih foto ruang tamu yang ada AC-nya, lalu tekan AC     | Siswa bisa membetulkan                          | Ditebak Meja/Kursi karena sofanya lebih besar. Setelah ditekan, yang terpilih AC         | Lolos  |
+| T5  | Tebakan diganti siswa                | Setelah AC terpilih, tekan Lampu, lalu ganti fotonya     | Pilihan siswa tetap                             | Tetap Lampu, dan judulnya kembali "Apa yang rusak?"                                      | Lolos  |
+| T6  | Foto diganti cepat dua kali          | Pilih tiga foto berturut-turut                           | Yang dipakai foto terakhir                      | Tebakannya untuk foto ketiga                                                             | Lolos  |
+| T7  | Server ML mati sejak awal            | Jalankan tanpa server ML, pilih foto, lalu kirim         | Form seperti biasa                              | Tidak ada pesan error, dan laporannya terkirim                                           | Lolos  |
+| T8  | Server ML mati di antara dua foto    | Pilih foto, matikan server ML, ganti fotonya, lalu kirim | Tebakan pertama tetap, yang kedua tidak ada     | Sesuai, dan laporannya terkirim                                                          | Lolos  |
+| T9  | Kirim dengan tebakan                 | Pilih foto, lalu kirim tanpa mengubah kategorinya        | Laporan tersimpan dengan kategori hasil tebakan | Sesuai                                                                                   | Lolos  |
+| T10 | Menunggu tebakan                     | Pilih foto saat jawaban ditahan                          | "Mengenali foto..." tampil                      | Tampil di sebelah judul, lalu hilang setelah tebakannya datang                           | Lolos  |
+| T11 | Tebakan datang terlambat             | Pilih foto, tekan Lainnya sebelum tebakannya datang      | Pilihan siswa tetap                             | Tetap Lainnya                                                                            | Lolos  |
+| T12 | Foto dihapus sebelum tebakannya jadi | Pilih foto, lalu tekan Hapus foto                        | Tebakannya batal                                | Tidak ada yang terpilih                                                                  | Lolos  |
+| T13 | Kirim sebelum tebakannya jadi        | Pilih foto, isi form, lalu kirim saat jawaban ditahan    | Tidak menunggu                                  | Terkirim dalam 51 ms di web dan 44 ms di aplikasi HP, padahal jawabannya ditahan 4 detik | Lolos  |
+| T14 | Server ML mati saat sedang menebak   | Matikan servernya saat "Mengenali foto..." masih tampil  | Form seperti biasa                              | Tulisannya hilang tanpa pesan error, dan laporannya terkirim                             | Lolos  |
+
+Kasus T1 sampai T4 dan T6 sampai T9 dijalankan saat sambungan ke luar komputer
+diblokir. Tidak ada permintaan ke internet dari browser, web, maupun server ML.
+
+### Hasil putaran keempat
+
+14 kasus, semuanya lolos. Di T3 dan T4 tebakannya memang keliru, dan yang diuji adalah
+apakah siswa bisa membetulkannya. Seberapa sering modelnya salah ditulis di
+[ml/README.md](../ml/README.md#hasil). Yang rusak selama pengerjaan dicatat sebagai
+[Bug 26 sampai 29](debugging.md#ringkasan).
 
 ## Putaran ketiga: halaman depan dan pengenalan
 
@@ -258,19 +297,22 @@ diuji lagi di Microsoft Edge lewat port 3000, dengan `bun run start` dan
 
 ## Test otomatis
 
-Dijalankan di putaran kedua. Backend tidak berubah sejak itu.
+Dijalankan lagi di putaran keempat, kecuali axe untuk 16 halaman, yang dijalankan di
+putaran kedua.
 
-| Test                  | Cakupan                                                                                                                                                  | Hasil                            |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| `bun test` di backend | Migrasi, seed, login web dan HP, hak akses, validasi, ruangan, dukungan, penilaian, kabar, statistik, CSV, dan data yang tidak boleh bocor ke siswa lain | 168 lolos                        |
-| Postman lewat Newman  | Semua endpoint, termasuk yang harus ditolak. Dijalankan dua kali berturut-turut                                                                          | 73 request, 96 pemeriksaan lolos |
-| axe (WCAG A dan AA)   | 16 halaman siswa di web dan aplikasi HP                                                                                                                  | Tidak ada pelanggaran            |
-| Build tanpa internet  | Web dan aplikasi HP di-build saat semua sambungan ke luar komputer diblokir                                                                              | Keduanya berhasil                |
+| Test                  | Cakupan                                                                                                                                                                    | Hasil                            |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `bun test` di backend | Migrasi, seed, login web dan HP, hak akses, validasi, ruangan, dukungan, penilaian, kabar, statistik, CSV, tebakan kategori, dan data yang tidak boleh bocor ke siswa lain | 176 lolos                        |
+| Postman lewat Newman  | Semua endpoint, termasuk yang harus ditolak                                                                                                                                | 74 request, 97 pemeriksaan lolos |
+| `pytest` di ml        | Foto tiap kelas, PNG, WebP, foto miring, saat ragu, foto rusak, bukan foto, dan foto terlalu besar                                                                         | 16 lolos                         |
+| axe (WCAG A dan AA)   | 16 halaman siswa di web dan aplikasi HP, lalu form lapor setelah ada tebakan                                                                                               | Tidak ada pelanggaran            |
+| Build tanpa internet  | Web dan aplikasi HP di-build saat semua sambungan ke luar komputer diblokir                                                                                                | Keduanya berhasil                |
 
 Area tekan di halaman siswa juga diukur: semuanya minimal 44 x 44.
 
 ## Yang belum diuji
 
+- Tebakan untuk foto yang diambil di sekolah, dan foto langsung dari kamera HP
 - HP sungguhan dengan Expo Go, termasuk kamera dan izinnya, keyboard, tarik ke
   bawah untuk memuat ulang, TalkBack, dan sambungan lewat hotspot. Yang sudah
   diperiksa: laptop mengirim aplikasi versi Android dan data backend lewat alamat

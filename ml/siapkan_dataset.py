@@ -228,6 +228,12 @@ def potong(foto: Foto) -> Image.Image | None:
     return siapkan_gambar(gambar)
 
 
+def foto_utuh(foto: Foto) -> Image.Image:
+    """Foto yang sama tanpa dipotong ke bendanya, seperti yang dikirim siswa."""
+    gambar = Image.open(foto.berkas).convert("RGB")
+    return siapkan_gambar(gambar.crop(batas_isi(gambar)) if foto.kotak else gambar)
+
+
 # ---------------------------------------------------------------- membagi dan menyimpan
 
 
@@ -265,7 +271,8 @@ def buat_lembar_contoh(acak: random.Random) -> None:
     kelas = sorted(folder.name for folder in (SIAP / "latih").iterdir())
     lembar = Image.new("RGB", (8 * 224, len(kelas) * 224))
     for baris, nama in enumerate(kelas):
-        for kolom, berkas in enumerate(acak.sample(sorted(SIAP.glob(f"*/{nama}/*.jpg")), 8)):
+        potongan = [b for b in sorted(SIAP.glob(f"*/{nama}/*.jpg")) if "foto-utuh" not in b.parts]
+        for kolom, berkas in enumerate(acak.sample(potongan, 8)):
             lembar.paste(Image.open(berkas), (kolom * 224, baris * 224))
     lembar.save(HASIL / "contoh-dataset.png")
 
@@ -297,12 +304,12 @@ def main() -> None:
     acak.shuffle(potongan)
     per_kelas = defaultdict(lambda: defaultdict(list))
     for foto, gambar in potongan:
-        per_kelas[foto.kelas][foto.sumber].append(gambar)
+        per_kelas[foto.kelas][foto.sumber].append((foto, gambar))
 
     shutil.rmtree(SIAP, ignore_errors=True)
     HASIL.mkdir(exist_ok=True)
 
-    lain = per_kelas.pop("benda_lain")["E-waste, benda lain"]
+    lain = [gambar for _, gambar in per_kelas.pop("benda_lain")["E-waste, benda lain"]]
     tengah = len(lain) // 2
     simpan(lain[:tengah], SIAP / "benda-lain" / "validasi", "benda-lain")
     simpan(lain[tengah:], SIAP / "benda-lain" / "uji", "benda-lain")
@@ -315,7 +322,9 @@ def main() -> None:
             nama = re.sub(r"\W+", "-", sumber.lower())
             # Tiap sumber dibagi sendiri, supaya semuanya ada di data latih, validasi, dan uji.
             for bagian, isi in bagi(daftar).items():
-                simpan(isi, SIAP / bagian / kelas, nama)
+                simpan([gambar for _, gambar in isi], SIAP / bagian / kelas, nama)
+                if bagian == "uji":
+                    simpan([foto_utuh(foto) for foto, _ in isi], SIAP / "foto-utuh" / kelas, nama)
                 jumlah[bagian] += len(isi)
             rincian[sumber] = {
                 "berkas": sum(f.banyak_berkas for f in ditemukan if f.sumber == sumber),
