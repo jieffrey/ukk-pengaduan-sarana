@@ -675,7 +675,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"punya histori\", () => pm.expect(pm.response.json().data.histori).to.have.lengthOf(1));"
+                  "pm.test(\"punya histori\", () => pm.expect(pm.response.json().data.histori).to.have.lengthOf(1));",
+                  "pm.test(\"jumlah berulang tidak dikirim ke siswa\", () => pm.expect(pm.response.json().data).to.not.have.property(\"jumlah_berulang\"));"
                 ]
               }
             }
@@ -810,6 +811,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"ada tanggalnya\", () => {",
+                  "  for (const aspirasi of pm.response.json().data) pm.expect(aspirasi).to.have.property(\"dibuat_pada\");",
+                  "});",
                   "pm.test(\"identitas pelapor tidak ikut\", () => {",
                   "  for (const aspirasi of pm.response.json().data) {",
                   "    pm.expect(aspirasi).to.not.have.any.keys(\"nis\", \"nama\", \"kelas\", \"foto\", \"feedback\", \"histori\");",
@@ -1329,7 +1333,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"histori lengkap\", () => pm.expect(pm.response.json().data.histori).to.have.lengthOf(4));"
+                  "pm.test(\"histori lengkap\", () => pm.expect(pm.response.json().data.histori).to.have.lengthOf(4));",
+                  "pm.test(\"jumlah berulang dikirim ke admin\", () => pm.expect(pm.response.json().data.jumlah_berulang).to.be.at.least(1));"
                 ]
               }
             }
