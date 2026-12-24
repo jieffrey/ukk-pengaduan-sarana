@@ -13,13 +13,15 @@ const PESAN_TIDAK_TERHUBUNG =
 
 /**
  * Mengirim perubahan dari browser ke backend lewat /api/v1.
- * Input: method, path API, dan isi berupa objek (dikirim sebagai JSON) atau FormData.
+ * Input: method, path API, isi berupa objek (dikirim sebagai JSON) atau FormData, dan sinyal kalau
+ * pengirimannya bisa dibatalkan.
  * Output: isi `data` dari response. Gagal: GagalApi.
  */
 export async function kirim<T>(
   method: "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
   isi?: object | FormData,
+  sinyal?: AbortSignal,
 ): Promise<T> {
   const berupaForm = isi instanceof FormData;
   let res: Response;
@@ -28,6 +30,7 @@ export async function kirim<T>(
       method,
       headers: isi && !berupaForm ? { "Content-Type": "application/json" } : undefined,
       body: isi && (berupaForm ? isi : JSON.stringify(isi)),
+      signal: sinyal,
     });
   } catch {
     throw new GagalApi(0, PESAN_TIDAK_TERHUBUNG);

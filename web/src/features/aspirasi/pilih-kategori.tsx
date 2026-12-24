@@ -9,11 +9,27 @@ const IKON: Record<string, LucideIcon> = {
   "Meja/Kursi": Armchair,
 };
 
+type Props = {
+  daftar: Kategori[];
+  dipilih: number | null;
+  pilih: (id: number) => void;
+  /** Nama kategori hasil tebakan dari foto, atau null kalau tidak ada. */
+  tebakan: string | null;
+  mengenaliFoto: boolean;
+};
+
 /** Pilihan kategori berupa kotak bergambar. Isinya radio, jadi nilainya ikut terkirim di form. */
-export function PilihKategori({ daftar }: { daftar: Kategori[] }) {
+export function PilihKategori({ daftar, dipilih, pilih, tebakan, mengenaliFoto }: Props) {
   return (
     <fieldset>
-      <legend className="mb-2.5 font-semibold">Apa yang rusak?</legend>
+      {/* aria-live membuat pembaca layar menyebut tebakannya begitu muncul. */}
+      <legend aria-live="polite" className="mb-2.5 font-semibold">
+        {tebakan ? `Dari fotonya, ini ${tebakan}. ` : "Apa yang rusak? "}
+        <span className="inline-block text-[13px] font-normal text-redup">
+          {tebakan && "Salah? Pilih yang benar."}
+          {mengenaliFoto && "Mengenali foto..."}
+        </span>
+      </legend>
       {/* Lebar terkecil tiap kotak mengikuti kata terpanjangnya, jadi namanya tidak terpotong. */}
       <div className="flex flex-wrap gap-1.5">
         {daftar.map(({ id_kategori, ket_kategori }) => {
@@ -27,6 +43,8 @@ export function PilihKategori({ daftar }: { daftar: Kategori[] }) {
                 type="radio"
                 name="id_kategori"
                 value={id_kategori}
+                checked={id_kategori === dipilih}
+                onChange={() => pilih(id_kategori)}
                 required
                 className="sr-only"
               />

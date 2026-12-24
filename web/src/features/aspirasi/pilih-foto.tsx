@@ -20,13 +20,14 @@ function periksaFoto(file: File): string | null {
   return null;
 }
 
+type Props = { file: File | null; ubah: (file: File | null) => void };
+
 /**
  * Isian foto dengan pratinjau. Filenya ikut terkirim bersama form lewat nama "foto".
  * Foto yang tidak memenuhi syarat langsung dikeluarkan dari form.
  */
-export function PilihFoto() {
+export function PilihFoto({ file, ubah }: Props) {
   const input = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<File | null>(null);
   const [pratinjau, setPratinjau] = useState<string | null>(null);
   const [gagal, setGagal] = useState<string | null>(null);
 
@@ -44,7 +45,7 @@ export function PilihFoto() {
 
   function kosongkan() {
     if (input.current) input.current.value = "";
-    setFile(null);
+    ubah(null);
   }
 
   function hapus() {
@@ -61,7 +62,7 @@ export function PilihFoto() {
       kosongkan();
       return;
     }
-    setFile(dipilih);
+    ubah(dipilih);
   }
 
   return (

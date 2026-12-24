@@ -461,6 +461,44 @@
           }
         },
         {
+          "name": "Tebak kategori dari foto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 dengan foto, 400 tanpa foto\", () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/tebakan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tebakan"
+              ]
+            },
+            "description": "Pilih dulu file JPG, PNG, atau WebP di field foto. data bernilai null kalau modelnya ragu atau server ML mati."
+          }
+        },
+        {
           "name": "Kirim aspirasi",
           "event": [
             {
