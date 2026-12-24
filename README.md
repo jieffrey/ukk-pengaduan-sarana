@@ -19,7 +19,7 @@ Dokumen analisis dan desain ada di folder `docs/`.
 | `web/`     | Aplikasi web: Next.js, TypeScript, Tailwind CSS            |
 | `mobile/`  | Aplikasi HP siswa: Expo, TypeScript, NativeWind            |
 | `ml/`      | Server yang menebak kategori dari foto: Python, FastAPI    |
-| `iot/`     | Perangkat IoT (fase berikutnya)                            |
+| `iot/`     | Simulasi panel lapor di ruangan: ESP32, tombol, dan RFID   |
 | `docs/`    | Dokumentasi project                                        |
 | `scripts/` | Script bantu untuk pengembangan                            |
 
