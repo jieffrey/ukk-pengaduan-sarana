@@ -4,6 +4,11 @@ Aplikasi untuk melaporkan kerusakan atau masalah sarana sekolah dan memantau
 penanganannya. Dibuat untuk Uji Kompetensi Keahlian (UKK) Rekayasa Perangkat
 Lunak, Paket 3.
 
+| Pengguna | Aplikasi                                                          |
+| -------- | ----------------------------------------------------------------- |
+| Admin    | Web: dasbor, denah sekolah, laporan, ruangan, kategori, dan siswa |
+| Siswa    | Aplikasi HP. Web dengan fitur yang sama ada sebagai cadangan      |
+
 Dokumen analisis dan desain ada di folder `docs/`.
 
 ## Struktur
@@ -12,6 +17,7 @@ Dokumen analisis dan desain ada di folder `docs/`.
 | ---------- | ---------------------------------------------------------- |
 | `backend/` | REST API: Bun, Hono, TypeScript, raw SQL lewat postgres-js |
 | `web/`     | Aplikasi web: Next.js, TypeScript, Tailwind CSS            |
+| `mobile/`  | Aplikasi HP siswa: Expo, TypeScript, NativeWind            |
 | `ml/`      | Machine learning (fase berikutnya)                         |
 | `iot/`     | Perangkat IoT (fase berikutnya)                            |
 | `docs/`    | Dokumentasi project                                        |
@@ -38,6 +44,8 @@ cd backend
 bun install
 cd ../web
 bun install
+cd ../mobile
+bun install
 cd ..
 ```
 
@@ -61,7 +69,8 @@ cp web/.env.example web/.env
 
 Buka `backend/.env`, ganti `ganti_password` dengan password PostgreSQL, dan isi
 `JWT_SECRET` dengan teks acak.
-Isi `web/.env` sudah cocok kalau backend memakai port 4000.
+Isi `web/.env` sudah cocok kalau backend memakai port 4000. Aplikasi HP tidak
+butuh `.env`.
 
 File `.env` tidak ikut ter-commit.
 
@@ -103,8 +112,7 @@ bun run dev
 ```
 
 Buka <http://localhost:3000> dan masuk dengan akun demo admin. Kalau berhasil,
-kartu "Status sistem" di dashboard menampilkan Backend "Aktif" dan Database
-"Terhubung".
+Dasbor menampilkan jumlah laporan dan grafiknya.
 
 ### Mode produksi
 
@@ -120,16 +128,75 @@ bun run start
 `BACKEND_URL` dikunci saat build. Kalau nilainya diganti, jalankan
 `bun run build` lagi.
 
-### Kalau bermasalah
+## Menjalankan aplikasi HP
+
+Aplikasinya dibuka lewat Expo Go, dan mengambil data dari backend di laptop. HP
+dan laptop harus berada di jaringan yang sama. Internet tidak dibutuhkan.
+
+### Persiapan, sekali saja
+
+1. Pasang **Expo Go** di HP selagi ada internet. Versinya harus mendukung SDK 58.
+2. Izinkan HP masuk ke port 4000 (backend) dan 8081 (Expo). Buka PowerShell
+   sebagai administrator, lalu jalankan:
+
+   ```
+   New-NetFirewallRule -DisplayName "Pengaduan Sarana" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 4000,8081 -RemoteAddress LocalSubnet
+   ```
+
+   Izin ini hanya berlaku untuk perangkat di jaringan yang sama. Untuk
+   menghapusnya, jalankan `Remove-NetFirewallRule -DisplayName "Pengaduan Sarana"`.
+
+### Tanpa internet, lewat hotspot HP
+
+1. Nyalakan hotspot di HP. Data seluler boleh mati.
+2. Sambungkan Wi-Fi laptop ke hotspot itu.
+3. Jalankan backend dengan `bun run start` di folder `backend/`.
+4. Di terminal lain, jalankan Expo:
+
+   ```
+   cd mobile
+   npx expo start --offline
+   ```
+
+5. Pindai kode QR di terminal dengan Expo Go, lalu masuk dengan akun demo siswa.
+
+Sambungkan ke hotspot sebelum menjalankan Expo, karena alamat di kode QR
+ditentukan saat Expo mulai. Aplikasi HP memanggil backend di alamat yang sama,
+dengan port 4000. Peringatan `Unable to resolve manifest assets` di terminal bisa
+diabaikan.
+
+Untuk presentasi, tambahkan `--no-dev --minify` supaya aplikasinya lebih ringan.
+
+### Di browser, tanpa HP
+
+```
+cd mobile
+npx expo start --web --offline
+```
+
+Alamatnya <http://localhost:8081>. Ini hanya untuk mencoba. Login di HP disimpan di
+penyimpanan aman milik sistem, sedangkan di browser disimpan di localStorage.
+
+## Kalau bermasalah
 
 | Gejala                                 | Penyebab dan solusi                                                                                               |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| "Data tidak bisa dimuat"               | Backend atau database mati. Cek dengan dua baris di bawah ini                                                     |
+| "Data tidak bisa dimuat"               | Backend atau database mati. Di halaman admin, kartu "Status sistem" menunjukkan yang mana                         |
 | Status Backend "Mati"                  | Backend belum jalan, atau `BACKEND_URL` di `web/.env` salah                                                       |
 | `relation ... does not exist`          | Tabel belum dibuat, jalankan `bun run migrate` di `backend/`                                                      |
 | Status Database "Terputus"             | PostgreSQL belum jalan, database belum dibuat, atau `DATABASE_URL` salah. Detail errornya ada di terminal backend |
 | `Environment variable ... belum diisi` | File `.env` belum dibuat (langkah 4)                                                                              |
-| `EADDRINUSE`                           | Port 3000 atau 4000 sedang dipakai program lain                                                                   |
+| `EADDRINUSE`                           | Port 3000, 4000, atau 8081 sedang dipakai program lain                                                            |
+
+Untuk aplikasi HP:
+
+| Gejala                                      | Penyebab dan solusi                                                                                                                                                                 |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Expo Go tidak bisa membuka kode QR          | Alamat di bawah kode QR harus alamat laptop di hotspot. Bandingkan dengan `ipconfig`, bagian Wi-Fi                                                                                  |
+| Alamat di kode QR salah                     | Laptop punya jaringan lain, misalnya kabel atau VirtualBox. Tentukan sendiri alamatnya di PowerShell sebelum menjalankan Expo: `$env:REACT_NATIVE_PACKAGER_HOSTNAME="192.168.1.10"` |
+| "Server di http://... tidak bisa dihubungi" | Backend belum jalan, atau port 4000 belum diizinkan. Buka `http://<alamat laptop>:4000/api/v1/health` di browser HP untuk memastikan                                                |
+| Backend ada di laptop lain                  | Salin `mobile/.env.example` jadi `mobile/.env`, isi `EXPO_PUBLIC_API_URL`, lalu jalankan Expo lagi                                                                                  |
+| Aplikasi HP tetap tidak jalan               | Pakai web siswa. Fitur dan akunnya sama                                                                                                                                             |
 
 ## Test
 
@@ -151,8 +218,8 @@ databasenya tidak berakhiran `_test`.
 
 ## Lint dan format
 
-Backend dan web memakai [Biome](https://biomejs.dev) dengan aturan yang sama di
-`biome.json`. Jalankan dari folder `backend/` atau `web/`:
+Ketiga aplikasi memakai [Biome](https://biomejs.dev) dengan aturan yang sama di
+`biome.json`. Jalankan dari folder `backend/`, `web/`, atau `mobile/`:
 
 | Perintah            | Fungsi                                           |
 | ------------------- | ------------------------------------------------ |

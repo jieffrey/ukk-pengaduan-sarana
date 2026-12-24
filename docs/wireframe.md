@@ -16,7 +16,7 @@ memakai gaya yang sama.
 | Bayangan     | Hanya untuk menu pil, lembar bawah, dan pilihan aktif di tombol pilihan                                                   |
 | Status       | Selalu memakai teks. Menunggu kuning, Diproses biru, Selesai hijau                                                        |
 | Animasi      | Memilih ruangan, membuka lembar bawah, dan pindah halaman. Di bawah 250 ms, mati kalau pengguna meminta gerakan dikurangi |
-| Sumber warna | Semua warna berupa token: `web/src/app/globals.css` dan `mobile/src/global.css`                                           |
+| Sumber warna | Semua warna berupa token: `web/src/app/globals.css` dan `mobile/src/lib/warna.ts`                                         |
 
 ## Admin (web)
 
@@ -59,18 +59,21 @@ atau menghapusnya.
 
 ```
 | < Aspirasi                                                       |
-| Lampu, Lab RPL                      | Ubah status                |
-| Adi Pratama, XII RPL 1              | (o) Diproses  ( ) Selesai  |
-| Dua lampu di baris belakang mati    | Umpan balik                |
-| [ foto ]                            | [________________________] |
-|                                     | [Simpan status]            |
-| Progres                             |                            |
-| (x) Dikirim   5 Des, 08.00          | Catatan progres            |
-| ( ) Diproses                        | [________________________] |
-| ( ) Selesai                         | [Tambah catatan]           |
+| Lampu, Lab RPL                                        [Diproses] |
+|                                                                  |
+| [ foto ]                            | Tindakan                   |
+| Dua lampu di baris belakang mati    | Umpan balik (wajib)        |
+| Adi Pratama, XII RPL 1              | [________________________] |
+| 2 siswa lain mengalami hal yang sama| [Tandai selesai]           |
+|                                     |                            |
+| Perjalanan laporan                  | Catatan progres            |
+| (x) Dikirim    5 Des 2026, 08.00    | [________________________] |
+| (x) Diproses   6 Des 2026, 10.00    | [Tambah catatan]           |
+| ( ) Selesai                         |                            |
 ```
 
-Kedua form disembunyikan setelah status Selesai.
+Saat Menunggu, tombolnya "Mulai proses" dan "Langsung tandai selesai". Kedua
+form disembunyikan setelah status Selesai.
 
 ### Kategori dan siswa
 
@@ -87,12 +90,13 @@ Form tambah dan ubah muncul di dialog. Hapus selalu meminta konfirmasi.
 ### Laporan cetak
 
 ```
-| Laporan Pengaduan Sarana                                         |
-| Desember 2026                                                    |
-| Masuk 32      Selesai 24      Rata-rata beres 4,2 hari           |
-| Per status            | Per kategori                             |
+| Laporan pengaduan sarana sekolah                                 |
+| Desember 2026. Dicetak 24 Des 2026.                              |
+| 32 laporan masuk dan 24 diselesaikan bulan ini.                  |
 |                                                                  |
-| No | Tanggal | Ruangan | Kerusakan | Pelapor | Status            |
+| Status laporan yang masuk     | Kategori                         |
+|                                                                  |
+| Tanggal | Ruangan | Kerusakan | Siswa | Status                   |
 ```
 
 ## Siswa (aplikasi HP dan web)
@@ -129,12 +133,15 @@ Dua hal di gambar yang sengaja dibuat berbeda di aplikasi:
 +--------------------------------+
 | < Kabar                        |
 | ------------------------------ |
-| [18] AC, Ruang 18    [Diproses]|
+| [18] AC, Ruang 18          (o) |
+|      Ada catatan baru          |
 |      Remote sudah dipesan      |
-|      12 Des, 08.30        (o)  |
+|      12 Des 2026, 08.30 WIB    |
 | ------------------------------ |
-| [4]  AC, Ruang 4     [Selesai] |
-|      Kamu ikut mendukung       |
+| [4]  AC, Ruang 4               |
+|      Sudah selesai, laporan    |
+|      yang kamu dukung          |
+|      10 Des 2026, 14.00 WIB    |
 +--------------------------------+
 ```
 
