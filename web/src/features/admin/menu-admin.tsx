@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { LayoutDashboard, MapIcon, MessageSquareText, Tag, Users } from "lucide-react";
+import { DoorOpen, LayoutDashboard, MapIcon, MessageSquareText, Tag, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,6 +13,7 @@ const KELOMPOK = [
     { href: "/admin/aspirasi", teks: "Aspirasi", Ikon: MessageSquareText },
   ],
   [
+    { href: "/admin/ruangan", teks: "Ruangan", Ikon: DoorOpen },
     { href: "/admin/kategori", teks: "Kategori", Ikon: Tag },
     { href: "/admin/siswa", teks: "Siswa", Ikon: Users },
   ],
