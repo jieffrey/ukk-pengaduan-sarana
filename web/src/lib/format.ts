@@ -7,6 +7,12 @@ const BULAN = new Intl.DateTimeFormat("id-ID", {
   timeZone: "Asia/Jakarta",
 });
 
+const BULAN_SINGKAT = new Intl.DateTimeFormat("id-ID", {
+  month: "short",
+  timeZone: "Asia/Jakarta",
+});
+const SATU_DESIMAL = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
+
 const HARI_WIB = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" });
 
 /**
@@ -39,6 +45,21 @@ export function formatTanggalJam(iso: string): string {
 /** Mengubah YYYY-MM menjadi nama bulan, contoh "Desember 2026". */
 export function formatBulan(bulan: string): string {
   return BULAN.format(new Date(`${bulan}-01T00:00:00+07:00`));
+}
+
+/** Mengubah YYYY-MM menjadi nama bulan singkat, contoh "Des". */
+export function formatBulanSingkat(bulan: string): string {
+  return BULAN_SINGKAT.format(new Date(`${bulan}-01T00:00:00+07:00`));
+}
+
+/** Bulan berjalan menurut WIB, berformat YYYY-MM. */
+export function bulanSekarang(): string {
+  return HARI_WIB.format(new Date()).slice(0, 7);
+}
+
+/** Menulis angka dengan koma dan paling banyak satu angka desimal, contoh "4,2". */
+export function formatAngka(angka: number): string {
+  return SATU_DESIMAL.format(angka);
 }
 
 /** Mengambil huruf depan dua kata pertama, contoh "Petugas Sarana" menjadi "PS". */
