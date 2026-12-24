@@ -6,7 +6,7 @@ import { KepalaHalaman } from "@/components/kepala-halaman";
 import { KonfirmasiHapus } from "@/components/konfirmasi-hapus";
 import { PesanBerhasil } from "@/components/pesan";
 import { Button } from "@/components/ui/button";
-import { useDialog } from "@/hooks/use-dialog";
+import { useSementara } from "@/hooks/use-sementara";
 import type { Kategori } from "@/lib/tipe";
 import { FormKategori } from "./form-kategori";
 
@@ -15,7 +15,7 @@ type Dibuka = { aksi: "tambah" } | { aksi: "ubah" | "hapus"; kategori: Kategori 
 /** Isi halaman kategori: daftar beserta tombol tambah, ubah, dan hapus. */
 export function KelolaKategori({ daftar }: { daftar: Kategori[] }) {
   const router = useRouter();
-  const [dibuka, setDibuka] = useDialog<Dibuka>();
+  const [dibuka, setDibuka] = useSementara<Dibuka>();
   const [berhasil, setBerhasil] = useState<string | null>(null);
 
   function buka(dialog: Dibuka) {

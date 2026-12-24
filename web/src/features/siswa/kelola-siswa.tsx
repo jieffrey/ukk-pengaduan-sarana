@@ -7,7 +7,7 @@ import { KonfirmasiHapus } from "@/components/konfirmasi-hapus";
 import { PesanBerhasil } from "@/components/pesan";
 import { Button } from "@/components/ui/button";
 import { Table, TableCell, TableHead, TableRow } from "@/components/ui/table";
-import { useDialog } from "@/hooks/use-dialog";
+import { useSementara } from "@/hooks/use-sementara";
 import type { Siswa } from "@/lib/tipe";
 import { FormSiswa } from "./form-siswa";
 
@@ -23,7 +23,7 @@ type Props = {
 /** Isi halaman siswa: tabel beserta tombol tambah, ubah, dan hapus. */
 export function KelolaSiswa({ daftar, cari, children }: Props) {
   const router = useRouter();
-  const [dibuka, setDibuka] = useDialog<Dibuka>();
+  const [dibuka, setDibuka] = useSementara<Dibuka>();
   const [berhasil, setBerhasil] = useState<string | null>(null);
 
   function buka(dialog: Dibuka) {
