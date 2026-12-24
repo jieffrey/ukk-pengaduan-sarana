@@ -52,20 +52,33 @@ type Props = {
   /** Semua ruangan di satu gedung. */
   ruangan: RuanganDenah[];
   lantai: number;
-  dipilih: number;
-  pilih: (idRuangan: number) => void;
+  /** Ruangan yang terangkat, atau null. */
+  dipilih: number | null;
+  /** Kalau kosong, denahnya hanya gambar dan tidak bisa ditekan. */
+  pilih?: (idRuangan: number) => void;
+  /** Warna alas gedung. */
+  alas?: string;
+  /** Mengisi tempat yang tersedia, dan mengecil kalau tempatnya pendek. */
+  penuh?: boolean;
 };
 
 /** Denah miring satu lantai. Seluruh bentuk ruangan bisa ditekan, bukan cuma tulisannya. */
-export function PetaDenah({ ruangan, lantai, dipilih, pilih }: Props) {
-  const { alas, bidang, label } = gambarDenah(ruangan, lantai, dipilih, LEBAR, TINGGI);
+export function PetaDenah({
+  ruangan,
+  lantai,
+  dipilih,
+  pilih,
+  alas = warna.lembut,
+  penuh = false,
+}: Props) {
+  const denah = gambarDenah(ruangan, lantai, dipilih, LEBAR, TINGGI);
   const cari = (id: number | undefined) => ruangan.find((r) => r.id_ruangan === id) ?? null;
 
   return (
-    <View className="w-full" style={{ aspectRatio: LEBAR / TINGGI }}>
+    <View className="w-full" style={penuh ? { flex: 1 } : { aspectRatio: LEBAR / TINGGI }}>
       <Svg width="100%" height="100%" viewBox={`0 0 ${LEBAR} ${TINGGI}`}>
-        <Polygon points={alas} fill={warna.lembut} />
-        {gabungPerRuangan(bidang).map((balok) => {
+        <Polygon points={denah.alas} fill={alas} />
+        {gabungPerRuangan(denah.bidang).map((balok) => {
           const isi = cari(balok[0]?.ruangan?.id_ruangan);
           const aktif = isi?.id_ruangan === dipilih;
           const gambar = balok.map(({ titik, muka }) => (
@@ -82,10 +95,10 @@ export function PetaDenah({ ruangan, lantai, dipilih, pilih }: Props) {
 
           const keadaan = isi.status ? TULISAN_STATUS[isi.status].toLowerCase() : "aman";
           const nama = `${isi.nama}, ${keadaan}${aktif ? ", dipilih" : ""}`;
-          const letak = label.find((satu) => satu.ruangan.id_ruangan === isi.id_ruangan);
+          const letak = denah.label.find((satu) => satu.ruangan.id_ruangan === isi.id_ruangan);
           const ukuran = /^\d+$/.test(isi.label ?? "") ? 15 : 12;
           return (
-            <G key={isi.id_ruangan} {...tombolBentuk(nama, () => pilih(isi.id_ruangan))}>
+            <G key={isi.id_ruangan} {...(pilih && tombolBentuk(nama, () => pilih(isi.id_ruangan)))}>
               {gambar}
               {letak && (
                 <TeksSvg
