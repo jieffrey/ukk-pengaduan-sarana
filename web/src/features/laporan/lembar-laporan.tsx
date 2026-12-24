@@ -60,8 +60,14 @@ export function LembarLaporan({ laporan }: { laporan: Laporan }) {
         {aspirasi.length === 0 ? (
           <p className="border-t py-3">Tidak ada laporan yang masuk di bulan ini.</p>
         ) : (
-          // Di layar sempit tabelnya digeser ke samping. Saat dicetak tabelnya selalu muat.
-          <div className="overflow-x-auto print:overflow-visible">
+          // Di layar sempit tabelnya digeser ke samping. Saat dicetak tabelnya selalu muat. tabIndex
+          // membuatnya bisa digeser dengan tombol panah di semua browser.
+          <section
+            aria-label="Tabel laporan"
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: dibutuhkan untuk menggeser lewat keyboard
+            tabIndex={0}
+            className="overflow-x-auto print:overflow-visible"
+          >
             <table className="w-full min-w-150 border-b text-left text-[13px] print:min-w-0 print:text-[9pt]">
               <thead>
                 <tr className="border-y border-teks">
@@ -90,7 +96,7 @@ export function LembarLaporan({ laporan }: { laporan: Laporan }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </section>
         )}
       </section>
     </article>

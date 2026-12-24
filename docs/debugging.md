@@ -38,6 +38,8 @@ Detail tiap perbaikan bisa dilihat dengan `git show <commit>`.
 | 29  | Keterangan tebakan terpotong di tengah kalimat          | Web     | Tangkapan layar            | `48dfa6f`            |
 | 30  | Pesan gagal "Saya juga" tertutup tombol kirim           | Web     | Tangkapan layar            | `0d5f660`            |
 | 31  | Foto yang sama ada di data latih dan data uji           | ML      | Membandingkan sidik gambar | `2e610e4`            |
+| 32  | Geser tabel laporan lewat keyboard bergantung browser   | Web     | Pemeriksaan aksesibilitas  | `0f415bd`            |
+| 33  | Nama petak ruangan berbeda dari tulisan di layar        | Web     | Pemeriksaan aksesibilitas  | `49297fb`            |
 
 Bug nomor 1, 3, 5, 11 sampai 15, 18 sampai 22, dan 26 sampai 29 diperbaiki sebelum
 kodenya di-commit, jadi commit yang ditulis sudah berisi versi yang benar.
@@ -326,3 +328,23 @@ kodenya di-commit, jadi commit yang ditulis sudah berisi versi yang benar.
   foto uji, dan yang mirip dibuang. Data ujinya tidak diubah. Model yang dipakai server
   dilatih sebelum ini, jadi catatannya ditulis di
   [ml/README.md](../ml/README.md#cara-data-disiapkan).
+
+## 32. Geser tabel laporan lewat keyboard bergantung browser
+
+- **Gejala:** di layar 360px, tabel di halaman Laporan bulanan lebih lebar dari layar.
+  axe melaporkan bagian itu tidak bisa dipilih dengan keyboard. Di Microsoft Edge 159
+  tabelnya tetap bisa digeser, karena browsernya menambahkan sendiri. Browser yang
+  tidak melakukan itu belum dicoba.
+- **Sebab:** bagian yang digeser hanya menerima tombol panah kalau bisa dipilih dengan
+  Tab. Tabel lain berisi tautan yang bisa dipilih, sedangkan tabel ini tidak.
+  Pemeriksaan sebelumnya hanya mencakup halaman siswa dan detail aspirasi admin.
+- **Solusi:** pembungkus tabelnya diberi `tabIndex={0}` dan nama, jadi tidak
+  bergantung pada browsernya.
+
+## 33. Nama petak ruangan berbeda dari tulisan di layar
+
+- **Gejala:** di halaman Ruangan, petak bertuliskan "Perpus" dikenal pembaca layar dan
+  perintah suara sebagai "Perpustakaan". Menyebut tulisan yang terlihat belum tentu
+  memilih petak itu.
+- **Sebab:** `aria-label` hanya berisi nama lengkap, tanpa label singkat yang tampil.
+- **Solusi:** namanya diawali label yang terlihat, menjadi "Perpus, Perpustakaan".
