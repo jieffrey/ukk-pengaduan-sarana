@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import { Memuat, PesanGagal } from "@/components/pesan";
 import { bacaHalaman, PindahHalaman } from "@/components/pindah-halaman";
 import { bacaFilter, susunQuery } from "@/features/aspirasi/filter";
@@ -65,7 +66,7 @@ async function Isi({ searchParams }: Props) {
 export default function HalamanAspirasi({ searchParams }: Props) {
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">Aspirasi</h1>
+      <KepalaHalaman judul="Aspirasi" />
       <Suspense fallback={<Memuat />}>
         <Isi searchParams={searchParams} />
       </Suspense>

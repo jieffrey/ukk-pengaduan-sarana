@@ -4,11 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { KonfirmasiHapus } from "@/components/konfirmasi-hapus";
 import { PesanBerhasil } from "@/components/pesan";
-import { Tombol } from "@/components/tombol";
+import { Button } from "@/components/ui/button";
+import { useDialog } from "@/hooks/use-dialog";
 import type { Siswa } from "@/lib/tipe";
 import { FormSiswa } from "./form-siswa";
 
-type Dibuka = { aksi: "tambah" } | { aksi: "ubah" | "hapus"; siswa: Siswa } | null;
+type Dibuka = { aksi: "tambah" } | { aksi: "ubah" | "hapus"; siswa: Siswa };
 
 const KEPALA = "px-3 py-3 text-sm font-semibold text-redup";
 const SEL = "block md:table-cell md:px-3 md:py-2";
@@ -16,7 +17,7 @@ const SEL = "block md:table-cell md:px-3 md:py-2";
 /** Tabel siswa beserta tombol tambah, ubah, dan hapus. Input: daftar siswa dan kata pencarian. */
 export function KelolaSiswa({ daftar, cari }: { daftar: Siswa[]; cari: string }) {
   const router = useRouter();
-  const [dibuka, setDibuka] = useState<Dibuka>(null);
+  const [dibuka, setDibuka] = useDialog<Dibuka>();
   const [berhasil, setBerhasil] = useState<string | null>(null);
 
   function buka(dialog: Dibuka) {
@@ -32,9 +33,7 @@ export function KelolaSiswa({ daftar, cari }: { daftar: Siswa[]; cari: string })
 
   return (
     <div className="space-y-4">
-      <Tombol gaya="utama" onClick={() => buka({ aksi: "tambah" })}>
-        Tambah siswa
-      </Tombol>
+      <Button onClick={() => buka({ aksi: "tambah" })}>Tambah siswa</Button>
       <PesanBerhasil pesan={berhasil} />
       {daftar.length === 0 ? (
         <p className="border-y border-garis py-6">
@@ -60,19 +59,20 @@ export function KelolaSiswa({ daftar, cari }: { daftar: Siswa[]; cari: string })
                   <td className={SEL}>{siswa.kelas}</td>
                   <td className={SEL}>
                     <span className="flex gap-2">
-                      <Tombol
+                      <Button
+                        variant="outline"
                         aria-label={`Ubah ${siswa.nama}`}
                         onClick={() => buka({ aksi: "ubah", siswa })}
                       >
                         Ubah
-                      </Tombol>
-                      <Tombol
-                        gaya="bahaya"
+                      </Button>
+                      <Button
+                        variant="destructive"
                         aria-label={`Hapus ${siswa.nama}`}
                         onClick={() => buka({ aksi: "hapus", siswa })}
                       >
                         Hapus
-                      </Tombol>
+                      </Button>
                     </span>
                   </td>
                 </tr>

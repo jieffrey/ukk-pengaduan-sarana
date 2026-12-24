@@ -4,16 +4,17 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { KonfirmasiHapus } from "@/components/konfirmasi-hapus";
 import { PesanBerhasil } from "@/components/pesan";
-import { Tombol } from "@/components/tombol";
+import { Button } from "@/components/ui/button";
+import { useDialog } from "@/hooks/use-dialog";
 import type { Kategori } from "@/lib/tipe";
 import { FormKategori } from "./form-kategori";
 
-type Dibuka = { aksi: "tambah" } | { aksi: "ubah" | "hapus"; kategori: Kategori } | null;
+type Dibuka = { aksi: "tambah" } | { aksi: "ubah" | "hapus"; kategori: Kategori };
 
 /** Daftar kategori beserta tombol tambah, ubah, dan hapus. */
 export function KelolaKategori({ daftar }: { daftar: Kategori[] }) {
   const router = useRouter();
-  const [dibuka, setDibuka] = useState<Dibuka>(null);
+  const [dibuka, setDibuka] = useDialog<Dibuka>();
   const [berhasil, setBerhasil] = useState<string | null>(null);
 
   function buka(dialog: Dibuka) {
@@ -29,9 +30,7 @@ export function KelolaKategori({ daftar }: { daftar: Kategori[] }) {
 
   return (
     <div className="max-w-2xl space-y-4">
-      <Tombol gaya="utama" onClick={() => buka({ aksi: "tambah" })}>
-        Tambah kategori
-      </Tombol>
+      <Button onClick={() => buka({ aksi: "tambah" })}>Tambah kategori</Button>
       <PesanBerhasil pesan={berhasil} />
       {daftar.length === 0 ? (
         <p className="border-y border-garis py-6">
@@ -46,19 +45,20 @@ export function KelolaKategori({ daftar }: { daftar: Kategori[] }) {
             >
               <span className="min-w-0">{kategori.ket_kategori}</span>
               <span className="flex gap-2">
-                <Tombol
+                <Button
+                  variant="outline"
                   aria-label={`Ubah ${kategori.ket_kategori}`}
                   onClick={() => buka({ aksi: "ubah", kategori })}
                 >
                   Ubah
-                </Tombol>
-                <Tombol
-                  gaya="bahaya"
+                </Button>
+                <Button
+                  variant="destructive"
                   aria-label={`Hapus ${kategori.ket_kategori}`}
                   onClick={() => buka({ aksi: "hapus", kategori })}
                 >
                   Hapus
-                </Tombol>
+                </Button>
               </span>
             </li>
           ))}

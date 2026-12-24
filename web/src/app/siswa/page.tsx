@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Memuat } from "@/components/pesan";
 import { bacaHalaman, PindahHalaman } from "@/components/pindah-halaman";
-import { kelasTombol } from "@/components/tombol";
+import { buttonVariants } from "@/components/ui/button";
 import { JejakRingkas } from "@/features/aspirasi/jejak";
 import { ambil } from "@/lib/api-server";
 import { formatTanggal } from "@/lib/format";
@@ -25,7 +25,7 @@ async function Daftar({ searchParams }: Props) {
             ? "Belum ada aspirasi. Laporkan sarana yang rusak supaya bisa ditangani petugas."
             : "Tidak ada aspirasi di halaman ini."}
         </p>
-        <Link href={meta.total === 0 ? "/siswa/kirim" : "/siswa"} className={kelasTombol("utama")}>
+        <Link href={meta.total === 0 ? "/siswa/kirim" : "/siswa"} className={buttonVariants()}>
           {meta.total === 0 ? "Kirim aspirasi" : "Buka halaman pertama"}
         </Link>
       </div>
@@ -39,7 +39,7 @@ async function Daftar({ searchParams }: Props) {
           <li key={aspirasi.id_aspirasi}>
             <Link
               href={`/siswa/aspirasi/${aspirasi.id_aspirasi}`}
-              className="block space-y-1 px-1 py-4 hover:bg-utama-muda"
+              className="block space-y-1 px-1 py-4 hover:bg-aksi-muda"
             >
               <span className="block font-bold">
                 {aspirasi.ket_kategori}, {aspirasi.lokasi}

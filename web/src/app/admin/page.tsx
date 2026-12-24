@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import { Memuat } from "@/components/pesan";
 import { GrafikBatang } from "@/features/dashboard/grafik-batang";
 import { HealthStatus } from "@/features/health/health-status";
@@ -8,7 +9,7 @@ import { ambil } from "@/lib/api-server";
 import { formatBulan } from "@/lib/format";
 import type { Dashboard } from "@/lib/tipe";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "Dasbor" };
 
 async function Ringkasan() {
   const { data } = await ambil<{ data: Dashboard }>("/dashboard");
@@ -45,7 +46,7 @@ async function Ringkasan() {
             label: baris.ket_kategori,
             jumlah: baris.jumlah,
             href: `/admin/aspirasi?id_kategori=${baris.id_kategori}`,
-            warna: "bg-utama",
+            warna: "bg-aksi",
           }))}
         />
       </div>
@@ -55,7 +56,7 @@ async function Ringkasan() {
         {terlama ? (
           <Link
             href={`/admin/aspirasi/${terlama.id_aspirasi}`}
-            className="font-bold text-utama underline underline-offset-4"
+            className="font-bold text-aksi underline underline-offset-4"
           >
             {terlama.lokasi}, {terlama.hari} hari
           </Link>
@@ -71,7 +72,7 @@ async function Ringkasan() {
 export default function HalamanDashboard() {
   return (
     <>
-      <h1 className="mb-2 text-2xl font-bold">Dashboard</h1>
+      <KepalaHalaman judul="Dasbor" />
       <Suspense fallback={<Memuat />}>
         <Ringkasan />
       </Suspense>

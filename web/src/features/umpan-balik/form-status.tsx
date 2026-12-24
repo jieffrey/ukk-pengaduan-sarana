@@ -2,9 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
-import { Isian, KELAS_ISIAN } from "@/components/isian";
+import { Isian } from "@/components/isian";
 import { PesanBerhasil, PesanGagal } from "@/components/pesan";
-import { Tombol } from "@/components/tombol";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { bentrok, kirim, pesanError } from "@/lib/api-browser";
 import type { Status } from "@/lib/tipe";
 
@@ -62,7 +63,7 @@ export function FormStatus({ id, statusSekarang }: { id: number; statusSekarang:
               value={nama}
               checked={status === nama}
               onChange={() => setDipilih(nama)}
-              className="size-4 accent-utama"
+              className="size-4 accent-aksi"
             />
             {nama}
           </label>
@@ -76,19 +77,13 @@ export function FormStatus({ id, statusSekarang }: { id: number; statusSekarang:
             : "Opsional. Bisa dibaca siswa."
         }
       >
-        <textarea
-          name="feedback"
-          rows={3}
-          maxLength={1000}
-          required={status === "Selesai"}
-          className={KELAS_ISIAN}
-        />
+        <Textarea name="feedback" rows={3} maxLength={1000} required={status === "Selesai"} />
       </Isian>
       <PesanGagal pesan={gagal} />
       <PesanBerhasil pesan={berhasil} />
-      <Tombol type="submit" gaya="utama" disabled={memproses}>
+      <Button type="submit" disabled={memproses}>
         {memproses ? "Menyimpan..." : "Simpan status"}
-      </Tombol>
+      </Button>
     </form>
   );
 }

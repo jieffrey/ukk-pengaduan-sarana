@@ -36,7 +36,7 @@ export function DaftarTautan({
             <Link
               href={href}
               aria-current={href === aktif ? "page" : undefined}
-              className="flex min-h-11 items-center rounded-md px-3 font-semibold hover:bg-utama-muda aria-[current=page]:bg-utama aria-[current=page]:text-permukaan"
+              className="flex min-h-11 items-center rounded-md px-3 font-semibold hover:bg-aksi-muda aria-[current=page]:bg-aksi aria-[current=page]:text-permukaan"
             >
               {label}
             </Link>

@@ -1,6 +1,6 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { TeksTautan } from "./tanda-memuat";
-import { kelasTombol } from "./tombol";
 
 type Props = {
   meta: { total: number; halaman: number; per_halaman: number };
@@ -16,7 +16,7 @@ export function PindahHalaman({ meta, buatHref }: Props) {
   return (
     <nav aria-label="Pindah halaman" className="mt-6 flex items-center justify-between gap-3">
       {meta.halaman > 1 ? (
-        <Link href={buatHref(meta.halaman - 1)} className={kelasTombol("biasa")}>
+        <Link href={buatHref(meta.halaman - 1)} className={buttonVariants({ variant: "outline" })}>
           <TeksTautan teks="Sebelumnya" />
         </Link>
       ) : (
@@ -26,7 +26,7 @@ export function PindahHalaman({ meta, buatHref }: Props) {
         Halaman {meta.halaman} dari {jumlahHalaman}
       </span>
       {meta.halaman < jumlahHalaman ? (
-        <Link href={buatHref(meta.halaman + 1)} className={kelasTombol("biasa")}>
+        <Link href={buatHref(meta.halaman + 1)} className={buttonVariants({ variant: "outline" })}>
           <TeksTautan teks="Berikutnya" />
         </Link>
       ) : (

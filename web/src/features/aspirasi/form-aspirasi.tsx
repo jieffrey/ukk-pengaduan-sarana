@@ -2,9 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
-import { Isian, KELAS_ISIAN } from "@/components/isian";
+import { Isian } from "@/components/isian";
 import { PesanGagal } from "@/components/pesan";
-import { Tombol } from "@/components/tombol";
+import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 import { kirim, pesanError } from "@/lib/api-browser";
 import type { Gedung, Kategori } from "@/lib/tipe";
 import { PilihFoto } from "./pilih-foto";
@@ -52,7 +54,7 @@ export function FormAspirasi({
   return (
     <form onSubmit={kirimAspirasi} className="space-y-5">
       <Isian label="Kategori">
-        <select name="id_kategori" required defaultValue="" className={KELAS_ISIAN}>
+        <NativeSelect name="id_kategori" required defaultValue="">
           <option value="" disabled>
             Pilih kategori
           </option>
@@ -61,11 +63,11 @@ export function FormAspirasi({
               {kategori.ket_kategori}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </Isian>
 
       <Isian label="Ruangan">
-        <select name="id_ruangan" required defaultValue="" className={KELAS_ISIAN}>
+        <NativeSelect name="id_ruangan" required defaultValue="">
           <option value="" disabled>
             Pilih ruangan
           </option>
@@ -80,27 +82,26 @@ export function FormAspirasi({
                 ))}
             </optgroup>
           ))}
-        </select>
+        </NativeSelect>
       </Isian>
 
       <Isian label="Keterangan" petunjuk={`${ket.length} dari ${PANJANG_KET} karakter`}>
-        <textarea
+        <Textarea
           name="ket"
           value={ket}
           onChange={(event) => setKet(event.target.value)}
           rows={5}
           maxLength={PANJANG_KET}
           required
-          className={KELAS_ISIAN}
         />
       </Isian>
 
       <PilihFoto key={urutanKirim} />
 
       <PesanGagal pesan={gagal} />
-      <Tombol type="submit" gaya="utama" disabled={memproses} className="w-full">
+      <Button type="submit" disabled={memproses} className="w-full">
         {memproses ? "Mengirim..." : "Kirim aspirasi"}
-      </Tombol>
+      </Button>
     </form>
   );
 }
