@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import { PesanGagal } from "@/components/pesan";
-import { Tombol } from "@/components/tombol";
+import { Button } from "@/components/ui/button";
 
 const TIPE_FOTO = ["image/jpeg", "image/png", "image/webp"];
 const UKURAN_MAKS = 8 * 1024 * 1024;
@@ -73,7 +73,7 @@ export function PilihFoto() {
           name="foto"
           accept={TIPE_FOTO.join(",")}
           onChange={pilih}
-          className="block w-full text-sm file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-garis-tegas file:bg-permukaan file:px-4 file:font-semibold file:text-teks"
+          className="block w-full text-sm file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-garis-isian file:bg-permukaan file:px-4 file:font-semibold file:text-teks"
         />
         <span className="mt-1 block text-sm text-redup">JPG, PNG, atau WebP, maksimal 8 MB.</span>
       </label>
@@ -89,7 +89,9 @@ export function PilihFoto() {
               className="object-contain"
             />
           </div>
-          <Tombol onClick={hapus}>Hapus foto</Tombol>
+          <Button variant="outline" onClick={hapus}>
+            Hapus foto
+          </Button>
         </div>
       )}
     </div>

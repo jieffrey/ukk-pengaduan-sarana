@@ -2,9 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
-import { Isian, KELAS_ISIAN } from "@/components/isian";
+import { Isian } from "@/components/isian";
 import { PesanBerhasil, PesanGagal } from "@/components/pesan";
-import { Tombol } from "@/components/tombol";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { bentrok, kirim, pesanError } from "@/lib/api-browser";
 
 /** Form catatan progres. Menambah histori tanpa mengubah status. */
@@ -40,13 +41,13 @@ export function FormProgres({ id }: { id: number }) {
     <form onSubmit={tambah} className="space-y-4">
       <h2 className="text-lg font-bold">Catatan progres</h2>
       <Isian label="Catatan" petunjuk="Tersimpan di histori. Status tidak berubah.">
-        <textarea name="catatan" rows={3} maxLength={1000} required className={KELAS_ISIAN} />
+        <Textarea name="catatan" rows={3} maxLength={1000} required />
       </Isian>
       <PesanGagal pesan={gagal} />
       <PesanBerhasil pesan={berhasil} />
-      <Tombol type="submit" disabled={memproses}>
+      <Button variant="outline" type="submit" disabled={memproses}>
         {memproses ? "Menambahkan..." : "Tambah catatan"}
-      </Tombol>
+      </Button>
     </form>
   );
 }

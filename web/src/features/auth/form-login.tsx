@@ -1,15 +1,17 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { IsianTeks } from "@/components/isian";
+import { Isian } from "@/components/isian";
 import { PesanGagal } from "@/components/pesan";
-import { Tombol } from "@/components/tombol";
+import { SegmenRadio } from "@/components/segmen";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { kirim, pesanError } from "@/lib/api-browser";
 import type { Role } from "@/lib/tipe";
 
-const PILIHAN: { role: Role; nama: string }[] = [
-  { role: "siswa", nama: "Siswa" },
-  { role: "admin", nama: "Admin" },
+const PILIHAN: { nilai: Role; teks: string }[] = [
+  { nilai: "siswa", teks: "Siswa" },
+  { nilai: "admin", teks: "Admin" },
 ];
 
 /** Form login. `beranda` berisi halaman tujuan tiap role setelah berhasil masuk. */
@@ -34,63 +36,43 @@ export function FormLogin({ beranda }: { beranda: Record<Role, string> }) {
   }
 
   return (
-    <form onSubmit={masuk} className="space-y-5">
-      <fieldset>
-        <legend className="mb-1 font-semibold">Masuk sebagai</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {PILIHAN.map((pilihan) => (
-            <label
-              key={pilihan.role}
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-garis-tegas px-3 has-checked:border-utama has-checked:bg-utama-muda has-checked:font-semibold"
-            >
-              <input
-                type="radio"
-                name="role"
-                value={pilihan.role}
-                checked={role === pilihan.role}
-                onChange={() => setRole(pilihan.role)}
-                className="size-4 accent-utama"
-              />
-              {pilihan.nama}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      {role === "siswa" ? (
-        <IsianTeks
-          key="nis"
-          label="NIS"
-          name="nis"
-          inputMode="numeric"
-          autoComplete="username"
-          maxLength={10}
-          required
-        />
-      ) : (
-        <IsianTeks
-          key="username"
-          label="Username"
-          name="username"
-          autoComplete="username"
-          autoCapitalize="none"
-          maxLength={50}
-          required
-        />
-      )}
-      <IsianTeks
-        label="Password"
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        maxLength={100}
-        required
+    <form onSubmit={masuk} className="space-y-4">
+      <SegmenRadio
+        label="Masuk sebagai"
+        nama="role"
+        daftar={PILIHAN}
+        dipilih={role}
+        pilih={setRole}
       />
+      {role === "siswa" ? (
+        <Isian key="nis" label="NIS">
+          <Input name="nis" inputMode="numeric" autoComplete="username" maxLength={10} required />
+        </Isian>
+      ) : (
+        <Isian key="username" label="Username">
+          <Input
+            name="username"
+            autoComplete="username"
+            autoCapitalize="none"
+            maxLength={50}
+            required
+          />
+        </Isian>
+      )}
+      <Isian label="Password">
+        <Input
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          maxLength={100}
+          required
+        />
+      </Isian>
 
       <PesanGagal pesan={gagal} />
-      <Tombol type="submit" gaya="utama" disabled={memproses} className="w-full">
+      <Button type="submit" disabled={memproses} className="w-full">
         {memproses ? "Memeriksa..." : "Masuk"}
-      </Tombol>
+      </Button>
     </form>
   );
 }

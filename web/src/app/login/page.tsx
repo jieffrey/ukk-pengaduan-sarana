@@ -16,12 +16,19 @@ async function LewatiKalauSudahMasuk() {
 /** Halaman masuk. Pengguna yang sudah masuk diarahkan ke berandanya. */
 export default function HalamanLogin() {
   return (
-    <main className="mx-auto max-w-sm px-4 py-10">
-      <h1 className="mb-6 text-2xl font-bold">Pengaduan Sarana Sekolah</h1>
+    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4 py-8">
       <Suspense fallback={null}>
         <LewatiKalauSudahMasuk />
       </Suspense>
-      <FormLogin beranda={BERANDA} />
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">Pengaduan Sarana</h1>
+        <p className="mt-1 text-redup">
+          Laporkan sarana sekolah yang rusak, lalu pantau perbaikannya.
+        </p>
+      </div>
+      <div className="rounded-xl border bg-permukaan p-5">
+        <FormLogin beranda={BERANDA} />
+      </div>
     </main>
   );
 }

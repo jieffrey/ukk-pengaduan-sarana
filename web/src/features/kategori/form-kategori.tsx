@@ -1,10 +1,11 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { Dialog } from "@/components/dialog";
-import { IsianTeks } from "@/components/isian";
+import { Isian } from "@/components/isian";
 import { PesanGagal } from "@/components/pesan";
-import { Tombol } from "@/components/tombol";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { kirim, pesanError } from "@/lib/api-browser";
 import type { Kategori } from "@/lib/tipe";
 
@@ -37,23 +38,28 @@ export function FormKategori({ kategori, tutup, selesai }: Props) {
   }
 
   return (
-    <Dialog judul={kategori ? "Ubah kategori" : "Tambah kategori"} tutup={tutup}>
-      <form onSubmit={simpan} className="space-y-4">
-        <IsianTeks
-          label="Nama kategori"
-          name="ket_kategori"
-          defaultValue={kategori?.ket_kategori}
-          maxLength={30}
-          required
-        />
-        <PesanGagal pesan={gagal} />
-        <div className="flex flex-wrap justify-end gap-3">
-          <Tombol onClick={tutup}>Batal</Tombol>
-          <Tombol type="submit" gaya="utama" disabled={memproses}>
-            {memproses ? "Menyimpan..." : "Simpan kategori"}
-          </Tombol>
-        </div>
-      </form>
+    <Dialog open onOpenChange={(terbuka) => !terbuka && tutup()}>
+      <DialogContent judul={kategori ? "Ubah kategori" : "Tambah kategori"}>
+        <form onSubmit={simpan} className="space-y-4">
+          <Isian label="Nama kategori">
+            <Input
+              name="ket_kategori"
+              defaultValue={kategori?.ket_kategori}
+              maxLength={30}
+              required
+            />
+          </Isian>
+          <PesanGagal pesan={gagal} />
+          <div className="flex flex-wrap justify-end gap-3">
+            <Button variant="outline" onClick={tutup}>
+              Batal
+            </Button>
+            <Button type="submit" disabled={memproses}>
+              {memproses ? "Menyimpan..." : "Simpan kategori"}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }

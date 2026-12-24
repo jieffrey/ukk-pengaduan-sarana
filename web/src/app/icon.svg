@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Pengaduan Sarana</title>
+  <rect width="32" height="32" rx="8" fill="#123a7a" />
+  <path d="M16 7l10 5.8-10 5.8L6 12.8z" fill="#ffb22e" />
+  <path d="M6 12.8l10 5.8v6.4L6 19.2z" fill="#e0951a" />
+  <path d="M26 12.8l-10 5.8v6.4l10-5.8z" fill="#bf7c0e" />
+</svg>

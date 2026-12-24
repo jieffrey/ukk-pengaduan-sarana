@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { plusJakartaSans } from "./fonts";
+import { poppins } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 /** Kerangka semua halaman: bahasa, font, dan warna dasar. */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className={plusJakartaSans.variable}>
+    <html lang="id" className={poppins.variable}>
       <body className="min-h-dvh bg-latar font-sans text-teks antialiased">{children}</body>
     </html>
   );

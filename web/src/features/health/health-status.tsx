@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Tombol } from "@/components/tombol";
+import { Button } from "@/components/ui/button";
 import { getHealth, type Health } from "./get-health";
 
 type Tone = "good" | "bad" | "neutral";
@@ -21,8 +21,8 @@ const DATABASE_LABEL: Record<Health["database"], Label> = {
 };
 
 const TONE_CLASS: Record<Tone, string> = {
-  good: "bg-selesai-muda text-selesai",
-  bad: "bg-bahaya-muda text-bahaya",
+  good: "bg-selesai-muda text-selesai-teks",
+  bad: "border border-bahaya bg-permukaan text-bahaya",
   neutral: "bg-latar text-redup",
 };
 
@@ -72,14 +72,14 @@ export function HealthStatus() {
     <section className="rounded-lg border border-garis bg-permukaan p-4">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-lg font-bold">Status sistem</h2>
-        <Tombol onClick={recheck} disabled={health === null}>
+        <Button variant="outline" onClick={recheck} disabled={health === null}>
           Cek lagi
-        </Tombol>
+        </Button>
       </div>
 
       <div aria-live="polite">
         {problem && (
-          <div className="mt-4 rounded-md bg-bahaya-muda p-4 text-bahaya">
+          <div className="mt-4 rounded-md border border-bahaya bg-permukaan p-4 text-bahaya">
             <p className="font-semibold">{problem.title}</p>
             <p className="mt-1 text-sm">{problem.hint}</p>
           </div>

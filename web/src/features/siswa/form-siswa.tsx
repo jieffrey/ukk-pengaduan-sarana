@@ -1,10 +1,11 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { Dialog } from "@/components/dialog";
-import { IsianTeks } from "@/components/isian";
+import { Isian } from "@/components/isian";
 import { PesanGagal } from "@/components/pesan";
-import { Tombol } from "@/components/tombol";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { kirim, pesanError } from "@/lib/api-browser";
 import type { Siswa } from "@/lib/tipe";
 
@@ -37,60 +38,68 @@ export function FormSiswa({ siswa, tutup, selesai }: Props) {
   }
 
   return (
-    <Dialog judul={siswa ? "Ubah siswa" : "Tambah siswa"} tutup={tutup}>
-      <form onSubmit={simpan} className="space-y-4">
-        {siswa ? (
-          <p>NIS {siswa.nis}</p>
-        ) : (
-          <IsianTeks
-            label="NIS"
-            petunjuk="Hanya angka, maksimal 10 digit."
-            name="nis"
-            inputMode="numeric"
-            pattern="[0-9]{1,10}"
-            title="Hanya angka, maksimal 10 digit"
-            maxLength={10}
-            autoComplete="off"
-            required
-          />
-        )}
-        <IsianTeks
-          label="Nama"
-          name="nama"
-          defaultValue={siswa?.nama}
-          maxLength={100}
-          autoComplete="off"
-          required
-        />
-        <IsianTeks
-          label="Kelas"
-          petunjuk="Contoh: XII RPL 1"
-          name="kelas"
-          defaultValue={siswa?.kelas}
-          maxLength={10}
-          autoComplete="off"
-          required
-        />
-        <IsianTeks
-          label={siswa ? "Password baru (opsional)" : "Password"}
-          petunjuk={
-            siswa ? "Kosongkan kalau tidak diganti. Minimal 8 karakter." : "Minimal 8 karakter."
-          }
-          name="password"
-          type="password"
-          minLength={8}
-          maxLength={100}
-          autoComplete="new-password"
-          required={!siswa}
-        />
-        <PesanGagal pesan={gagal} />
-        <div className="flex flex-wrap justify-end gap-3">
-          <Tombol onClick={tutup}>Batal</Tombol>
-          <Tombol type="submit" gaya="utama" disabled={memproses}>
-            {memproses ? "Menyimpan..." : "Simpan siswa"}
-          </Tombol>
-        </div>
-      </form>
+    <Dialog open onOpenChange={(terbuka) => !terbuka && tutup()}>
+      <DialogContent judul={siswa ? "Ubah siswa" : "Tambah siswa"}>
+        <form onSubmit={simpan} className="space-y-4">
+          {siswa ? (
+            <p>NIS {siswa.nis}</p>
+          ) : (
+            <Isian label="NIS" petunjuk="Hanya angka, maksimal 10 digit.">
+              <Input
+                name="nis"
+                inputMode="numeric"
+                pattern="[0-9]{1,10}"
+                title="Hanya angka, maksimal 10 digit"
+                maxLength={10}
+                autoComplete="off"
+                required
+              />
+            </Isian>
+          )}
+          <Isian label="Nama">
+            <Input
+              name="nama"
+              defaultValue={siswa?.nama}
+              maxLength={100}
+              autoComplete="off"
+              required
+            />
+          </Isian>
+          <Isian label="Kelas" petunjuk="Contoh: XII RPL 1">
+            <Input
+              name="kelas"
+              defaultValue={siswa?.kelas}
+              maxLength={10}
+              autoComplete="off"
+              required
+            />
+          </Isian>
+          <Isian
+            label={siswa ? "Password baru (opsional)" : "Password"}
+            petunjuk={
+              siswa ? "Kosongkan kalau tidak diganti. Minimal 8 karakter." : "Minimal 8 karakter."
+            }
+          >
+            <Input
+              name="password"
+              type="password"
+              minLength={8}
+              maxLength={100}
+              autoComplete="new-password"
+              required={!siswa}
+            />
+          </Isian>
+          <PesanGagal pesan={gagal} />
+          <div className="flex flex-wrap justify-end gap-3">
+            <Button variant="outline" onClick={tutup}>
+              Batal
+            </Button>
+            <Button type="submit" disabled={memproses}>
+              {memproses ? "Menyimpan..." : "Simpan siswa"}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }

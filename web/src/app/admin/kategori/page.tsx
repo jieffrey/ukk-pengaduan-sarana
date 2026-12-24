@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { KepalaHalaman } from "@/components/kepala-halaman";
 import { Memuat } from "@/components/pesan";
 import { KelolaKategori } from "@/features/kategori/kelola-kategori";
 import { ambil } from "@/lib/api-server";
@@ -16,7 +17,7 @@ async function Isi() {
 export default function HalamanKategori() {
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">Kategori</h1>
+      <KepalaHalaman judul="Kategori" />
       <Suspense fallback={<Memuat />}>
         <Isi />
       </Suspense>

@@ -2,7 +2,11 @@
 export function PesanGagal({ pesan }: { pesan: string | null }) {
   return (
     <div role="alert">
-      {pesan && <p className="rounded-md bg-bahaya-muda px-3 py-2 text-bahaya">{pesan}</p>}
+      {pesan && (
+        <p className="rounded-md border border-bahaya bg-permukaan px-3 py-2 text-bahaya">
+          {pesan}
+        </p>
+      )}
     </div>
   );
 }
@@ -11,7 +15,7 @@ export function PesanGagal({ pesan }: { pesan: string | null }) {
 export function PesanBerhasil({ pesan }: { pesan: string | null }) {
   return (
     <div role="status">
-      {pesan && <p className="rounded-md bg-selesai-muda px-3 py-2 text-selesai">{pesan}</p>}
+      {pesan && <p className="rounded-md bg-selesai-muda px-3 py-2 text-selesai-teks">{pesan}</p>}
     </div>
   );
 }

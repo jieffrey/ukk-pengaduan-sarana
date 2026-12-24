@@ -4,9 +4,9 @@ import type { Histori, Status } from "@/lib/tipe";
 const LANGKAH: Status[] = ["Menunggu", "Proses", "Selesai"];
 
 const WARNA: Record<Status, string> = {
-  Menunggu: "text-menunggu",
-  Proses: "text-proses",
-  Selesai: "text-selesai",
+  Menunggu: "text-menunggu-teks",
+  Proses: "text-proses-teks",
+  Selesai: "text-selesai-teks",
 };
 
 /** Jejak versi ringkas untuk daftar: tiga titik dan nama status sekarang. */
@@ -22,7 +22,7 @@ export function JejakRingkas({ status }: { status: Status }) {
             )}
             <span
               className={`size-2.5 rounded-full border-2 ${
-                urutan <= sekarang ? "border-current bg-current" : "border-garis-tegas"
+                urutan <= sekarang ? "border-current bg-current" : "border-garis-isian"
               }`}
             />
           </span>
@@ -57,14 +57,14 @@ export function JejakLengkap({ histori }: { histori: Histori[] }) {
               <span
                 aria-hidden="true"
                 className={`absolute top-6 bottom-0 left-[9px] w-0.5 ${
-                  urutan < sekarang ? "bg-utama" : "bg-garis"
+                  urutan < sekarang ? "bg-aksi" : "bg-garis"
                 }`}
               />
             )}
             <span
               aria-hidden="true"
               className={`mt-0.5 size-5 shrink-0 rounded-full border-2 ${
-                tercapai ? "border-utama bg-utama" : "border-garis-tegas bg-permukaan"
+                tercapai ? "border-aksi bg-aksi" : "border-garis-isian bg-permukaan"
               }`}
             />
             <div className="min-w-0 grow">

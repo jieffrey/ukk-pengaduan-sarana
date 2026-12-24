@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { kirim, pesanError } from "@/lib/api-browser";
-import { Dialog } from "./dialog";
 import { PesanGagal } from "./pesan";
-import { Tombol } from "./tombol";
 
 type Props = {
   nama: string;
@@ -32,17 +32,21 @@ export function KonfirmasiHapus({ nama, path, tutup, selesai }: Props) {
   }
 
   return (
-    <Dialog judul={`Hapus ${nama}?`} tutup={tutup}>
-      <div className="space-y-4">
-        <p>Data yang dihapus tidak bisa dikembalikan.</p>
-        <PesanGagal pesan={gagal} />
-        <div className="flex flex-wrap justify-end gap-3">
-          <Tombol onClick={tutup}>Batal</Tombol>
-          <Tombol gaya="bahaya" onClick={hapus} disabled={memproses}>
-            {memproses ? "Menghapus..." : "Hapus"}
-          </Tombol>
+    <Dialog open onOpenChange={(terbuka) => !terbuka && tutup()}>
+      <DialogContent judul={`Hapus ${nama}?`}>
+        <div className="space-y-4">
+          <p>Data yang dihapus tidak bisa dikembalikan.</p>
+          <PesanGagal pesan={gagal} />
+          <div className="flex flex-wrap justify-end gap-3">
+            <Button variant="outline" onClick={tutup}>
+              Batal
+            </Button>
+            <Button variant="destructive" onClick={hapus} disabled={memproses}>
+              {memproses ? "Menghapus..." : "Hapus"}
+            </Button>
+          </div>
         </div>
-      </div>
+      </DialogContent>
     </Dialog>
   );
 }

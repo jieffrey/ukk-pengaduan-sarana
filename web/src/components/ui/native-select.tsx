@@ -1,0 +1,17 @@
+import { cn } from "cn";
+import { ChevronDownIcon } from "lucide-react";
+import type { ComponentProps } from "react";
+import { kelasIsian } from "./input";
+
+/** Pilihan bawaan browser, jadi di HP daftarnya memakai tampilan HP itu sendiri. */
+export function NativeSelect({ className, ...sisa }: ComponentProps<"select">) {
+  return (
+    <span className="relative block">
+      <select className={cn(kelasIsian, "appearance-none truncate pr-9", className)} {...sisa} />
+      <ChevronDownIcon
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+      />
+    </span>
+  );
+}

@@ -2,16 +2,12 @@
 
 import { useLinkStatus } from "next/link";
 import { useFormStatus } from "react-dom";
-import { Tombol } from "./tombol";
+import { Button } from "@/components/ui/button";
 
 /** Tombol submit untuk form pencarian. Teksnya berubah selama hasilnya sedang diambil. */
-export function TombolCari({ teks, gaya }: { teks: string; gaya?: "utama" | "biasa" }) {
+export function TombolCari({ teks }: { teks: string }) {
   const { pending } = useFormStatus();
-  return (
-    <Tombol type="submit" gaya={gaya}>
-      {pending ? "Memuat..." : teks}
-    </Tombol>
-  );
+  return <Button type="submit">{pending ? "Memuat..." : teks}</Button>;
 }
 
 /** Teks di dalam Link. Berubah selama halaman tujuannya sedang diambil. */
