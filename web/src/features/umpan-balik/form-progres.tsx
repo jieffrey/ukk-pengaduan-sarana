@@ -11,21 +11,19 @@ import { bentrok, kirim, pesanError } from "@/lib/api-browser";
 /** Form catatan progres. Menambah histori tanpa mengubah status. */
 export function FormProgres({ id }: { id: number }) {
   const router = useRouter();
+  const [catatan, setCatatan] = useState("");
   const [gagal, setGagal] = useState<string | null>(null);
   const [berhasil, setBerhasil] = useState<string | null>(null);
   const [memproses, setMemproses] = useState(false);
 
-  async function tambah(event: FormEvent<HTMLFormElement>) {
+  async function tambah(event: FormEvent) {
     event.preventDefault();
-    const form = event.currentTarget;
     setGagal(null);
     setBerhasil(null);
     setMemproses(true);
     try {
-      await kirim("POST", `/aspirasi/${id}/progres`, {
-        catatan: new FormData(form).get("catatan"),
-      });
-      form.reset();
+      await kirim("POST", `/aspirasi/${id}/progres`, { catatan });
+      setCatatan("");
       setBerhasil("Catatan ditambahkan.");
       router.refresh();
     } catch (error) {
@@ -38,14 +36,20 @@ export function FormProgres({ id }: { id: number }) {
   }
 
   return (
-    <form onSubmit={tambah} className="space-y-4">
-      <h2 className="text-lg font-bold">Catatan progres</h2>
-      <Isian label="Catatan" petunjuk="Tersimpan di histori. Status tidak berubah.">
-        <Textarea name="catatan" rows={3} maxLength={1000} required />
+    <form onSubmit={tambah} className="space-y-2">
+      <Isian label="Catatan progres" petunjuk="Bisa dibaca siswa. Status tidak berubah.">
+        <Textarea
+          value={catatan}
+          onChange={(event) => setCatatan(event.target.value)}
+          rows={3}
+          maxLength={1000}
+          required
+          placeholder="Contoh: Remote pengganti sudah dipesan"
+        />
       </Isian>
       <PesanGagal pesan={gagal} />
       <PesanBerhasil pesan={berhasil} />
-      <Button variant="outline" type="submit" disabled={memproses}>
+      <Button variant="outline" type="submit" disabled={memproses} className="w-full">
         {memproses ? "Menambahkan..." : "Tambah catatan"}
       </Button>
     </form>

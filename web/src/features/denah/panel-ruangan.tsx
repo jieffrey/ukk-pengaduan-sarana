@@ -49,7 +49,7 @@ function Laporan({ aspirasi, sendirian }: { aspirasi: Aspirasi; sendirian: boole
         Lihat detail
       </Link>
       <div className="mt-auto pt-2">
-        <FormTindakan key={status} id={id} status={status} />
+        <FormTindakan id={id} status={status} />
       </div>
     </article>
   );

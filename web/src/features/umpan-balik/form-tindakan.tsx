@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
 import { Isian } from "@/components/isian";
 import { PesanGagal } from "@/components/pesan";
 import { Button } from "@/components/ui/button";
@@ -9,26 +9,27 @@ import { Textarea } from "@/components/ui/textarea";
 import { bentrok, kirim, pesanError } from "@/lib/api-browser";
 import type { Status } from "@/lib/tipe";
 
-/**
- * Umpan balik dan satu tombol untuk memajukan status ke tahap berikutnya.
- * Beri `key` berisi status, supaya isiannya kosong lagi setelah status berubah.
- */
-export function FormTindakan({ id, status }: { id: number; status: Exclude<Status, "Selesai"> }) {
+type Props = {
+  id: number;
+  status: Exclude<Status, "Selesai">;
+  /** Menampilkan juga tombol untuk menyelesaikan tanpa lewat Diproses. */
+  bisaLangsung?: boolean;
+};
+
+/** Umpan balik dan tombol untuk memajukan status. Umpan balik wajib diisi saat menyelesaikan. */
+export function FormTindakan({ id, status, bisaLangsung = false }: Props) {
   const router = useRouter();
+  const [feedback, setFeedback] = useState("");
   const [gagal, setGagal] = useState<string | null>(null);
   const [memproses, setMemproses] = useState(false);
-  const menyelesaikan = status === "Proses";
+  const diproses = status === "Proses";
 
-  async function simpan(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const feedback = new FormData(event.currentTarget).get("feedback");
+  async function ubah(tujuan: "Proses" | "Selesai") {
     setGagal(null);
     setMemproses(true);
     try {
-      await kirim("PATCH", `/aspirasi/${id}/status`, {
-        status: menyelesaikan ? "Selesai" : "Proses",
-        feedback,
-      });
+      await kirim("PATCH", `/aspirasi/${id}/status`, { status: tujuan, feedback });
+      setFeedback("");
       router.refresh();
     } catch (error) {
       setGagal(pesanError(error));
@@ -40,22 +41,36 @@ export function FormTindakan({ id, status }: { id: number; status: Exclude<Statu
   }
 
   return (
-    <form onSubmit={simpan} className="space-y-2">
-      <Isian label={menyelesaikan ? "Umpan balik (wajib)" : "Umpan balik"}>
+    <div className="space-y-2">
+      <Isian label={diproses ? "Umpan balik (wajib)" : "Umpan balik"}>
         <Textarea
-          name="feedback"
+          value={feedback}
+          onChange={(event) => setFeedback(event.target.value)}
           rows={3}
           maxLength={1000}
-          required={menyelesaikan}
           placeholder={
-            menyelesaikan ? "Contoh: Dua lampu sudah diganti" : "Contoh: Teknisi datang besok pagi"
+            diproses ? "Contoh: Dua lampu sudah diganti" : "Contoh: Teknisi datang besok pagi"
           }
         />
       </Isian>
       <PesanGagal pesan={gagal} />
-      <Button type="submit" disabled={memproses} className="min-h-12 w-full">
-        {memproses ? "Menyimpan..." : menyelesaikan ? "Tandai selesai" : "Mulai proses"}
+      <Button
+        disabled={memproses}
+        onClick={() => ubah(diproses ? "Selesai" : "Proses")}
+        className="min-h-12 w-full"
+      >
+        {diproses ? "Tandai selesai" : "Mulai proses"}
       </Button>
-    </form>
+      {bisaLangsung && !diproses && (
+        <Button
+          variant="outline"
+          disabled={memproses}
+          onClick={() => ubah("Selesai")}
+          className="w-full"
+        >
+          Langsung tandai selesai
+        </Button>
+      )}
+    </div>
   );
 }
