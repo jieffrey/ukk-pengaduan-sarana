@@ -31,3 +31,6 @@ Thumbs.db
 
 # Foto aspirasi
 uploads/
+
+# Hasil scripts/paket.sh
+paket/
