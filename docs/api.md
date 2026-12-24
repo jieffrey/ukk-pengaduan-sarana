@@ -526,7 +526,9 @@ Response 409 kalau aspirasinya milik sendiri atau sudah Selesai.
 { "beres": false, "alasan": "Kerannya menetes lagi" }
 ```
 
-`alasan` wajib kalau `beres` bernilai false, maksimal 500 karakter. Response 200:
+`alasan` wajib kalau `beres` bernilai false, maksimal 500 karakter. Statusnya
+kembali ke Menunggu, umpan balik dikosongkan, dan alasannya masuk ke histori.
+Response 200:
 
 ```json
 {
