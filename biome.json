@@ -10,6 +10,20 @@
     {
       "includes": ["web/**"],
       "linter": { "domains": { "react": "recommended", "next": "recommended" } }
+    },
+    {
+      "includes": ["mobile/**"],
+      "linter": {
+        "domains": { "react": "recommended" },
+        "rules": {
+          "correctness": {
+            "noReactNativeRawText": { "level": "error", "options": { "skip": ["Judul"] } }
+          },
+          "suspicious": {
+            "noUnknownAtRules": { "level": "error", "options": { "ignore": ["tailwind"] } }
+          }
+        }
+      }
     }
   ]
 }
