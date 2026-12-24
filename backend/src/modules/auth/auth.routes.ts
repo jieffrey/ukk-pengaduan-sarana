@@ -1,6 +1,6 @@
 import { type Context, Hono } from "hono";
 import { deleteCookie, setCookie } from "hono/cookie";
-import { buatToken, UMUR_TOKEN_DETIK } from "../../lib/token";
+import { buatToken, UMUR_TOKEN_MOBILE, UMUR_TOKEN_WEB } from "../../lib/token";
 import { bacaJson, passwordWajib, teksWajib } from "../../lib/validasi";
 import { type EnvSesi, NAMA_COOKIE, wajibLogin } from "../../middleware/wajib-login";
 import { type Akun, ambilAkun, loginAdmin, loginSiswa } from "./auth.service";
@@ -15,7 +15,7 @@ async function simpanSesi(c: Context, akun: Akun): Promise<void> {
     httpOnly: true,
     sameSite: "Lax",
     path: "/",
-    maxAge: UMUR_TOKEN_DETIK,
+    maxAge: UMUR_TOKEN_WEB,
   });
 }
 
@@ -23,6 +23,12 @@ authRoutes.post("/login/siswa", async (c) => {
   const body = await bacaJson(c);
   const nis = teksWajib(body.nis, "NIS", 10);
   const akun = await loginSiswa(nis, passwordWajib(body.password));
+
+  // Aplikasi HP menyimpan token sendiri, jadi cookie tidak dibuat.
+  if (c.req.header("X-Klien") === "mobile") {
+    const token = await buatToken({ role: "siswa", id: nis }, UMUR_TOKEN_MOBILE);
+    return c.json({ data: { ...akun, token } });
+  }
   await simpanSesi(c, akun);
   return c.json({ data: akun });
 });

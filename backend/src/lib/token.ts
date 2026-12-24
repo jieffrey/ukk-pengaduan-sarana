@@ -6,20 +6,23 @@ export type Role = "siswa" | "admin";
 /** Pengguna yang sedang login. `id` berisi NIS untuk siswa, dan id_admin untuk admin. */
 export type Sesi = { role: Role; id: string };
 
-export const UMUR_TOKEN_DETIK = 8 * 60 * 60;
+/** Web dipakai bergantian di komputer sekolah, jadi sesinya pendek. */
+export const UMUR_TOKEN_WEB = 8 * 60 * 60;
+/** HP dipegang satu siswa, jadi tidak perlu masuk lagi setiap hari. */
+export const UMUR_TOKEN_MOBILE = 30 * 24 * 60 * 60;
 
 /**
  * Membuat JWT untuk pengguna yang berhasil login.
- * Input: sesi. Output: token yang berlaku 8 jam.
+ * Input: sesi, dan masa berlaku dalam detik (bawaannya 8 jam). Output: token.
  */
-export function buatToken(sesi: Sesi): Promise<string> {
-  const kedaluwarsa = Math.floor(Date.now() / 1000) + UMUR_TOKEN_DETIK;
+export function buatToken(sesi: Sesi, umurDetik = UMUR_TOKEN_WEB): Promise<string> {
+  const kedaluwarsa = Math.floor(Date.now() / 1000) + umurDetik;
   return sign({ sub: sesi.id, role: sesi.role, exp: kedaluwarsa }, env.jwtSecret, "HS256");
 }
 
 /**
  * Memeriksa tanda tangan dan masa berlaku token.
- * Input: token dari cookie. Output: sesi, atau null kalau token tidak sah.
+ * Input: token dari cookie atau header. Output: sesi, atau null kalau token tidak sah.
  */
 export async function bacaToken(token: string): Promise<Sesi | null> {
   try {

@@ -64,11 +64,16 @@ export async function cookieLogin(role: Role, id: string): Promise<string> {
   return `${NAMA_COOKIE}=${await buatToken({ role, id })}`;
 }
 
-type Opsi = { cookie?: string; json?: unknown; form?: FormData };
+type Opsi = {
+  cookie?: string;
+  json?: unknown;
+  form?: FormData;
+  headers?: Record<string, string>;
+};
 
 /** Memanggil API tanpa membuka port. Output: status, body JSON, dan header. */
 export async function panggil(method: string, path: string, opsi: Opsi = {}) {
-  const headers = new Headers();
+  const headers = new Headers(opsi.headers);
   if (opsi.cookie) headers.set("Cookie", opsi.cookie);
   if (opsi.json !== undefined) headers.set("Content-Type", "application/json");
   const body = opsi.form ?? (opsi.json !== undefined ? JSON.stringify(opsi.json) : undefined);
