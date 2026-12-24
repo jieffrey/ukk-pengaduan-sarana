@@ -225,7 +225,13 @@ export function waktuDemo(bulan: Bulan, posisi: number, jam: number, sekarang = 
 }
 
 async function isiAkunDanKategori(db: Sql): Promise<void> {
-  const passwordAdmin = await Bun.password.hash(ADMIN_DEMO.password);
+  // Hash password sengaja lambat, jadi dihitung bersamaan.
+  const hash = (akun: { password: string }) => Bun.password.hash(akun.password);
+  const [passwordAdmin, passwordSiswa] = await Promise.all([
+    hash(ADMIN_DEMO),
+    Promise.all(SISWA_DEMO.map(hash)),
+  ]);
+
   await db`
     INSERT INTO admin (username, nama, password)
     VALUES (${ADMIN_DEMO.username}, ${ADMIN_DEMO.nama}, ${passwordAdmin})
@@ -233,11 +239,10 @@ async function isiAkunDanKategori(db: Sql): Promise<void> {
   `;
   // Kabar sejak pertengahan bulan ini belum dibaca, supaya tanda kabar baru ikut terlihat di demo.
   const kabarDibaca = waktuDemo("ini", 0.6, 12);
-  for (const siswa of SISWA_DEMO) {
-    const password = await Bun.password.hash(siswa.password);
+  for (const [indeks, { nis, nama, kelas }] of SISWA_DEMO.entries()) {
     await db`
       INSERT INTO siswa (nis, nama, kelas, password, kabar_dibaca_pada)
-      VALUES (${siswa.nis}, ${siswa.nama}, ${siswa.kelas}, ${password}, ${kabarDibaca})
+      VALUES (${nis}, ${nama}, ${kelas}, ${passwordSiswa[indeks] ?? ""}, ${kabarDibaca})
       ON CONFLICT DO NOTHING
     `;
   }
