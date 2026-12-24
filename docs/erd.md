@@ -139,7 +139,7 @@ sisi, dan urutannya di sisi itu, lalu bentuknya dihitung saat digambar.
 
 ## Index
 
-| Index                  | Dipakai untuk                                          |
+| Index                  | Dibuat untuk                                           |
 | ---------------------- | ------------------------------------------------------ |
 | `idx_input_tanggal`    | Daftar terbaru, filter tanggal dan bulan               |
 | `idx_input_siswa`      | Daftar milik satu siswa, diurutkan tanggal             |
@@ -148,6 +148,9 @@ sisi, dan urutannya di sisi itu, lalu bentuknya dihitung saat digambar.
 | `idx_aspirasi_status`  | Filter status dan jumlah Menunggu di dashboard         |
 | `idx_histori_aspirasi` | Mengambil histori satu aspirasi secara berurutan       |
 | `idx_dukungan_siswa`   | Mencari aspirasi yang didukung satu siswa              |
+
+Tidak semua query jadi lebih cepat dengan index. Hasil pengukurannya ada di
+[performa.md](performa.md).
 
 ## Aturan yang dijaga database
 
