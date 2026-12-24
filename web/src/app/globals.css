@@ -1,48 +1,100 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /*
- * Semua warna aplikasi ada di sini. Ganti nilainya untuk mengubah tampilan seluruh halaman.
- * Akhiran -muda dipakai sebagai latar, pasangannya dipakai sebagai teks di atasnya.
+ * Semua warna, radius, dan bayangan aplikasi ada di sini, supaya tidak ada kode warna di komponen.
+ * Akhiran -muda dipakai sebagai latar, dan -teks sebagai tulisan di atas latar itu.
  */
 @theme {
-  /* Warna bawaan Tailwind dimatikan, supaya tidak ada warna yang dipakai di luar daftar ini. */
+  /* Nilai bawaan Tailwind dimatikan, supaya yang bisa dipakai hanya yang ada di daftar ini. */
   --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
 
-  --color-latar: #f7f8f6;
+  --color-latar: #f6fafd;
   --color-permukaan: #ffffff;
-  --color-teks: #1b2420;
-  --color-redup: #56615b;
-  --color-garis: #d9ded9;
-  --color-garis-tegas: #87928b;
+  --color-lembut: #e9f1f9;
+  --color-teks: #10243d;
+  --color-redup: #566779;
+  --color-garis: #dee8f2;
+  --color-garis-tombol: #c6d6e5;
+  --color-garis-isian: #76899c;
 
-  --color-utama: #1f4b3f;
-  --color-utama-gelap: #16372e;
-  --color-utama-muda: #e6eeea;
+  --color-aksi: #1259c3;
+  --color-aksi-tekan: #0d479f;
+  --color-aksi-muda: #edf5ff;
 
-  --color-menunggu: #7a5200;
-  --color-menunggu-muda: #fbf1d9;
-  --color-proses: #1f5796;
-  --color-proses-muda: #e5eef8;
-  --color-selesai: #1e6b3c;
-  --color-selesai-muda: #e3f2e8;
+  /* Kartu biru tua */
+  --color-tua: #123a7a;
+  --color-tua-terang: #2a569e;
+  --color-tua-redup: #d3e4fb;
 
-  --color-bahaya: #a12a22;
-  --color-bahaya-muda: #fbe9e7;
+  --color-menunggu: #ffb22e;
+  --color-menunggu-muda: #fff0d2;
+  --color-menunggu-teks: #7a4700;
+  --color-proses: #1259c3;
+  --color-proses-muda: #deebff;
+  --color-proses-teks: #0d479f;
+  --color-selesai-muda: #e6f6ec;
+  --color-selesai-teks: #04603f;
+  --color-bahaya: #dc2626;
+
+  /* md untuk tombol dan isian, lg untuk kotak kecil, xl untuk kartu */
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 18px;
+
+  /* Bayangan hanya untuk pilihan aktif, lembar bawah, dan menu pil. */
+  --shadow-segmen: 0 1px 3px rgb(27 26 58 / 0.14);
+  --shadow-lembar: 0 -10px 30px rgb(27 26 58 / 0.08);
+  --shadow-pil: 0 8px 28px rgb(27 26 58 / 0.16);
 }
 
+/* Nama warna yang dipakai komponen shadcn/ui di components/ui. Isinya menunjuk ke warna di atas. */
 @theme inline {
-  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--color-permukaan);
+  --color-foreground: var(--color-teks);
+  --color-muted: var(--color-lembut);
+  --color-muted-foreground: var(--color-redup);
+  --color-border: var(--color-garis);
+  --color-input: var(--color-garis-isian);
+  --color-ring: var(--color-aksi);
+  --color-primary: var(--color-aksi);
+  --color-primary-foreground: var(--color-permukaan);
+  --color-destructive: var(--color-bahaya);
+
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
+  * {
+    border-color: var(--color-garis);
+  }
+
   /* Kata yang lebih panjang dari tempatnya dipotong ke baris berikutnya. Di dalam flex dan tabel
      perlu kelas wrap-anywhere, karena lebarnya mengikuti kata terpanjang. */
   body {
     overflow-wrap: break-word;
   }
 
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-utama);
+    outline: 3px solid var(--color-aksi);
     outline-offset: 2px;
+  }
+
+  /* Pengguna yang mematikan animasi di komputernya tidak melihat animasi di sini. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      /* biome-ignore lint/complexity/noImportantStyles: harus menang dari kelas durasi Tailwind. */
+      animation-duration: 0.01ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: harus menang dari kelas durasi Tailwind. */
+      transition-duration: 0.01ms !important;
+    }
   }
 }
