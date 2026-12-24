@@ -1,44 +1,152 @@
 # Wireframe
 
-Susunan tiap halaman. Siswa memakai HP, jadi halamannya digambar selebar 360px.
-Admin memakai laptop.
+Gambar desain ada di [desain/](desain/). Angka, nama, dan foto di dalamnya hanya
+contoh. Halaman yang tidak punya gambar dijelaskan dengan susunan teks, dan
+memakai gaya yang sama.
 
 ## Aturan tampilan
 
-| Bagian       | Aturan                                                                       |
-| ------------ | ---------------------------------------------------------------------------- |
-| Font         | Plus Jakarta Sans                                                            |
-| Latar        | `#F7F8F6`, permukaan putih                                                   |
-| Teks         | `#1B2420`                                                                    |
-| Warna utama  | `#1F4B3F`, untuk tombol utama dan navigasi aktif                             |
-| Status       | Selalu memakai teks. Menunggu kuning tua, Proses biru, Selesai hijau         |
-| Jejak status | Tiga langkah Menunggu, Proses, Selesai. Ringkas di daftar, lengkap di detail |
-| Sumber warna | Semua warna berupa token di `web/src/app/globals.css`                        |
+| Bagian       | Aturan                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Font         | Poppins                                                                                                                   |
+| Latar        | `#f6fafd`, permukaan putih, isian lembut `#e9f1f9`                                                                        |
+| Teks         | `#10243d`, teks redup `#566779`                                                                                           |
+| Warna aksi   | `#1259c3`, untuk tombol utama dan pilihan aktif                                                                           |
+| Radius       | 8 untuk tombol dan isian, 12 untuk kotak kecil, 18 untuk kartu                                                            |
+| Bayangan     | Hanya untuk menu pil, lembar bawah, dan pilihan aktif di tombol pilihan                                                   |
+| Status       | Selalu memakai teks. Menunggu kuning, Diproses biru, Selesai hijau                                                        |
+| Animasi      | Memilih ruangan, membuka lembar bawah, dan pindah halaman. Di bawah 250 ms, mati kalau pengguna meminta gerakan dikurangi |
+| Sumber warna | Semua warna berupa token: `web/src/app/globals.css` dan `mobile/src/global.css`                                           |
 
-## Peta halaman
+## Admin (web)
 
-| Alamat                 | Role  | Isi                                  |
-| ---------------------- | ----- | ------------------------------------ |
-| `/login`               | Semua | Login siswa atau admin               |
-| `/siswa`               | Siswa | Daftar aspirasi sendiri              |
-| `/siswa/kirim`         | Siswa | Form kirim aspirasi                  |
-| `/siswa/aspirasi/[id]` | Siswa | Detail aspirasi                      |
-| `/admin`               | Admin | Dashboard dan status sistem          |
-| `/admin/aspirasi`      | Admin | Daftar semua aspirasi dengan filter  |
-| `/admin/aspirasi/[id]` | Admin | Detail, ubah status, catatan progres |
-| `/admin/kategori`      | Admin | Kelola kategori                      |
-| `/admin/siswa`         | Admin | Kelola siswa                         |
+| Alamat                 | Isi                                         |
+| ---------------------- | ------------------------------------------- |
+| `/admin`               | Dashboard                                   |
+| `/admin/denah`         | Denah sekolah dan panel laporan per ruangan |
+| `/admin/aspirasi`      | Daftar semua aspirasi dengan filter         |
+| `/admin/aspirasi/[id]` | Detail, ubah status, catatan progres        |
+| `/admin/ruangan`       | Kelola gedung dan ruangan                   |
+| `/admin/kategori`      | Kelola kategori                             |
+| `/admin/siswa`         | Kelola siswa                                |
+| `/admin/laporan`       | Laporan bulanan untuk dicetak di kertas A4  |
 
-`/` mengarahkan ke halaman sesuai role, atau ke `/login` kalau belum login.
+Menu ada di kiri. Di layar kecil, menu jadi panel geser yang dibuka lewat tombol.
+
+### Dashboard
+
+![Dashboard admin](desain/1-admin-dasbor.png)
+
+### Denah
+
+![Denah admin](desain/2-admin-denah.png)
+
+Klik ruangan membuka panel kanan. Kalau ada lebih dari satu laporan aktif,
+semuanya tampil berurutan di panel itu.
+
+### Daftar aspirasi
+
+![Daftar aspirasi](desain/3-admin-aspirasi.png)
+
+### Ruangan
+
+![Kelola ruangan](desain/4-admin-ruangan.png)
+
+Klik satu sisi untuk mengisinya. Klik satu ruangan untuk mengganti nama, menggeser,
+atau menghapusnya.
+
+### Detail aspirasi
+
+```
+| < Aspirasi                                                       |
+| Lampu, Lab RPL                      | Ubah status                |
+| Adi Pratama, XII RPL 1              | (o) Diproses  ( ) Selesai  |
+| Dua lampu di baris belakang mati    | Umpan balik                |
+| [ foto ]                            | [________________________] |
+|                                     | [Simpan status]            |
+| Progres                             |                            |
+| (x) Dikirim   5 Des, 08.00          | Catatan progres            |
+| ( ) Diproses                        | [________________________] |
+| ( ) Selesai                         | [Tambah catatan]           |
+```
+
+Kedua form disembunyikan setelah status Selesai.
+
+### Kategori dan siswa
+
+```
+| Siswa                                             [Tambah siswa] |
+| Cari [______________] [Cari]                                     |
+|                                                                  |
+| NIS        | Nama          | Kelas     |                         |
+| 0051234501 | Adi Pratama   | XII RPL 1 | [Ubah] [Hapus]          |
+```
+
+Form tambah dan ubah muncul di dialog. Hapus selalu meminta konfirmasi.
+
+### Laporan cetak
+
+```
+| Laporan Pengaduan Sarana                                         |
+| Desember 2026                                                    |
+| Masuk 32      Selesai 24      Rata-rata beres 4,2 hari           |
+| Per status            | Per kategori                             |
+|                                                                  |
+| No | Tanggal | Ruangan | Kerusakan | Pelapor | Status            |
+```
+
+## Siswa (aplikasi HP dan web)
+
+| Layar   | Aplikasi HP      | Web                    | Isi                                                  |
+| ------- | ---------------- | ---------------------- | ---------------------------------------------------- |
+| Beranda | `/`              | `/siswa`               | Laporan yang berjalan, penilaian, laporan siswa lain |
+| Denah   | `/denah`         | `/siswa/denah`         | Pilih ruangan, Saya juga, lapor                      |
+| Lapor   | `/lapor`         | `/siswa/lapor`         | Foto, kategori, keterangan                           |
+| Riwayat | `/riwayat`       | `/siswa/riwayat`       | Semua aspirasi milik sendiri                         |
+| Progres | `/aspirasi/[id]` | `/siswa/aspirasi/[id]` | Progres dan penilaian                                |
+| Kabar   | `/kabar`         | `/siswa/kabar`         | Perubahan dari admin                                 |
+| Akun    | `/akun`          | `/siswa/akun`          | Nama, NIS, kelas, dan tombol keluar                  |
+
+Menu bawah berbentuk pil: Beranda, Denah, Riwayat, Akun.
+
+| Beranda                                   | Denah                                 |
+| ----------------------------------------- | ------------------------------------- |
+| ![Beranda siswa](desain/5-hp-beranda.png) | ![Denah siswa](desain/6-hp-denah.png) |
+
+| Lapor                                     | Progres                                      |
+| ----------------------------------------- | -------------------------------------------- |
+| ![Lapor kerusakan](desain/7-hp-lapor.png) | ![Progres aspirasi](desain/8-hp-progres.png) |
+
+Dua hal di gambar yang sengaja dibuat berbeda di aplikasi:
+
+- Label Diproses selalu biru. Di gambar Beranda warnanya kuning.
+- Judul "Dari fotonya, ini AC" di Lapor diganti "Apa yang rusak?", dan siswa
+  memilih kategori sendiri. Tebakan dari foto menunggu fase machine learning.
+
+### Kabar
+
+```
++--------------------------------+
+| < Kabar                        |
+| ------------------------------ |
+| [18] AC, Ruang 18    [Diproses]|
+|      Remote sudah dipesan      |
+|      12 Des, 08.30        (o)  |
+| ------------------------------ |
+| [4]  AC, Ruang 4     [Selesai] |
+|      Kamu ikut mendukung       |
++--------------------------------+
+```
+
+Tanda bulat menunjukkan kabar yang belum dibaca.
 
 ## Login
 
 ```
 +--------------------------------+
-| Pengaduan Sarana Sekolah       |
+| Pengaduan Sarana               |
 |                                |
-| Masuk sebagai                  |
-| (o) Siswa      ( ) Admin       |
+| [ Siswa      |      Admin    ] |
 |                                |
 | NIS                            |
 | [____________________________] |
@@ -49,153 +157,8 @@ Admin memakai laptop.
 +--------------------------------+
 ```
 
-Label NIS berganti menjadi Username saat Admin dipilih. Pesan gagal muncul di
-atas tombol.
+Pilihan role hanya ada di web. Label NIS berganti menjadi Username saat Admin
+dipilih. Pesan gagal muncul di atas tombol.
 
-## Siswa: daftar aspirasi
-
-```
-+--------------------------------+
-| Pengaduan Sarana      [Keluar] |
-| Aspirasi saya | Kirim aspirasi |
-+--------------------------------+
-| Aspirasi saya                  |
-| ------------------------------ |
-| Lampu, Lab RPL 1               |
-| Dua lampu di baris belakang... |
-| 5 Des 2026                     |
-| Menunggu --- Proses --- Selesai|
-| ------------------------------ |
-| AC, Kelas XII RPL 1            |
-| ...                            |
-| ------------------------------ |
-| [Sebelumnya]  1 / 2  [Lanjut]  |
-+--------------------------------+
-```
-
-Langkah yang sudah dilewati ditandai penuh, dan status sekarang ditulis tebal.
-Kalau belum ada aspirasi, tampil satu kalimat dan tautan ke form.
-
-## Siswa: kirim aspirasi
-
-```
-+--------------------------------+
-| Kirim aspirasi                 |
-| Kategori                       |
-| [ Pilih kategori           v ] |
-| Lokasi                         |
-| [____________________________] |
-| Keterangan                     |
-| [                            ] |
-| [                      0/500 ] |
-| Foto (opsional)                |
-| [ Pilih foto ]                 |
-| JPG, PNG, atau WebP, maks 8 MB |
-| +----------------------------+ |
-| | pratinjau      [Hapus foto]| |
-| +----------------------------+ |
-| [       Kirim aspirasi       ] |
-+--------------------------------+
-```
-
-## Siswa: detail aspirasi
-
-```
-+--------------------------------+
-| < Aspirasi saya                |
-| Lampu, Lab RPL 1               |
-| Dikirim 5 Des 2026, 08.00 WIB  |
-| Dua lampu di baris belakang... |
-| [ foto ]                       |
-|                                |
-| Umpan balik                    |
-| Lampu pengganti sedang dibeli  |
-|                                |
-| Progres                        |
-| (x) Menunggu                   |
-|  |  5 Des 2026, 08.00          |
-| (x) Proses                     |
-|  |  6 Des 2026, 10.00          |
-|  |  Lampu pengganti sedang...  |
-|  |  6 Des 2026, 15.00 catatan  |
-| ( ) Selesai                    |
-+--------------------------------+
-```
-
-## Admin: kerangka
-
-Navigasi di kiri untuk laptop, dan di atas untuk HP.
-
-```
-+------------------+-----------------------------------------------+
-| Pengaduan Sarana | Judul halaman                                 |
-|                  |                                               |
-| Dashboard        | Isi halaman                                   |
-| Aspirasi         |                                               |
-| Kategori         |                                               |
-| Siswa            |                                               |
-|                  |                                               |
-| Petugas Sarana   |                                               |
-| [Keluar]         |                                               |
-+------------------+-----------------------------------------------+
-```
-
-## Admin: dashboard
-
-```
-| Dashboard, Desember 2026                                         |
-| Per status              | Per kategori                           |
-| Menunggu  ####  3       | AC            ######  3                |
-| Proses    ##    2       | Lampu         ####    2                |
-| Selesai   ####  3       | Proyektor     ##      1                |
-|                                                                  |
-| Menunggu paling lama                                             |
-| AC, Kelas XI TKJ 1      Bunga Lestari      12 Nov 2026           |
-|                                                                  |
-| Status sistem           Backend Aktif      Database Terhubung    |
-```
-
-## Admin: daftar aspirasi
-
-```
-| Aspirasi                                                         |
-| Tanggal [____] Bulan [____] Siswa [___v] Kategori [___v]         |
-| Status [___v]                 [Terapkan filter] [Hapus filter]   |
-|                                                                  |
-| Tanggal    | Siswa         | Kategori | Lokasi    | Status       |
-| 5 Des 2026 | Adi Pratama   | Lampu    | Lab RPL 1 | o--o--o      |
-| 4 Des 2026 | Bunga Lestari | AC       | Kelas XI  | o--o--o      |
-|                                                                  |
-| 15 aspirasi                          [Sebelumnya] 1 / 2 [Lanjut] |
-```
-
-Di HP, tiap baris tabel berubah menjadi susunan ke bawah.
-
-## Admin: detail aspirasi
-
-```
-| < Aspirasi                                                       |
-| Lampu, Lab RPL 1                    | Ubah status                |
-| Adi Pratama, XII RPL 1              | (o) Proses  ( ) Selesai    |
-| Dua lampu di baris belakang mati    | Umpan balik                |
-| [ foto ]                            | [________________________] |
-|                                     | [Simpan status]            |
-| Progres                             |                            |
-| (x) Menunggu  5 Des 2026, 08.00     | Catatan progres            |
-| ( ) Proses                          | [________________________] |
-| ( ) Selesai                         | [Tambah catatan]           |
-```
-
-Kedua form disembunyikan setelah status Selesai.
-
-## Admin: kategori dan siswa
-
-```
-| Siswa                                                            |
-| Cari [______________] [Cari]                     [Tambah siswa]  |
-|                                                                  |
-| NIS        | Nama          | Kelas     |                         |
-| 0051234501 | Adi Pratama   | XII RPL 1 | [Ubah] [Hapus]          |
-```
-
-Form tambah dan ubah muncul di dialog. Hapus selalu meminta konfirmasi.
+`/` di web mengarahkan ke halaman sesuai role, atau ke `/login` kalau belum
+login.
