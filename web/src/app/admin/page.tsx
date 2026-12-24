@@ -5,44 +5,46 @@ import { Memuat } from "@/components/pesan";
 import { GrafikBatang } from "@/features/dashboard/grafik-batang";
 import { HealthStatus } from "@/features/health/health-status";
 import { ambil } from "@/lib/api-server";
-import { formatBulan, formatTanggal } from "@/lib/format";
-import type { Dashboard, Status } from "@/lib/tipe";
+import { formatBulan } from "@/lib/format";
+import type { Dashboard } from "@/lib/tipe";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-const WARNA_STATUS: Record<Status, string> = {
-  Menunggu: "bg-menunggu",
-  Proses: "bg-proses",
-  Selesai: "bg-selesai",
-};
-
 async function Ringkasan() {
   const { data } = await ambil<{ data: Dashboard }>("/dashboard");
-  const total = data.per_status.reduce((jumlah, baris) => jumlah + baris.jumlah, 0);
-  const alamatDaftar = `/admin/aspirasi?bulan=${data.bulan}`;
+  const { menunggu_terlama: terlama } = data;
 
   return (
     <div className="space-y-8">
       <p>
-        {total} aspirasi dikirim pada {formatBulan(data.bulan)}.
+        {data.masuk_bulan_ini} aspirasi masuk dan {data.selesai_bulan_ini} selesai pada{" "}
+        {formatBulan(data.bulan)}.
       </p>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <GrafikBatang
-          judul="Per status bulan ini"
-          baris={data.per_status.map((baris) => ({
-            label: baris.status,
-            jumlah: baris.jumlah,
-            href: `${alamatDaftar}&status=${baris.status}`,
-            warna: WARNA_STATUS[baris.status],
-          }))}
+          judul="Belum selesai"
+          baris={[
+            {
+              label: "Menunggu",
+              jumlah: data.menunggu,
+              href: "/admin/aspirasi?status=Menunggu",
+              warna: "bg-menunggu",
+            },
+            {
+              label: "Diproses",
+              jumlah: data.proses,
+              href: "/admin/aspirasi?status=Proses",
+              warna: "bg-proses",
+            },
+          ]}
         />
         <GrafikBatang
-          judul="Per kategori bulan ini"
+          judul="Per kategori, 6 bulan terakhir"
           baris={data.per_kategori.map((baris) => ({
             label: baris.ket_kategori,
             jumlah: baris.jumlah,
-            href: `${alamatDaftar}&id_kategori=${baris.id_kategori}`,
+            href: `/admin/aspirasi?id_kategori=${baris.id_kategori}`,
             warna: "bg-utama",
           }))}
         />
@@ -50,27 +52,15 @@ async function Ringkasan() {
 
       <section>
         <h2 className="mb-2 text-lg font-bold">Menunggu paling lama</h2>
-        {data.menunggu_terlama.length === 0 ? (
-          <p className="border-y border-garis py-6">Tidak ada aspirasi yang menunggu.</p>
+        {terlama ? (
+          <Link
+            href={`/admin/aspirasi/${terlama.id_aspirasi}`}
+            className="font-bold text-utama underline underline-offset-4"
+          >
+            {terlama.lokasi}, {terlama.hari} hari
+          </Link>
         ) : (
-          <ul className="divide-y divide-garis border-y border-garis bg-permukaan">
-            {data.menunggu_terlama.map((aspirasi) => (
-              <li key={aspirasi.id_aspirasi}>
-                <Link
-                  href={`/admin/aspirasi/${aspirasi.id_aspirasi}`}
-                  className="grid grid-cols-1 gap-x-4 px-3 py-3 hover:bg-utama-muda sm:grid-cols-[minmax(0,1fr)_12rem_7rem]"
-                >
-                  <span className="font-bold">
-                    {aspirasi.ket_kategori}, {aspirasi.lokasi}
-                  </span>
-                  <span>{aspirasi.nama_siswa}</span>
-                  <span className="text-redup sm:text-right">
-                    {formatTanggal(aspirasi.dibuat_pada)}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <p>Tidak ada aspirasi yang menunggu.</p>
         )}
       </section>
     </div>

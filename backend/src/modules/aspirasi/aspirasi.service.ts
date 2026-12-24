@@ -1,9 +1,17 @@
 import { HTTPException } from "hono/http-exception";
 import type { PostgresError } from "postgres";
+import { susunCsv } from "../../lib/csv";
 import { errorDatabase, MASIH_DIPAKAI } from "../../lib/error-database";
 import type { Sesi } from "../../lib/token";
 import { inputSalah } from "../../lib/validasi";
-import { type AspirasiBaru, ambilFotoAspirasi, simpanAspirasi } from "./aspirasi.repository";
+import { waktuWib } from "../../lib/waktu";
+import {
+  type AspirasiBaru,
+  ambilFotoAspirasi,
+  ambilSemuaAspirasi,
+  type FilterAspirasi,
+  simpanAspirasi,
+} from "./aspirasi.repository";
 import { hapusFoto, kirimFoto, simpanFoto } from "./foto";
 
 /** Membuat error 404 yang sama untuk aspirasi yang tidak ada dan yang milik siswa lain. */
@@ -18,6 +26,9 @@ export function aspirasiTidakDitemukan(): HTTPException {
 export function pastikanBolehLihat(sesi: Sesi, nisPemilik: string): void {
   if (sesi.role === "siswa" && sesi.id !== nisPemilik) throw aspirasiTidakDitemukan();
 }
+
+/** Nilai status di database tetap `Proses`. Di file unduhan ditulis sama seperti di layar. */
+const TULISAN_STATUS = { Menunggu: "Menunggu", Proses: "Diproses", Selesai: "Selesai" } as const;
 
 const RUANGAN_TIDAK_ADA = "Ruangan tidak ditemukan. Pilih ruangan lain di denah";
 
@@ -66,4 +77,40 @@ export async function bukaFoto(sesi: Sesi, idAspirasi: number): Promise<Response
   const foto = aspirasi.foto ? await kirimFoto(aspirasi.foto) : null;
   if (!foto) throw new HTTPException(404, { message: "Aspirasi ini tidak punya foto" });
   return foto;
+}
+
+/**
+ * Menyusun file CSV berisi semua aspirasi yang cocok dengan filter, dari yang terbaru.
+ * Input: filter yang sama dengan daftar aspirasi. Output: isi file CSV.
+ */
+export async function susunUnduhan(filter: FilterAspirasi): Promise<string> {
+  const daftar = await ambilSemuaAspirasi(filter);
+  return susunCsv(
+    [
+      "Tanggal",
+      "Lokasi",
+      "Kategori",
+      "Keterangan",
+      "NIS",
+      "Siswa",
+      "Kelas",
+      "Saya juga",
+      "Status",
+      "Umpan balik",
+      "Diperbarui",
+    ],
+    daftar.map((aspirasi) => [
+      waktuWib(aspirasi.dibuat_pada),
+      aspirasi.lokasi,
+      aspirasi.ket_kategori,
+      aspirasi.ket,
+      aspirasi.nis,
+      aspirasi.nama_siswa,
+      aspirasi.kelas,
+      aspirasi.jumlah_dukungan,
+      TULISAN_STATUS[aspirasi.status],
+      aspirasi.feedback,
+      waktuWib(aspirasi.diperbarui_pada),
+    ]),
+  );
 }

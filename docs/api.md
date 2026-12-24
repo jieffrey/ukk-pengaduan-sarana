@@ -464,6 +464,9 @@ Query filternya sama dengan `GET /aspirasi`, tanpa pembagian halaman. Response
 `@` diberi tanda kutip satu di depan, supaya Excel tidak menjalankannya sebagai
 rumus.
 
+Excel membuang nol di depan NIS kalau filenya dibuka langsung. Supaya utuh, buka
+lewat **Data > From Text/CSV** dan pilih jenis kolom Text.
+
 ### GET /aspirasi/penanda
 
 ```json
