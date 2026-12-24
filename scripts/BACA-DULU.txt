@@ -3,7 +3,7 @@ UKK Rekayasa Perangkat Lunak, Paket 3
 
 ISI PAKET
 
-  1-kode-program       Backend, web, aplikasi HP, dan server tebakan kategori
+  1-kode-program       Backend, web, aplikasi HP, server tebakan kategori, dan panel tiruan
   2-database           database.sql, berisi tabel dan data demo
   3-dokumentasi        Dokumentasi.docx. Sumber dan dokumen lainnya mulai dari README.md
   4-laporan-evaluasi   Laporan Evaluasi.docx
@@ -63,6 +63,8 @@ CATATAN
   angka 0 sampai ada laporan baru.
 - Kategori yang terisi sendiri dari foto butuh server tebakan. Tanpa server itu, siswa
   memilih kategorinya sendiri.
+- Menu Panel di web admin untuk alat di ruangan. Alatnya belum ada, jadi mencobanya lewat
+  panel tiruan. Caranya ada di 1-kode-program/iot/README.md.
 - Cara menjalankan server tebakan, aplikasi HP, dan test ada di 1-kode-program/README.md.
   Kalau ada langkah yang gagal, lihat bagian "Kalau bermasalah" di file yang sama.
 - Folder docs/ yang disebut di dokumen adalah 3-dokumentasi/ di paket ini, dan

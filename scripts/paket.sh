@@ -45,7 +45,7 @@ mv "$KODE/scripts/BACA-DULU.txt" "$ISI/"
 
 # Letak foldernya berubah, jadi tautan antar dokumen disesuaikan.
 sed -i -E \
-  -e 's#\]\(\.\./(README\.md|ml/)#](../1-kode-program/\1#g' \
+  -e 's#\]\(\.\./(README\.md|ml/|iot/)#](../1-kode-program/\1#g' \
   -e 's#\]\(database\.sql#](../2-database/database.sql#g' \
   -e 's#\]\(evaluasi\.md#](../4-laporan-evaluasi/evaluasi.md#g' \
   "$DOKUMEN"/*.md
@@ -53,7 +53,7 @@ sed -i -E \
   -e 's#\]\(\.\./(ml|iot)/#](../1-kode-program/\1/#g' \
   -e 's#\]\(([a-z]+\.md)#](../3-dokumentasi/\1#g' \
   "$ISI/4-laporan-evaluasi/evaluasi.md"
-sed -i 's#](\.\./docs/#](../../3-dokumentasi/#g' "$KODE/ml/README.md"
+sed -i 's#](\.\./docs/#](../../3-dokumentasi/#g' "$KODE/ml/README.md" "$KODE/iot/README.md"
 
 # Versi Word berisi NIS, jadi tidak di-commit dan diambil dari paket/word/.
 sertakan_word() {
