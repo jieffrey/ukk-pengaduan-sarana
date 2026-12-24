@@ -75,11 +75,11 @@ export function idDariPath(c: Context, label: string): number {
 }
 
 /**
- * Membaca bilangan bulat positif dari form atau query.
+ * Membaca bilangan bulat positif. Form dan query mengirim angka sebagai teks, JSON sebagai angka.
  * Input: nilai mentah, nama kolom untuk pesan, dan nilai maksimal. Output: angka. Gagal: 400.
  */
 export function angkaWajib(nilai: unknown, label: string, maks = 999_999_999): number {
-  const teks = teksWajib(nilai, label, 20);
+  const teks = teksWajib(typeof nilai === "number" ? String(nilai) : nilai, label, 20);
   const angka = Number(teks);
   if (!/^\d+$/.test(teks) || angka < 1 || angka > maks) {
     throw inputSalah(`${label} harus berupa angka 1 sampai ${maks}`);
