@@ -200,6 +200,7 @@ Dijalankan di versi sekarang.
 | `bun test` di backend | Migrasi, seed, login web dan HP, hak akses, validasi, ruangan, dukungan, penilaian, kabar, statistik, CSV, dan data yang tidak boleh bocor ke siswa lain | 168 lolos                        |
 | Postman lewat Newman  | Semua endpoint, termasuk yang harus ditolak. Dijalankan dua kali berturut-turut                                                                          | 73 request, 96 pemeriksaan lolos |
 | axe (WCAG A dan AA)   | 16 halaman siswa di web dan aplikasi HP                                                                                                                  | Tidak ada pelanggaran            |
+| Build tanpa internet  | Web dan aplikasi HP di-build saat semua sambungan ke luar komputer diblokir                                                                              | Keduanya berhasil                |
 
 Area tekan di halaman siswa juga diukur: semuanya minimal 44 x 44.
 
