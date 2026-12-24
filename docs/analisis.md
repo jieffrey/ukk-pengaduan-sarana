@@ -51,6 +51,7 @@ kalau aplikasi HP tidak bisa dipakai.
 | S9   | Menilai hasil perbaikan: "Sudah beres" atau "Masih rusak"                                   |
 | S10  | Menerima kabar perubahan pada aspirasi miliknya dan yang dia dukung                         |
 | S11  | Melihat pengenalan tiga langkah saat aplikasi HP pertama dibuka, dan membukanya dari Akun   |
+| S12  | Mendapat tebakan kategori dari foto, dan bisa menggantinya                                  |
 
 ### Admin
 
@@ -81,6 +82,10 @@ kalau aplikasi HP tidak bisa dipakai.
   tanpa JavaScript.
 - Kalau pengguna meminta gerakan dikurangi, halaman depan dan pengenalan langsung
   menampilkan keadaan akhirnya.
+- Tebakan kategori dihitung di laptop server, jadi foto siswa tidak dikirim ke
+  internet.
+- Laporan tetap bisa dikirim saat server ML mati, dan tidak pernah menunggu
+  tebakan.
 
 ## Aturan bisnis
 
@@ -157,6 +162,19 @@ Di database nilainya `Proses`, di tampilan tertulis **Diproses**.
     Pengenalan tidak boleh menahan siswa yang mau melapor.
 25. Dari Akun, pengenalan bisa dibuka lagi kapan saja tanpa keluar dari akun.
 
+### Tebakan kategori
+
+26. Yang bisa ditebak hanya AC, Lampu, Proyektor, dan Meja/Kursi.
+27. Tebakan hanya ditampilkan kalau nilai keyakinannya mencapai batas ragu. Di
+    bawah itu, siswa memilih sendiri seperti biasa.
+28. Pilihan siswa selalu menang. Tebakan yang datang setelah siswa memilih
+    kategori tidak dipakai.
+29. Tebakan dicocokkan lewat nama kategori. Kalau admin menghapus kategorinya atau
+    mengganti namanya, tebakannya tidak ditampilkan.
+30. Foto yang dikirim untuk ditebak tidak disimpan. Yang disimpan hanya foto di
+    laporan yang dikirim.
+31. Database tidak mencatat apakah kategorinya hasil tebakan atau pilihan siswa.
+
 ## Metode pengembangan
 
 Memakai **Waterfall**. Kebutuhannya sudah ditentukan di awal, dan pengerjanya
@@ -166,12 +184,13 @@ satu orang, jadi tahap yang berurutan cukup.
 | ------------ | --------------------------------------------------- | ------------------------------------------------------- |
 | Analisis     | Menentukan role, kebutuhan, dan aturan bisnis       | `docs/analisis.md`                                      |
 | Desain       | Merancang database, alur program, API, dan tampilan | `docs/erd.md`, `flowchart.md`, `api.md`, `wireframe.md` |
-| Implementasi | Membuat database, backend, web, lalu aplikasi HP    | Kode di `backend/`, `web/`, dan `mobile/`               |
+| Implementasi | Membuat database, backend, web, HP, lalu model ML   | Kode di `backend/`, `web/`, `mobile/`, dan `ml/`        |
 | Pengujian    | Test otomatis backend dan uji alur tiap aplikasi    | `docs/pengujian.md`, `docs/debugging.md`                |
 | Pemeliharaan | Memperbaiki bug yang ditemukan saat pengujian       | Commit perbaikan                                        |
 
-Tahapan ini dijalankan tiga kali, dan tiap putaran dimulai lagi dari analisis:
+Tahapan ini dijalankan empat kali, dan tiap putaran dimulai lagi dari analisis:
 
 1. Versi 1.0 dengan semua fitur yang diminta soal.
 2. Denah, "Saya juga", penilaian, kabar, dan aplikasi HP.
 3. Halaman depan web dan pengenalan di aplikasi HP.
+4. Tebakan kategori dari foto.
