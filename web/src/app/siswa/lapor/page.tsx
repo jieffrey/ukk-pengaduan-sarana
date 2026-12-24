@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Memuat } from "@/components/pesan";
 import { buttonVariants } from "@/components/ui/button";
 import { FormLapor } from "@/features/aspirasi/form-lapor";
+import { ambilLaporanAktif } from "@/features/aspirasi/laporan-aktif";
 import { alamatDenah } from "@/features/denah/pilihan";
 import { ambil } from "@/lib/api-server";
 import type { Gedung, Kategori } from "@/lib/tipe";
@@ -36,9 +37,10 @@ async function Isi({ searchParams }: Props) {
   ]);
   const ruangan = gedung.data
     .flatMap((g) => g.ruangan.map((r) => ({ ...r, id_gedung: g.id_gedung })))
-    .find((r) => r.id_ruangan === Number(params.ruangan) && r.nama);
+    .find((r) => r.id_ruangan === Number(params.ruangan));
 
-  if (!ruangan) {
+  // Lorong tidak punya nama, dan tidak bisa dilaporkan.
+  if (!ruangan?.nama) {
     return (
       <>
         <Judul teks="Lapor" kembali="/siswa/denah" />
@@ -49,16 +51,23 @@ async function Isi({ searchParams }: Props) {
       </>
     );
   }
+
+  const { id_ruangan, id_gedung, lantai, nama } = ruangan;
+  const halamanDenah = alamatDenah("/siswa/denah", id_gedung, lantai, id_ruangan);
+  // Ini hanya untuk pengingat. Kalau gagal diambil, siswa tetap bisa melapor tanpa pengingat.
+  const laporanAktif = await ambilLaporanAktif(id_ruangan).catch(() => null);
   return (
     <>
-      <Judul
-        teks={`Lapor, ${ruangan.nama}`}
-        kembali={alamatDenah("/siswa/denah", ruangan.id_gedung, ruangan.lantai, ruangan.id_ruangan)}
-      />
+      <Judul teks={`Lapor, ${nama}`} kembali={halamanDenah} />
       {kategori.data.length === 0 ? (
         <p>Kamu belum bisa melapor karena belum ada kategori. Beri tahu petugas sarana.</p>
       ) : (
-        <FormLapor idRuangan={ruangan.id_ruangan} daftarKategori={kategori.data} />
+        <FormLapor
+          ruangan={{ id_ruangan, nama }}
+          daftarKategori={kategori.data}
+          laporanAktif={laporanAktif}
+          halamanDenah={halamanDenah}
+        />
       )}
     </>
   );
