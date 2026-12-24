@@ -1,0 +1,15 @@
+{
+  "diulang": 30,
+  "foto": {
+    "1600x1200": {
+      "ukuran_file_mb": 0.6,
+      "nilai_tengah": 25.8,
+      "paling_lama": 90.7
+    },
+    "4000x3000": {
+      "ukuran_file_mb": 3.9,
+      "nilai_tengah": 126.6,
+      "paling_lama": 139.7
+    }
+  }
+}
