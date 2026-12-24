@@ -1,5 +1,5 @@
 /*
- * Tata letak semua layar yang memakai denah: layar pertama dan bab perjalanan laporan.
+ * Tata letak semua layar yang memakai denah: layar pertama dan tiga bab perjalanan laporan.
  *
  * Tiap layar punya warna bidang dan denahnya sendiri, tapi letak denahnya sama persis. Denahnya
  * diam di tempat (position: fixed) dan hanya terlihat di dalam batas layarnya (clip-path). Jadi
@@ -9,12 +9,15 @@
 .layar {
   /* Ukuran huruf judul besar. Letak denah di layar lebar dihitung dari sini. */
   --judul: clamp(2.5rem, 7vw, 5.5rem);
-  /* Tinggi bagian atas untuk denah di HP. Di layar yang tinggi, sisanya cukup 26rem untuk tulisan. */
-  --panggung: max(48svh, 100svh - 26rem);
+  /* Tinggi bagian atas untuk denah di HP. Di layar yang tinggi, sisanya cukup 26rem untuk tulisan.
+     Di layar yang pendek, denahnya tetap cukup besar untuk ditekan. */
+  --panggung: max(48svh, 100svh - 26rem, 18rem);
 
   position: relative;
   min-height: 100svh;
   overflow: clip;
+  /* Dipakai saat "Masih rusak" di bab ketiga membuat bidangnya kuning lagi. */
+  transition: background-color 400ms;
 }
 
 /* Di HP: denah menempel di atas, dan warnanya sama dengan bidangnya supaya tulisan lewat di
@@ -49,6 +52,10 @@
 .isi {
   position: relative;
   padding: calc(var(--panggung) + 0.75rem) 5vw 1.5rem;
+}
+
+.bab {
+  padding: calc(var(--panggung) + 1.5rem) 5vw 3rem;
 }
 
 /* Layar lebar: judul di kiri. Sudut kiri denah masuk ke celah di samping baris judul yang pendek,
@@ -89,6 +96,14 @@
     pointer-events: none;
   }
 
+  /* Lebarnya berhenti sebelum sudut kiri denah. */
+  .bab {
+    position: relative;
+    z-index: 2;
+    width: calc(var(--kiri-denah) - 1.5rem);
+    padding: max(6.5rem, 50svh - 13rem) 0 4rem 5vw;
+  }
+
   /* Kotak judul menindih sebagian denah, jadi tulisannya tidak boleh menghalangi tekanan. */
   .isi :is(a, button) {
     pointer-events: auto;
@@ -111,5 +126,23 @@
 
   .panggung {
     position: fixed;
+  }
+
+  /* Tiap bab lebih tinggi dari layar, dan tulisannya diam sebentar supaya sempat dibaca. */
+  .layarBab {
+    min-height: 150svh;
+  }
+
+  .bab {
+    position: sticky;
+    top: var(--panggung);
+    padding-top: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 35rem) and (min-width: 64rem) {
+  .bab {
+    top: 0;
+    padding-top: max(6.5rem, 50svh - 13rem);
   }
 }

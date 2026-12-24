@@ -1,7 +1,10 @@
 import { cn } from "cn";
 import Link from "next/link";
 import { DenahCoba } from "./denah-coba";
+import { DuaSisi } from "./dua-sisi";
 import gaya from "./layar.module.css";
+import { Perjalanan } from "./perjalanan";
+import { SayaJuga } from "./saya-juga";
 import { TanyaJawab } from "./tanya-jawab";
 
 const TOMBOL_UTAMA =
@@ -22,6 +25,9 @@ function Navigasi() {
         Pengaduan Sarana
       </Link>
       <nav aria-label="Navigasi utama" className="flex items-center gap-7 font-medium">
+        <a href="#cara-kerja" className="hidden min-h-11 items-center hover:underline lg:flex">
+          Cara kerja
+        </a>
         <a href="#tanya-jawab" className="hidden min-h-11 items-center hover:underline lg:flex">
           Tanya jawab
         </a>
@@ -51,6 +57,12 @@ function LayarPertama() {
           <Link href="/login" className={TOMBOL_UTAMA}>
             Lapor sekarang
           </Link>
+          <a
+            href="#cara-kerja"
+            className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:no-underline"
+          >
+            Lihat cara kerjanya
+          </a>
         </div>
       </div>
       <DenahCoba />
@@ -103,6 +115,9 @@ export function Landing() {
       <Navigasi />
       <main>
         <LayarPertama />
+        <Perjalanan />
+        <SayaJuga />
+        <DuaSisi />
         <TanyaJawab />
         <Penutup />
       </main>

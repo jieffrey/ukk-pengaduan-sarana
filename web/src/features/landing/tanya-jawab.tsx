@@ -27,7 +27,7 @@ export function TanyaJawab() {
     <section
       id="tanya-jawab"
       aria-labelledby="judul-tanya-jawab"
-      className="grid gap-x-12 gap-y-6 px-[5vw] py-20 lg:grid-cols-[5fr_7fr] lg:py-32"
+      className="grid gap-x-12 gap-y-6 px-[5vw] pt-16 pb-20 lg:grid-cols-[5fr_7fr] lg:pt-24 lg:pb-32"
     >
       <h2
         id="judul-tanya-jawab"
