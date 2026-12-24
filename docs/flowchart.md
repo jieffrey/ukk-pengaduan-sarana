@@ -49,6 +49,38 @@ flowchart TD
   R --> S[/Tampilkan progres aspirasi/] --> Z
 ```
 
+Setelah foto dipilih, kategorinya ditebak seperti di bagian berikut. Tebakan
+berjalan sendiri, jadi laporan bisa dikirim kapan saja.
+
+## Tebakan kategori
+
+```mermaid
+flowchart TD
+  A([Mulai]) --> B[/Siswa memilih foto/]
+  B --> C{Foto JPG, PNG, atau WebP, maksimal 8 MB?}
+  C -- Tidak --> D[/Tampilkan pesan foto/] --> B
+  C -- Ya --> E[/Tampilkan Mengenali foto.../]
+  E --> F[Backend meneruskan foto ke server ML]
+  F --> G{Dijawab dalam 5 detik?}
+  G -- Tidak --> N
+  G -- Ya --> H{Keyakinan mencapai batas ragu?}
+  H -- Tidak --> N
+  H -- Ya --> I[(Cari kategori dengan nama itu)]
+  I --> J{Kategorinya masih ada?}
+  J -- Tidak --> N[/Form tetap seperti biasa, siswa memilih sendiri/]
+  J -- Ya --> K{Fotonya masih sama dan siswa belum memilih?}
+  K -- Tidak --> N
+  K -- Ya --> L[/Kategori terpilih, judulnya Dari fotonya, ini AC/]
+  L --> M{Tebakannya benar?}
+  M -- Tidak --> O[/Siswa memilih kategori lain/] --> Z([Selesai])
+  M -- Ya --> Z
+  N --> Z
+```
+
+Ragu, server mati, dan terlalu lama diperlakukan sama: tidak ada tebakan dan tidak
+ada pesan error. Yang memutuskan ragu adalah server ML, karena batasnya disimpan
+bersama modelnya.
+
 ## Umpan balik
 
 ```mermaid
