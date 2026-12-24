@@ -37,7 +37,7 @@ export function Bab({
         <h3 className="text-[clamp(2.25rem,3.6vw,3rem)] leading-[1.05] font-bold tracking-[-0.03em]">
           {judul}
         </h3>
-        <div className="mt-4 max-w-[30rem] text-base leading-[1.55] lg:mt-5 lg:text-lg">
+        <div className="mt-4 max-w-[30rem] text-base text-pretty leading-[1.55] lg:mt-5 lg:text-lg">
           {children}
         </div>
       </div>
