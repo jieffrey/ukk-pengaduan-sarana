@@ -24,9 +24,15 @@ Detail tiap perbaikan bisa dilihat dengan `git show <commit>`.
 | 15  | Ruangan yang terpilih bukan yang ditekan                | HP      | Tes browser               | `ba697f0`            |
 | 16  | Beranda HP tidak mengambil data setelah login           | HP      | Pengujian, kasus H1       | `f1eface`            |
 | 17  | Nama yang panjang terpotong di layar kecil              | Web, HP | Pengujian, kasus T3       | `aeda6cf`, `21db70f` |
+| 18  | Ruang 11 tidak bisa ditekan di halaman depan            | Web     | Tes browser               | `b11735e`            |
+| 19  | Keterangan ruangan keluar layar dan menimpa tulisan     | Web     | Tangkapan layar           | `b11735e`            |
+| 20  | Judul pengenalan patah di tengah kata                   | HP      | Tangkapan layar           | `7c54ee7`            |
+| 21  | Garis tipis di tepi denah pengenalan                    | HP      | Tangkapan layar           | `7c54ee7`            |
+| 22  | Pengenalan tidak bisa digeser dengan mouse              | HP      | Tes browser               | `7c54ee7`            |
+| 23  | Potongan huruf di samping gambar HP                     | Web     | Pemeriksaan akhir         | `11d5404`            |
 
-Bug nomor 1, 3, 5, dan 11 sampai 15 diperbaiki sebelum kodenya di-commit, jadi
-commit yang ditulis sudah berisi versi yang benar.
+Bug nomor 1, 3, 5, 11 sampai 15, dan 18 sampai 22 diperbaiki sebelum kodenya
+di-commit, jadi commit yang ditulis sudah berisi versi yang benar.
 
 ## 1. `bun test` tidak selesai
 
@@ -183,3 +189,56 @@ commit yang ditulis sudah berisi versi yang benar.
   kategori dibagi rata tanpa melihat isinya.
 - **Solusi:** judul diberi `min-w-0` supaya bisa menyempit, dan lebar terkecil kotak
   kategori mengikuti kata terpanjang di dalamnya.
+
+## 18. Ruang 11 tidak bisa ditekan di halaman depan
+
+- **Gejala:** di layar lebar, semua ruangan di denah halaman depan bisa ditekan
+  kecuali Ruang 11.
+- **Sebab:** kotak judul lebih lebar dari tulisannya. Bagian kosongnya menutupi
+  Ruang 11, jadi tekanannya mengenai judul.
+- **Solusi:** kotak tulisan diberi `pointer-events: none`, dan hanya tautan serta
+  tombol di dalamnya yang menerima tekanan.
+
+## 19. Keterangan ruangan keluar layar dan menimpa tulisan
+
+- **Gejala:** keterangan yang muncul di dekat ruangan terpotong di layar 360px, dan
+  di beberapa ukuran menimpa tulisan lain.
+- **Sebab:** letaknya mengikuti ruangan yang ditekan, sedangkan ruang kosong di
+  sekitar tiap ruangan berbeda.
+- **Solusi:** keterangan selalu tampil di atas Lapangan, karena bagian itu tidak
+  pernah berisi ruangan.
+
+## 20. Judul pengenalan patah di tengah kata
+
+- **Gejala:** saat huruf HP diperbesar 1,3 kali, "ruangannya" terpotong jadi dua
+  baris di layar 360px.
+- **Sebab:** di ukuran itu, katanya lebih lebar dari layar.
+- **Solusi:** ukuran dasarnya 40 di layar sempit, dan `maxFontSizeMultiplier`
+  membatasi judul paling banyak 1,15 kali. Teks penjelasannya tetap mengikuti
+  pengaturan HP.
+
+## 21. Garis tipis di tepi denah pengenalan
+
+- **Gejala:** di layar 412 x 915, ada garis tipis berwarna langkah sebelumnya di
+  tepi denah.
+- **Sebab:** ketiga langkah bertumpuk. Kalau tingginya bukan bilangan bulat, tepi
+  lapisan di bawahnya mengintip satu piksel.
+- **Solusi:** lapisan yang sudah tertutup penuh diberi `opacity: 0`.
+
+## 22. Pengenalan tidak bisa digeser dengan mouse
+
+- **Gejala:** di browser, menggeser dengan mouse malah menyeleksi tulisan dan
+  langkahnya tidak berpindah. Dengan sentuhan tidak ada masalah.
+- **Sebab:** browser menganggap tarikan mouse sebagai seleksi teks, lalu geserannya
+  dibatalkan.
+- **Solusi:** layar pengenalan diberi `select-none`.
+
+## 23. Potongan huruf di samping gambar HP
+
+- **Gejala:** di halaman depan, satu huruf dari gambar halaman admin mengintip di
+  samping gambar HP. Di lebar 768, gambar HP-nya memenuhi setengah layar dan
+  menyisakan kolom kosong.
+- **Sebab:** gambar HP hampir menutupi menu admin, tetapi kurang beberapa piksel.
+  Ukuran untuk tablet belum diatur, jadi memakai ukuran HP.
+- **Solusi:** gambar admin digeser dan diperbesar sedikit, dan lebar gambar HP di
+  tablet diatur sendiri.
