@@ -50,6 +50,10 @@ di-build dengan cache kosong saat sambungan ke internet dialihkan ke alamat yang
 tidak ada. Yang rusak selama pengerjaan dicatat sebagai
 [Bug 18 sampai 23](debugging.md#ringkasan).
 
+Setelah itu ditemukan [Bug 24](debugging.md#ringkasan) saat halamannya dipakai di
+laptop. Perbaikannya diuji di Chromium pada 11 ukuran layar dari 1024 x 768 sampai
+2560 x 1300: Ruang 20 terlihat utuh dan bisa ditekan di semuanya.
+
 ## Putaran kedua: denah dan aplikasi HP
 
 Dijalankan pada 24 Desember 2026 di instalasi baru: repository di-clone ulang,
