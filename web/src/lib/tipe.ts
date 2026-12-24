@@ -68,13 +68,26 @@ export type Gedung<R extends Ruangan = Ruangan> = {
 
 export type Siswa = { nis: string; nama: string; kelas: string };
 
+type JumlahKategori = { id_kategori: number; ket_kategori: string; jumlah: number };
+
 export type Dashboard = {
-  /** Bulan yang dihitung, berformat YYYY-MM. */
+  /** Bulan berjalan, berformat YYYY-MM. */
   bulan: string;
-  per_status: { status: Status; jumlah: number }[];
-  per_kategori: { id_kategori: number; ket_kategori: string; jumlah: number }[];
-  menunggu_terlama: Pick<
-    Aspirasi,
-    "id_aspirasi" | "lokasi" | "ket_kategori" | "nama_siswa" | "dibuat_pada"
-  >[];
+  menunggu: number;
+  proses: number;
+  menunggu_terlama: {
+    id_aspirasi: number;
+    nama_ruangan: string | null;
+    lokasi: string;
+    hari: number;
+  } | null;
+  selesai_minggu_ini: number;
+  masuk_bulan_ini: number;
+  selesai_bulan_ini: number;
+  /** Kosong kalau belum ada yang selesai di bulan itu. */
+  rata_rata_hari: { bulan_ini: number | null; bulan_lalu: number | null };
+  per_bulan: { bulan: string; masuk: number; selesai: number }[];
+  per_kategori: JumlahKategori[];
+  ruangan_tersering: { id_ruangan: number; nama: string; jumlah: number }[];
+  terbaru: Aspirasi[];
 };
