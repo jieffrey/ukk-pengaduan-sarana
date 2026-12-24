@@ -9,7 +9,7 @@ import { PesanBerhasil, PesanGagal } from "@/components/pesan";
 import { TautanKembali } from "@/components/tautan-kembali";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useDialog } from "@/hooks/use-dialog";
+import { useSementara } from "@/hooks/use-sementara";
 import { kirim, pesanError } from "@/lib/api-browser";
 import type { Ruangan } from "@/lib/tipe";
 import { alamatRuangan, type Letak, NAMA_SISI } from "./letak";
@@ -25,7 +25,7 @@ export function FormRuangan({ ruangan, letak, jumlah }: Props) {
   const [gagal, setGagal] = useState<string | null>(null);
   const [berhasil, setBerhasil] = useState<string | null>(null);
   const [memproses, setMemproses] = useState(false);
-  const [dibuka, setDibuka] = useDialog<"hapus">();
+  const [dibuka, setDibuka] = useSementara<"hapus">();
   const { id_ruangan: id, nama, label, urutan } = ruangan;
   const alamatSisi = alamatRuangan(letak);
   const tegak = letak.sisi === "kiri" || letak.sisi === "kanan";

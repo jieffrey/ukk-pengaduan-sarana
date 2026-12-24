@@ -1,57 +1,38 @@
 import { unstable_rethrow } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
 import { ID_ISI, LewatiMenu } from "@/components/lewati-menu";
-import { DaftarTautan, Navigasi } from "@/components/navigasi";
-import { TombolKeluar } from "@/features/auth/tombol-keluar";
+import { DaftarMenuBawah, MenuBawah } from "@/components/menu-bawah";
 import { wajibRole } from "@/lib/api-server";
 
-const MENU = [
-  { href: "/siswa", label: "Aspirasi saya" },
-  { href: "/siswa/kirim", label: "Kirim aspirasi" },
-];
-
-async function NamaSiswa() {
+async function HanyaSiswa() {
   try {
-    const siswa = await wajibRole("siswa");
-    return (
-      <p className="text-sm text-redup">
-        {siswa.nama}, {siswa.kelas}
-      </p>
-    );
+    await wajibRole("siswa");
   } catch (error) {
     // redirect() bekerja dengan melempar error, jadi error itu diteruskan. Selain itu berarti
-    // backend bermasalah: namanya dikosongkan supaya menu dan pesan error tetap tampil.
+    // backend bermasalah, dan pesannya ditampilkan oleh halaman yang dibuka.
     unstable_rethrow(error);
-    return <p className="text-sm">&nbsp;</p>;
   }
+  return null;
 }
 
-/** Kerangka halaman siswa: nama, menu, dan tombol keluar. Hanya bisa dibuka siswa. */
+/** Kerangka halaman siswa: satu kolom dengan menu di bawah. Hanya bisa dibuka siswa. */
 export default function LayoutSiswa({ children }: { children: ReactNode }) {
   return (
-    <>
+    <div className="bg-permukaan text-sm">
       <LewatiMenu />
-      <header className="border-b border-garis bg-permukaan">
-        <div className="mx-auto max-w-2xl px-4 py-3">
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-h-11 min-w-0 wrap-anywhere">
-              <p className="font-bold">Pengaduan Sarana</p>
-              <Suspense fallback={<p className="text-sm">&nbsp;</p>}>
-                <NamaSiswa />
-              </Suspense>
-            </div>
-            <TombolKeluar />
-          </div>
-          <div className="mt-3">
-            <Suspense fallback={<DaftarTautan daftar={MENU} kelas="flex gap-2" />}>
-              <Navigasi daftar={MENU} kelas="flex gap-2" />
-            </Suspense>
-          </div>
-        </div>
-      </header>
-      <main id={ID_ISI} tabIndex={-1} className="outline-none mx-auto max-w-2xl px-4 py-6">
+      <Suspense fallback={null}>
+        <HanyaSiswa />
+      </Suspense>
+      <main
+        id={ID_ISI}
+        tabIndex={-1}
+        className="mx-auto flex min-h-dvh max-w-lg flex-col gap-4.5 px-4.5 pt-6 pb-28 outline-none"
+      >
         {children}
       </main>
-    </>
+      <Suspense fallback={<DaftarMenuBawah />}>
+        <MenuBawah />
+      </Suspense>
+    </div>
   );
 }

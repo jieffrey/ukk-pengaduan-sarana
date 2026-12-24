@@ -7,7 +7,7 @@ import { KonfirmasiHapus } from "@/components/konfirmasi-hapus";
 import { PesanBerhasil, PesanGagal } from "@/components/pesan";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useDialog } from "@/hooks/use-dialog";
+import { useSementara } from "@/hooks/use-sementara";
 import { kirim, pesanError } from "@/lib/api-browser";
 import { type Letak, NAMA_SISI } from "./letak";
 
@@ -119,7 +119,7 @@ export function FormIsiSisi({ letak, nomorBaru, kosong }: Props) {
   const [gagal, setGagal] = useState<string | null>(null);
   const [berhasil, setBerhasil] = useState<string | null>(null);
   const [memproses, setMemproses] = useState(false);
-  const [dibuka, setDibuka] = useDialog<"kosongkan">();
+  const [dibuka, setDibuka] = useSementara<"kosongkan">();
   const { id_gedung, lantai, sisi } = letak;
   const namaSisi = NAMA_SISI[sisi].toLowerCase();
   const keliling = sisi !== "tengah" && sisi !== "luar";

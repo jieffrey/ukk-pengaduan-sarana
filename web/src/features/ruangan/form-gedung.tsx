@@ -7,7 +7,7 @@ import { PesanGagal } from "@/components/pesan";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { useDialog } from "@/hooks/use-dialog";
+import { useSementara } from "@/hooks/use-sementara";
 import { kirim, pesanError } from "@/lib/api-browser";
 import type { Gedung } from "@/lib/tipe";
 import { alamatRuangan } from "./letak";
@@ -20,7 +20,7 @@ type Props = {
 /** Tombol beserta dialognya, untuk menambah gedung atau mengganti nama gedung. */
 export function FormGedung({ gedung }: Props) {
   const router = useRouter();
-  const [dibuka, setDibuka] = useDialog<"form">();
+  const [dibuka, setDibuka] = useSementara<"form">();
   const [gagal, setGagal] = useState<string | null>(null);
   const [memproses, setMemproses] = useState(false);
   const judul = gedung ? "Ganti nama gedung" : "Tambah gedung";

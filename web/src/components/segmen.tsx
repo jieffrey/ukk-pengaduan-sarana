@@ -5,7 +5,7 @@ import type { ChangeEvent } from "react";
 const WADAH =
   "flex max-w-full overflow-x-auto rounded-[10px] bg-lembut p-[3px] text-sm font-medium";
 const PILIHAN =
-  "flex min-h-10 grow items-center justify-center rounded-[7px] px-4 whitespace-nowrap";
+  "flex min-h-11 grow items-center justify-center rounded-[7px] px-4 whitespace-nowrap";
 const AKTIF = "bg-permukaan font-semibold shadow-segmen";
 
 type Tautan = { teks: string; href: string; aktif: boolean };
