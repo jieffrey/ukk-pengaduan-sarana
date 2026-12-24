@@ -131,6 +131,7 @@ export default function Pengenalan() {
         contentContainerClassName="grow"
         contentContainerStyle={{ paddingTop: tepi.top, paddingBottom: tepi.bottom + 18 }}
         bounces={false}
+        showsVerticalScrollIndicator={false}
       >
         <View className="min-h-12 items-end px-2.5">
           {langkah < TERAKHIR && (

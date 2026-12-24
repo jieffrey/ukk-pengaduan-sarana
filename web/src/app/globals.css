@@ -127,6 +127,13 @@
 @layer base {
   * {
     border-color: var(--color-garis);
+    /* Batang gulir disembunyikan di semua halaman. Isinya tetap bisa digulir. */
+    scrollbar-width: none;
+  }
+
+  /* Untuk Safari sebelum versi 18.2, yang belum mengenal scrollbar-width. */
+  ::-webkit-scrollbar {
+    display: none;
   }
 
   /* Kata yang lebih panjang dari tempatnya dipotong ke baris berikutnya. Di dalam flex dan tabel
