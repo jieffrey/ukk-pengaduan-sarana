@@ -1,20 +1,9 @@
 import Link from "next/link";
 import { LabelStatus } from "@/components/label-status";
 import { buttonVariants } from "@/components/ui/button";
+import { ambilLaporanAktif } from "@/features/aspirasi/laporan-aktif";
 import { BarisRuangan } from "@/features/dukungan/baris-dukungan";
-import { ambil } from "@/lib/api-server";
-import type { AspirasiSekitar, DaftarAspirasi, RuanganDenah } from "@/lib/tipe";
-
-async function ambilLaporanAktif(idRuangan: number) {
-  const [saya, sekitar] = await Promise.all([
-    ambil<DaftarAspirasi>("/aspirasi/saya?per_halaman=100"),
-    ambil<{ data: AspirasiSekitar[] }>(`/aspirasi/sekitar?id_ruangan=${idRuangan}&per_halaman=100`),
-  ]);
-  return {
-    milikSaya: saya.data.filter((a) => a.id_ruangan === idRuangan && a.status !== "Selesai"),
-    milikSiswaLain: sekitar.data,
-  };
-}
+import type { RuanganDenah } from "@/lib/tipe";
 
 /** Lembar bawah di denah siswa, atau panel di sampingnya di layar lebar: laporan aktif di ruangan yang dipilih, dan tombol lapor. */
 export async function LembarRuangan({ ruangan }: { ruangan: RuanganDenah }) {
