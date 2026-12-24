@@ -2,13 +2,14 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import type { PostgresError } from "postgres";
 import { sql } from "../src/db/client";
 import { jalankanMigrasi } from "../src/db/migrate";
+import { LOKASI_LAMA } from "../src/db/ruangan-demo";
 import { isiDataDemo, waktuDemo } from "../src/db/seed";
 import { kosongkanDatabase } from "./bantu";
 
 describe("migrasi", () => {
   test("mencatat file yang sudah jalan dan tidak menjalankannya lagi", async () => {
     const tercatat = await sql`SELECT nama_file FROM migrasi ORDER BY nama_file`;
-    expect(tercatat.map((baris) => baris.nama_file)).toContain("001_init.sql");
+    expect(tercatat.map((baris) => baris.nama_file)).toEqual(["001_init.sql", "002_ruangan.sql"]);
     expect(await jalankanMigrasi(sql)).toEqual([]);
   });
 
@@ -24,15 +25,27 @@ describe("migrasi", () => {
     `.catch((e: PostgresError) => e);
     expect(error).toMatchObject({ code: "23514", constraint_name: "siswa_nis_check" });
   });
+
+  test("hanya aspirasi Selesai yang bisa dinilai beres", async () => {
+    await kosongkanDatabase();
+    await isiDataDemo(sql);
+    const error = await sql`
+      UPDATE aspirasi SET dinilai_beres_pada = now() WHERE status = 'Proses'
+    `.catch((e: PostgresError) => e);
+    expect(error).toMatchObject({ code: "23514", constraint_name: "dinilai_setelah_selesai" });
+  });
 });
 
 describe("seed", () => {
   beforeEach(kosongkanDatabase);
 
   test("mengisi data demo sesuai jumlahnya", async () => {
-    expect(await isiDataDemo(sql)).toBe(15);
+    expect(await isiDataDemo(sql)).toEqual({ ditambah: 15, ditautkan: 0 });
     const [jumlah] = await sql`
       SELECT
+        (SELECT count(*) FROM gedung)::int AS gedung,
+        (SELECT count(*) FROM ruangan WHERE nama IS NOT NULL)::int AS ruangan,
+        (SELECT count(*) FROM ruangan WHERE nama IS NULL)::int AS lorong,
         (SELECT count(*) FROM admin)::int AS admin,
         (SELECT count(*) FROM siswa)::int AS siswa,
         (SELECT count(*) FROM kategori)::int AS kategori,
@@ -43,6 +56,9 @@ describe("seed", () => {
           FROM input_aspirasi)::int AS bulan
     `;
     expect(jumlah).toEqual({
+      gedung: 2,
+      ruangan: 46,
+      lorong: 6,
       admin: 1,
       siswa: 5,
       kategori: 5,
@@ -71,11 +87,67 @@ describe("seed", () => {
   test("dijalankan dua kali tidak menggandakan atau mengubah data", async () => {
     await isiDataDemo(sql);
     const [sebelum] = await sql`SELECT password FROM admin`;
-    expect(await isiDataDemo(sql)).toBe(0);
+    expect(await isiDataDemo(sql)).toEqual({ ditambah: 0, ditautkan: 0 });
     const [sesudah] =
       await sql`SELECT password, (SELECT count(*)::int FROM aspirasi) AS n FROM admin`;
     expect(sesudah?.n).toBe(15);
     expect(sesudah?.password).toBe(sebelum?.password);
+  });
+
+  test("ruangan demo: urutan tiap sisi berurutan, dan tempat terbuka ditandai datar", async () => {
+    await isiDataDemo(sql);
+    const [ruang4] = await sql`
+      SELECT g.nama AS gedung, r.lantai, r.sisi, r.urutan, r.nama, r.label, r.datar
+      FROM ruangan r JOIN gedung g USING (id_gedung) WHERE r.nama = 'Ruang 4'
+    `;
+    expect(ruang4).toEqual({
+      gedung: "Gedung 1",
+      lantai: 1,
+      sisi: "bawah",
+      urutan: 4,
+      nama: "Ruang 4",
+      label: "4",
+      datar: false,
+    });
+    const datar = await sql`SELECT nama FROM ruangan WHERE datar ORDER BY nama`;
+    expect(datar.map((baris) => baris.nama)).toEqual(["Halaman", "Lapangan", "Parkir"]);
+  });
+
+  test("ruangan yang diubah admin tidak tertimpa", async () => {
+    await isiDataDemo(sql);
+    await sql`UPDATE ruangan SET nama = 'Lab Bahasa' WHERE nama = 'Ruang 1'`;
+    await sql`DELETE FROM ruangan WHERE nama = 'Ruang 2'`;
+    await isiDataDemo(sql);
+    const [hasil] = await sql`
+      SELECT count(*)::int AS jumlah, bool_or(nama = 'Lab Bahasa') AS ada_lab_bahasa FROM ruangan
+    `;
+    expect(hasil).toEqual({ jumlah: 51, ada_lab_bahasa: true });
+  });
+
+  test("semua aspirasi demo punya ruangan, dan lokasinya ditulis dari ruangan itu", async () => {
+    await isiDataDemo(sql);
+    const [aspirasi] = await sql`
+      SELECT i.lokasi FROM input_aspirasi i JOIN ruangan r USING (id_ruangan)
+      WHERE r.nama = 'Ruang 4'
+    `;
+    expect(aspirasi?.lokasi).toBe("Ruang 4, Gedung 1 lantai 1");
+    const [kosong] = await sql`
+      SELECT count(*)::int AS jumlah FROM input_aspirasi WHERE id_ruangan IS NULL
+    `;
+    expect(kosong?.jumlah).toBe(0);
+  });
+
+  test("dukungan bukan dari pemiliknya, dan hanya satu yang Selesai belum dinilai", async () => {
+    await isiDataDemo(sql);
+    const [hasil] = await sql`
+      SELECT
+        (SELECT count(*) FROM dukungan)::int AS dukungan,
+        (SELECT count(*) FROM dukungan d JOIN aspirasi a USING (id_aspirasi)
+          JOIN input_aspirasi i USING (id_pelaporan) WHERE i.nis = d.nis)::int AS dari_pemilik,
+        (SELECT count(*) FROM aspirasi
+          WHERE status = 'Selesai' AND dinilai_beres_pada IS NULL)::int AS belum_dinilai
+    `;
+    expect(hasil).toEqual({ dukungan: 18, dari_pemilik: 0, belum_dinilai: 1 });
   });
 
   test("password disimpan sebagai hash", async () => {
@@ -83,6 +155,49 @@ describe("seed", () => {
     const [admin] = await sql<{ password: string }[]>`SELECT password FROM admin`;
     expect(admin?.password).not.toContain("admin123");
     expect(await Bun.password.verify("admin123", admin?.password ?? "")).toBe(true);
+  });
+});
+
+describe("seed di database berisi demo versi lama", () => {
+  beforeEach(async () => {
+    await kosongkanDatabase();
+    await isiDataDemo(sql);
+    // Mengembalikan keadaan sebelum ada ruangan: lokasi masih teks bebas.
+    await sql`TRUNCATE dukungan`;
+    await sql`UPDATE aspirasi SET dinilai_beres_pada = NULL`;
+    for (const [lama, nama] of Object.entries(LOKASI_LAMA)) {
+      await sql`
+        UPDATE input_aspirasi SET lokasi = ${lama}, id_ruangan = NULL
+        WHERE id_ruangan = (SELECT id_ruangan FROM ruangan WHERE nama = ${nama})
+      `;
+    }
+    await sql`
+      UPDATE input_aspirasi SET lokasi = 'Koridor lantai 1', id_ruangan = NULL
+      WHERE ket = 'Lampu berkedip terus.'
+    `;
+    await sql`DELETE FROM ruangan`;
+    await sql`DELETE FROM gedung`;
+  });
+
+  test("menautkan lokasi yang cocok, dan membiarkan yang tidak dikenal", async () => {
+    expect(await isiDataDemo(sql)).toEqual({ ditambah: 0, ditautkan: 14 });
+    const [remote] = await sql`
+      SELECT i.lokasi, r.nama FROM input_aspirasi i JOIN ruangan r USING (id_ruangan)
+      WHERE i.ket LIKE 'Remote AC%'
+    `;
+    expect(remote).toEqual({ lokasi: "Lab RPL, Gedung 1 lantai 3", nama: "Lab RPL" });
+    const tanpaRuangan = await sql`SELECT lokasi FROM input_aspirasi WHERE id_ruangan IS NULL`;
+    expect(tanpaRuangan.map((baris) => baris.lokasi)).toEqual(["Koridor lantai 1"]);
+  });
+
+  test("dukungan dan penilaian demo ikut terisi, sekali saja", async () => {
+    await isiDataDemo(sql);
+    const jumlah = async () => (await sql`SELECT count(*)::int AS n FROM dukungan`)[0]?.n;
+    expect(await jumlah()).toBe(18);
+    // Siswa membatalkan dukungannya, lalu seed dijalankan lagi.
+    await sql`DELETE FROM dukungan WHERE nis = '0051234505'`;
+    expect(await isiDataDemo(sql)).toEqual({ ditambah: 0, ditautkan: 0 });
+    expect(await jumlah()).toBe(13);
   });
 });
 

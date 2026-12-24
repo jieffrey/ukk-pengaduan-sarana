@@ -10,7 +10,8 @@ export async function kosongkanDatabase(): Promise<void> {
     throw new Error(`Ditolak mengosongkan database "${baris?.nama}"`);
   }
   await sql`
-    TRUNCATE histori_aspirasi, aspirasi, input_aspirasi, kategori, siswa, admin RESTART IDENTITY
+    TRUNCATE dukungan, histori_aspirasi, aspirasi, input_aspirasi, ruangan, gedung, kategori, siswa,
+      admin RESTART IDENTITY
   `;
 }
 
