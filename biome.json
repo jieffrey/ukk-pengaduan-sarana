@@ -17,7 +17,7 @@
         "domains": { "react": "recommended" },
         "rules": {
           "correctness": {
-            "noReactNativeRawText": { "level": "error", "options": { "skip": ["Judul"] } }
+            "noReactNativeRawText": { "level": "error", "options": { "skip": ["Judul", "JudulBagian"] } }
           },
           "suspicious": {
             "noUnknownAtRules": { "level": "error", "options": { "ignore": ["tailwind"] } }

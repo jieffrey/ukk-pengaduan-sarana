@@ -26,6 +26,7 @@ function cariAlamatServer(): string {
 
 const ALAMAT_API = `${cariAlamatServer()}/api/v1`;
 
+// Token hanya dipegang berkas ini. Halaman lain tidak perlu tahu cara mengirimnya.
 let token: string | null = null;
 let saatSesiHabis = () => {};
 
@@ -79,6 +80,25 @@ export async function panggil<T>(
     throw new GagalApi(res.status, body?.message ?? "Server sedang bermasalah. Coba lagi nanti.");
   }
   return body;
+}
+
+/**
+ * Alamat foto aspirasi beserta tokennya, karena foto hanya boleh dilihat pemilik dan admin.
+ * Input: id aspirasi. Output: isian `source` untuk komponen Image.
+ */
+export function sumberFoto(id: number): { uri: string; headers: Record<string, string> } {
+  return {
+    uri: `${ALAMAT_API}/aspirasi/${id}/foto`,
+    headers: { Authorization: `Bearer ${token}` },
+  };
+}
+
+/**
+ * Memeriksa apakah kirimannya ditolak karena data sudah lebih dulu berubah, misalnya dari web (409).
+ * Input: error dari blok catch. Output: true kalau bentrok.
+ */
+export function bentrok(error: unknown): boolean {
+  return error instanceof GagalApi && error.status === 409;
 }
 
 /**
