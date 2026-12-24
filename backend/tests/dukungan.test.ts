@@ -68,6 +68,7 @@ describe("aspirasi sekitar", () => {
       id_kategori: 1,
       ket_kategori: "AC",
       ket: "AC mati",
+      dibuat_pada: expect.any(String),
       status: "Menunggu",
       jumlah_dukungan: 1,
       sudah_ikut: true,
@@ -109,6 +110,20 @@ describe("aspirasi sekitar", () => {
     expect(await idSekitar("id_ruangan=99")).toEqual([]);
     expect(await idSekitar("per_halaman=2&halaman=2")).toEqual([1]);
     expect((await sekitar("id_ruangan=1&per_halaman=1")).meta.total).toBe(1);
+  });
+
+  // Pengingat di form lapor mengambil datanya dari sini.
+  test("yang sudah Selesai tidak muncul lagi, dan barangnya bisa dilaporkan lagi", async () => {
+    await sql`UPDATE aspirasi SET status = 'Selesai'`;
+    expect(await idSekitar("id_ruangan=1")).toEqual([]);
+
+    const form = new FormData();
+    form.append("id_kategori", "1");
+    form.append("id_ruangan", "1");
+    form.append("ket", "AC mati lagi");
+    const { status, isi } = await panggil("POST", "/aspirasi", { cookie: ani, form });
+    expect(status).toBe(201);
+    expect(await idSekitar("id_ruangan=1")).toEqual([isi.data.id_aspirasi]);
   });
 
   test("query salah 400, belum login 401, admin 403", async () => {

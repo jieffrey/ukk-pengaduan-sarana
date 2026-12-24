@@ -12,6 +12,7 @@ export type AspirasiSekitar = {
   id_kategori: number;
   ket_kategori: string;
   ket: string;
+  dibuat_pada: Date;
   status: Status;
   jumlah_dukungan: number;
   sudah_ikut: boolean;
@@ -37,7 +38,7 @@ export async function cariSekitar(
     sql<AspirasiSekitar[]>`
       SELECT
         a.id_aspirasi, i.id_ruangan, r.nama AS nama_ruangan, r.label AS label_ruangan, i.lokasi,
-        i.id_kategori, k.ket_kategori, i.ket, a.status,
+        i.id_kategori, k.ket_kategori, i.ket, i.dibuat_pada, a.status,
         count(d.nis)::int AS jumlah_dukungan,
         COALESCE(bool_or(d.nis = ${nis}), false) AS sudah_ikut
       FROM aspirasi a
