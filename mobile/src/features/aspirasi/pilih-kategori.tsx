@@ -30,6 +30,8 @@ export function PilihKategori({ daftar, dipilih, pilih }: Props) {
         {daftar.map(({ id_kategori: id, ket_kategori: nama }) => {
           const Ikon = IKON[nama] ?? Wrench;
           const aktif = id === dipilih;
+          // Kata yang panjang tidak muat di seperlima layar, misalnya "Stopkontak".
+          const adaKataPanjang = nama.split(/[ /]/).some((kata) => kata.length > 9);
           return (
             <Pressable
               key={id}
@@ -38,7 +40,8 @@ export function PilihKategori({ daftar, dipilih, pilih }: Props) {
               aria-label={nama}
               onPress={() => pilih(id)}
               className={cn(
-                "min-h-[80px] min-w-[60px] flex-1 items-center justify-center gap-1.5 rounded-lg border-2 py-2",
+                "min-h-[80px] flex-1 items-center justify-center gap-1.5 rounded-lg border-2 py-2",
+                adaKataPanjang ? "min-w-[45%]" : "min-w-[60px]",
                 aktif ? "border-aksi bg-aksi-muda" : "border-garis bg-permukaan active:bg-lembut",
               )}
             >

@@ -14,13 +14,14 @@ export function PilihKategori({ daftar }: { daftar: Kategori[] }) {
   return (
     <fieldset>
       <legend className="mb-2.5 font-semibold">Apa yang rusak?</legend>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(58px,1fr))] gap-1.5">
+      {/* Lebar terkecil tiap kotak mengikuti kata terpanjangnya, jadi namanya tidak terpotong. */}
+      <div className="flex flex-wrap gap-1.5">
         {daftar.map(({ id_kategori, ket_kategori }) => {
           const Ikon = IKON[ket_kategori] ?? Wrench;
           return (
             <label
               key={id_kategori}
-              className="relative flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-garis-tombol py-2 text-center text-[11px] leading-tight font-semibold has-checked:border-aksi has-checked:bg-aksi-muda has-checked:text-aksi-tekan has-checked:ring-1 has-checked:ring-aksi has-checked:ring-inset has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-aksi"
+              className="relative flex min-h-20 grow basis-[58px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-garis-tombol py-2 text-center text-[11px] leading-tight font-semibold has-checked:border-aksi has-checked:bg-aksi-muda has-checked:text-aksi-tekan has-checked:ring-1 has-checked:ring-aksi has-checked:ring-inset has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-aksi"
             >
               <input
                 type="radio"
