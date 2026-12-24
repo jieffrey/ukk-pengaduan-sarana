@@ -1,0 +1,126 @@
+{
+  "jumlah": 143,
+  "akurasi": 0.9091,
+  "per_kelas": {
+    "ac": {
+      "jumlah": 40,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571
+    },
+    "lampu": {
+      "jumlah": 32,
+      "precision": 0.9118,
+      "recall": 0.9688,
+      "f1": 0.9394
+    },
+    "meja_kursi": {
+      "jumlah": 37,
+      "precision": 0.8043,
+      "recall": 1.0,
+      "f1": 0.8916
+    },
+    "proyektor": {
+      "jumlah": 34,
+      "precision": 0.9697,
+      "recall": 0.9412,
+      "f1": 0.9552
+    }
+  },
+  "confusion_matrix": [
+    [
+      30,
+      1,
+      9,
+      0
+    ],
+    [
+      0,
+      31,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      37,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      32
+    ]
+  ],
+  "batas_ragu": 0.94,
+  "ditampilkan": 125,
+  "ditampilkan_dan_benar": 119,
+  "salah_tebak": [
+    {
+      "file": "ac/ac-dinding-003.jpg",
+      "ditebak": "lampu",
+      "keyakinan": 0.87
+    },
+    {
+      "file": "ac/ac-kaset-022.jpg",
+      "ditebak": "meja_kursi",
+      "keyakinan": 0.48
+    },
+    {
+      "file": "ac/e-waste-ac-001.jpg",
+      "ditebak": "meja_kursi",
+      "keyakinan": 1.0
+    },
+    {
+      "file": "ac/e-waste-ac-003.jpg",
+      "ditebak": "meja_kursi",
+      "keyakinan": 0.53
+    },
+    {
+      "file": "ac/e-waste-ac-004.jpg",
+      "ditebak": "meja_kursi",
+      "keyakinan": 0.95
+    },
+    {
+      "file": "ac/e-waste-ac-005.jpg",
+      "ditebak": "meja_kursi",
+      "keyakinan": 1.0
+    },
+    {
+      "file": "ac/e-waste-ac-006.jpg",
+      "ditebak": "meja_kursi",
+      "keyakinan": 0.51
+    },
+    {
+      "file": "ac/e-waste-ac-007.jpg",
+      "ditebak": "meja_kursi",
+      "keyakinan": 1.0
+    },
+    {
+      "file": "ac/e-waste-ac-008.jpg",
+      "ditebak": "meja_kursi",
+      "keyakinan": 1.0
+    },
+    {
+      "file": "ac/e-waste-ac-010.jpg",
+      "ditebak": "meja_kursi",
+      "keyakinan": 1.0
+    },
+    {
+      "file": "lampu/e-waste-lampu-tabung-019.jpg",
+      "ditebak": "proyektor",
+      "keyakinan": 0.52
+    },
+    {
+      "file": "proyektor/e-waste-proyektor-001.jpg",
+      "ditebak": "lampu",
+      "keyakinan": 0.79
+    },
+    {
+      "file": "proyektor/e-waste-proyektor-032.jpg",
+      "ditebak": "lampu",
+      "keyakinan": 0.57
+    }
+  ]
+}

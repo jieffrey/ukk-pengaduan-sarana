@@ -2,6 +2,7 @@
 
 Jalankan dari folder ml/ setelah latih.py:  python evaluasi.py
 Hasilnya masuk ke hasil/evaluasi.json, hasil/confusion-matrix.png, dan hasil/salah-tebak.png.
+Gambar yang sama tapi tidak dipotong ke bendanya diuji terpisah ke hasil/foto-utuh.json.
 Kalau dataset/foto-sekolah/<kelas>/ ada isinya, hasilnya ditulis terpisah ke hasil/foto-sekolah.json.
 """
 
@@ -144,6 +145,9 @@ def main() -> None:
     gambar_matriks(hasil["confusion_matrix"], kelas)
     gambar_salah(salah + salah_lain)
     print(json.dumps(hasil, indent=2))
+
+    hasil_utuh, _ = uji(model, SIAP / "foto-utuh", kelas, batas_ragu)
+    tulis_json(HASIL / "foto-utuh.json", hasil_utuh)
 
     if len(baca_folder(FOTO_SEKOLAH, kelas)[0]) > 0:
         hasil_sekolah, _ = uji(model, FOTO_SEKOLAH, kelas, batas_ragu)
