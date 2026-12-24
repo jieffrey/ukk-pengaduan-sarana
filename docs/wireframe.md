@@ -41,7 +41,7 @@ Gedung 1 dari `gambarDenah`, dengan data contoh yang tetap.
 |          [Sudah beres] [Masih rusak]                             |
 |------------------------------------------------------------------|
 | KUNING   AC yang sama tidak perlu dilaporkan lima kali.          |
-|          AC, Ruang 9, 4 siswa lain             [Saya juga]       |
+|          AC di Ruang 9, dialami 4 siswa        [Saya juga]       |
 |------------------------------------------------------------------|
 | PUTIH    Tampilan denah admin, dengan aplikasi HP di depannya    |
 |          Tanya jawab                                             |
@@ -55,7 +55,7 @@ Gedung 1 dari `gambarDenah`, dengan data contoh yang tetap.
 - Di HP, denah menempel di bagian atas layar dan tulisannya lewat di bawahnya.
   Navigasinya cukup nama aplikasi dan Masuk.
 - Menekan ruangan di layar pertama membuatnya terangkat dan kuning, lalu muncul
-  keterangan pendek di dekatnya, contoh "Ruang 22, menunggu petugas".
+  keterangan pendek di atas Lapangan, contoh "Ruang 22, menunggu petugas".
 - "Masih rusak" di bab ketiga membuat ruangan dan bidangnya kuning lagi.
 - Kalau gerakan dikurangi atau layarnya terlalu pendek, denah tidak ditahan. Tiap
   bab tampil berurutan dengan denahnya sendiri.

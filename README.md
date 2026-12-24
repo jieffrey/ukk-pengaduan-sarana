@@ -111,8 +111,10 @@ cd web
 bun run dev
 ```
 
-Buka <http://localhost:3000> dan masuk dengan akun demo admin. Kalau berhasil,
-Dasbor menampilkan jumlah laporan dan grafiknya.
+Buka <http://localhost:3000>. Yang tampil adalah halaman depan untuk pengunjung.
+Tekan **Masuk**, lalu pakai akun demo admin. Kalau berhasil, Dasbor menampilkan
+jumlah laporan dan grafiknya. Setelah login, alamat yang sama langsung membuka
+Dasbor.
 
 ### Mode produksi
 
@@ -158,7 +160,11 @@ dan laptop harus berada di jaringan yang sama. Internet tidak dibutuhkan.
    npx expo start --offline
    ```
 
-5. Pindai kode QR di terminal dengan Expo Go, lalu masuk dengan akun demo siswa.
+5. Pindai kode QR di terminal dengan Expo Go. Saat pertama dibuka ada pengenalan
+   tiga langkah. Setelah itu, masuk dengan akun demo siswa.
+
+Pengenalan hanya tampil sekali. Untuk membukanya lagi saat presentasi, tekan
+**Lihat pengenalan** di Akun.
 
 Sambungkan ke hotspot sebelum menjalankan Expo, karena alamat di kode QR
 ditentukan saat Expo mulai. Aplikasi HP memanggil backend di alamat yang sama,
@@ -176,6 +182,7 @@ npx expo start --web --offline
 
 Alamatnya <http://localhost:8081>. Ini hanya untuk mencoba. Login di HP disimpan di
 penyimpanan aman milik sistem, sedangkan di browser disimpan di localStorage.
+Pengenalan bisa digeser dengan mouse.
 
 ## Kalau bermasalah
 
