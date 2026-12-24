@@ -1,0 +1,7 @@
+# Dibuat Expo saat dijalankan
+.expo/
+expo-env.d.ts
+
+# Dibuat ulang oleh Expo dari app.json
+/android
+/ios
