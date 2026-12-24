@@ -2,8 +2,6 @@ import Constants from "expo-constants";
 
 // Foto dari jaringan yang lambat butuh waktu, jadi batasnya tidak terlalu pendek.
 const BATAS_WAKTU = 20_000;
-const PESAN_TIDAK_TERHUBUNG =
-  "Server tidak bisa dihubungi. Pastikan HP dan laptop ada di jaringan yang sama, lalu coba lagi.";
 
 /** Error dari API dengan pesan yang siap ditampilkan ke pengguna. */
 export class GagalApi extends Error {
@@ -24,7 +22,8 @@ function cariAlamatServer(): string {
   return `http://${host}:4000`;
 }
 
-const ALAMAT_API = `${cariAlamatServer()}/api/v1`;
+const ALAMAT_SERVER = cariAlamatServer();
+const ALAMAT_API = `${ALAMAT_SERVER}/api/v1`;
 
 // Token hanya dipegang berkas ini. Halaman lain tidak perlu tahu cara mengirimnya.
 let token: string | null = null;
@@ -68,7 +67,11 @@ export async function panggil<T>(
       signal: pembatas.signal,
     });
   } catch {
-    throw new GagalApi(0, PESAN_TIDAK_TERHUBUNG);
+    // Alamatnya ikut ditulis, supaya kelihatan kalau HP menghubungi laptop yang salah.
+    throw new GagalApi(
+      0,
+      `Server di ${ALAMAT_SERVER} tidak bisa dihubungi. Pastikan HP dan laptop ada di jaringan yang sama, lalu coba lagi.`,
+    );
   } finally {
     clearTimeout(pengatur);
   }
