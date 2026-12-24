@@ -6,8 +6,8 @@ alamat IP laptop.
 
 ## Aturan umum
 
-- Body dan response berupa JSON, kecuali kirim aspirasi (`multipart/form-data`),
-  foto (gambar), dan unduhan daftar (CSV).
+- Body dan response berupa JSON, kecuali kirim aspirasi dan tebakan kategori
+  (`multipart/form-data`), foto (gambar), dan unduhan daftar (CSV).
 - Response sukses dibungkus `data`. Daftar yang dibagi per halaman juga membawa
   `meta`.
 - Response gagal berbentuk `{ "message": "..." }`.
@@ -39,6 +39,7 @@ alamat IP laptop.
 | POST   | `/kategori`               | Admin          | Tambah kategori                            |
 | PUT    | `/kategori/:id`           | Admin          | Ubah kategori                              |
 | DELETE | `/kategori/:id`           | Admin          | Hapus kategori                             |
+| POST   | `/tebakan`                | Siswa          | Menebak kategori dari foto                 |
 | GET    | `/siswa`                  | Admin          | Daftar siswa                               |
 | POST   | `/siswa`                  | Admin          | Tambah siswa                               |
 | PUT    | `/siswa/:nis`             | Admin          | Ubah siswa                                 |
@@ -173,6 +174,52 @@ Response 409:
 ```json
 { "message": "Kategori masih dipakai aspirasi, jadi tidak bisa dihapus" }
 ```
+
+## Tebakan kategori
+
+### POST /tebakan
+
+`multipart/form-data` dengan satu isian:
+
+| Field  | Wajib | Aturan                             |
+| ------ | ----- | ---------------------------------- |
+| `foto` | Ya    | JPG, PNG, atau WebP, maksimal 8 MB |
+
+Response 200:
+
+```json
+{ "data": { "id_kategori": 1, "ket_kategori": "AC" } }
+```
+
+Response 200 tanpa tebakan:
+
+```json
+{ "data": null }
+```
+
+`data` bernilai null kalau:
+
+- modelnya ragu
+- server ML mati, membalas error, atau tidak menjawab dalam 5 detik
+- kategorinya sudah dihapus atau diganti namanya oleh admin
+
+Ketiganya bukan error, karena siswa tetap bisa memilih kategori sendiri. Foto yang
+bukan gambar dibalas 400, dan yang lebih dari 8 MB dibalas 413.
+
+Fotonya tidak disimpan.
+
+### Server ML
+
+Program terpisah di folder `ml/`, jalan di `http://127.0.0.1:8000`. Hanya backend
+yang memanggilnya, jadi alamat ini tidak bisa dibuka dari HP atau laptop lain.
+
+| Method | Path       | Isi                                       | Response                                              |
+| ------ | ---------- | ----------------------------------------- | ----------------------------------------------------- |
+| GET    | `/health`  | -                                         | `{ "status": "ok" }`                                  |
+| POST   | `/predict` | `file`, satu foto (`multipart/form-data`) | `{ "kelas": "ac", "keyakinan": 0.97, "yakin": true }` |
+
+`kelas` berisi `ac`, `lampu`, `meja_kursi`, atau `proyektor`. `keyakinan` bernilai
+0 sampai 1. `yakin` bernilai false kalau `keyakinan` di bawah batas ragu.
 
 ## Siswa
 
