@@ -5,6 +5,7 @@ import { NAMA_COOKIE } from "../src/middleware/wajib-login";
 
 // Tabel yang menunjuk ke tabel lain ditulis lebih dulu, supaya bisa dihapus berurutan.
 const TABEL_DATA = [
+  "perangkat",
   "dukungan",
   "histori_aspirasi",
   "aspirasi",
