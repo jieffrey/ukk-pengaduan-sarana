@@ -3,6 +3,7 @@ import Link from "next/link";
 import { DenahCoba } from "./denah-coba";
 import gaya from "./layar.module.css";
 import { Perjalanan } from "./perjalanan";
+import { SayaJuga } from "./saya-juga";
 import { TanyaJawab } from "./tanya-jawab";
 
 const TOMBOL_UTAMA =
@@ -114,6 +115,7 @@ export function Landing() {
       <main>
         <LayarPertama />
         <Perjalanan />
+        <SayaJuga />
         <TanyaJawab />
         <Penutup />
       </main>
