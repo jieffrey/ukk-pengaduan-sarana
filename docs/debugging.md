@@ -30,6 +30,7 @@ Detail tiap perbaikan bisa dilihat dengan `git show <commit>`.
 | 21  | Garis tipis di tepi denah pengenalan                    | HP      | Tangkapan layar           | `7c54ee7`            |
 | 22  | Pengenalan tidak bisa digeser dengan mouse              | HP      | Tes browser               | `7c54ee7`            |
 | 23  | Potongan huruf di samping gambar HP                     | Web     | Pemeriksaan akhir         | `11d5404`            |
+| 24  | Denah halaman depan terpotong di layar laptop           | Web     | Dipakai di laptop         | `d2eea5e`            |
 
 Bug nomor 1, 3, 5, 11 sampai 15, dan 18 sampai 22 diperbaiki sebelum kodenya
 di-commit, jadi commit yang ditulis sudah berisi versi yang benar.
@@ -242,3 +243,13 @@ di-commit, jadi commit yang ditulis sudah berisi versi yang benar.
   Ukuran untuk tablet belum diatur, jadi memakai ukuran HP.
 - **Solusi:** gambar admin digeser dan diperbesar sedikit, dan lebar gambar HP di
   tablet diatur sendiri.
+
+## 24. Denah halaman depan terpotong di layar laptop
+
+- **Gejala:** di layar yang lebar tapi pendek, misalnya 1521 x 742, pojok atas
+  Ruang 20 terpotong. Ruangan itu juga tidak bisa ditekan karena tertutup menu.
+- **Sebab:** lebar denah hanya dibatasi oleh lebar layar dan 160% tingginya,
+  sedangkan sudut kirinya tetap di samping judul. Makin besar denahnya, makin naik
+  bagian atasnya. Pengujian sebelumnya tidak memakai ukuran layar seperti ini.
+- **Solusi:** lebar denah dibatasi supaya ruangan paling atas selalu berjarak
+  3,5rem dari atas layar. Bagian kosong di menu tidak lagi menerima tekanan.
