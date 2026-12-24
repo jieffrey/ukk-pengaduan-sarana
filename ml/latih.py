@@ -13,7 +13,7 @@ import keras
 import numpy as np
 from keras import layers
 
-from gambar import UKURAN, baca_folder
+from gambar import BENDA_LAIN, UKURAN, baca_folder
 
 ML = Path(__file__).parent
 SIAP = ML / "dataset" / "siap"
@@ -97,10 +97,16 @@ def latih(model, laju: float, data_latih, data_validasi, bobot: dict, loss_terba
     return {nama: [round(n, 4) for n in nilai] for nama, nilai in riwayat.history.items()}
 
 
-def pilih_batas_ragu(keyakinan: np.ndarray, benar: np.ndarray) -> float:
-    """Nilai terkecil yang membuat tebakan di atas nilai itu paling sedikit 95% benar."""
+def yang_ditampilkan(nilai: np.ndarray, kelas: list[str], batas_ragu: float) -> np.ndarray:
+    """True untuk gambar yang tebakannya ditampilkan ke siswa. Aturannya sama dengan server."""
+    tebakan = np.array(kelas)[nilai.argmax(axis=1)]
+    return (tebakan != BENDA_LAIN) & (nilai.max(axis=1) >= batas_ragu)
+
+
+def pilih_batas_ragu(nilai: np.ndarray, benar: np.ndarray, kelas: list[str]) -> float:
+    """Nilai terkecil yang membuat tebakan yang ditampilkan paling sedikit 95% benar."""
     for batas in np.arange(0, 1, 0.01):
-        ditampilkan = keyakinan >= batas
+        ditampilkan = yang_ditampilkan(nilai, kelas, batas)
         if ditampilkan.any() and benar[ditampilkan].mean() >= TARGET_BENAR:
             return round(float(batas), 2)
     raise SystemExit("Tidak ada batas yang membuat tebakannya 95% benar.")
@@ -143,14 +149,7 @@ def main() -> None:
     gambar, jawaban, _ = baca_folder(SIAP / "validasi", kelas)
     nilai = model.predict(gambar, verbose=0)
     benar = nilai.argmax(axis=1) == jawaban
-
-    # Siswa juga bisa memotret benda lain. Tebakan apa pun untuk foto itu dihitung salah.
-    lain, _, _ = baca_folder(SIAP / "benda-lain", ["validasi"])
-    nilai_lain = model.predict(lain, verbose=0)
-    batas_ragu = pilih_batas_ragu(
-        np.concatenate([nilai.max(axis=1), nilai_lain.max(axis=1)]),
-        np.concatenate([benar, np.zeros(len(lain), dtype=bool)]),
-    )
+    batas_ragu = pilih_batas_ragu(nilai, benar, kelas)
 
     tulis_json(MODEL.with_suffix(".json"), {"kelas": kelas, "batas_ragu": batas_ragu})
     tulis_json(
