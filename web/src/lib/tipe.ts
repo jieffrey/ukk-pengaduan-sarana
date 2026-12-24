@@ -60,6 +60,13 @@ export type Ruangan = {
   datar: boolean;
 };
 
+/** Ruangan beserta keadaannya. `status` kosong berarti tidak ada laporan aktif. */
+export type RuanganDenah = Ruangan & {
+  status: Exclude<Status, "Selesai"> | null;
+  jumlah_aktif: number;
+  hari_terlama: number | null;
+};
+
 export type Gedung<R extends Ruangan = Ruangan> = {
   id_gedung: number;
   nama: string;

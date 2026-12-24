@@ -7,6 +7,25 @@ const BULAN = new Intl.DateTimeFormat("id-ID", {
   timeZone: "Asia/Jakarta",
 });
 
+const HARI_WIB = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" });
+
+/**
+ * Menghitung umur sebuah waktu dalam hari kalender WIB, contoh "hari ini" atau "5 hari lalu".
+ * Input: waktu ISO. Output: teks.
+ */
+export function hariLalu(iso: string): string {
+  const awalHari = (waktu: Date) => Date.parse(HARI_WIB.format(waktu));
+  const selisih = Math.round((awalHari(new Date()) - awalHari(new Date(iso))) / 86_400_000);
+  return selisih <= 0 ? "hari ini" : `${selisih} hari lalu`;
+}
+
+/** Tulisan status di layar. Nilai di database tetap `Proses`. */
+export const TULISAN_STATUS = {
+  Menunggu: "Menunggu",
+  Proses: "Diproses",
+  Selesai: "Selesai",
+} as const;
+
 /** Mengubah waktu ISO menjadi tanggal WIB, contoh "5 Des 2026". */
 export function formatTanggal(iso: string): string {
   return TANGGAL.format(new Date(iso));
