@@ -1,18 +1,22 @@
 import { View } from "react-native";
 import { Judul } from "@/components/judul";
 import { Layar } from "@/components/layar";
+import { PesanGagal } from "@/components/pesan";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import { useMuat } from "@/hooks/use-muat";
 import { inisial } from "@/lib/format";
 import { useSesi } from "@/lib/sesi";
 
 /** Akun siswa: nama, kelas, NIS, dan tombol keluar. */
 export default function Akun() {
-  const { siswa, keluar } = useSesi();
+  const { siswa, keluar, perbarui } = useSesi();
+  const { gagal, segarkan } = useMuat(perbarui);
   if (!siswa) return null;
   return (
-    <Layar>
+    <Layar segarkan={segarkan}>
       <Judul>Akun</Judul>
+      <PesanGagal pesan={gagal} />
       <View className="flex-row items-center gap-3.5 rounded-xl border border-garis p-4">
         <View aria-hidden className="size-[52px] items-center justify-center rounded-full bg-tua">
           <Text className="font-semibold text-lg text-permukaan">{inisial(siswa.nama)}</Text>

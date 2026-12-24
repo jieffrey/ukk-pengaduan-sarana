@@ -20,6 +20,8 @@ type IsiSesi = {
   pesan: string | null;
   masuk: (nis: string, password: string) => Promise<void>;
   keluar: () => Promise<void>;
+  /** Mengambil nama dan kelas terbaru, karena bisa sudah diubah admin. */
+  perbarui: () => Promise<void>;
 };
 
 const KonteksSesi = createContext<IsiSesi | null>(null);
@@ -40,6 +42,11 @@ export function SesiProvider({ children }: { children: ReactNode }) {
     await simpanSesi(null);
   }, [pasang]);
 
+  const perbarui = useCallback(async () => {
+    const { data } = await panggil<{ data: Siswa }>("GET", "/auth/me");
+    setSiswa((lama) => (lama?.nis === data.nis ? data : lama));
+  }, []);
+
   useEffect(() => {
     aturSesiHabis(() => {
       setPesan("Sesimu sudah habis. Masuk lagi untuk melanjutkan.");
@@ -51,17 +58,12 @@ export function SesiProvider({ children }: { children: ReactNode }) {
       const sesi = await bacaSesi().catch(() => null);
       pasang(sesi);
       setSiap(true);
-      if (!sesi) return;
-      try {
-        // Nama atau kelasnya bisa sudah diubah admin. Token yang ditolak diurus aturSesiHabis di atas.
-        const { data } = await panggil<{ data: Siswa }>("GET", "/auth/me");
-        setSiswa((lama) => (lama?.nis === data.nis ? data : lama));
-      } catch {
-        // Server tidak terhubung. Data yang tersimpan tetap dipakai.
-      }
+      // Token yang ditolak diurus aturSesiHabis di atas. Kalau servernya mati, data yang tersimpan
+      // tetap dipakai.
+      if (sesi) await perbarui().catch(() => {});
     }
     lanjutkanSesi();
-  }, [pasang, keluar]);
+  }, [pasang, keluar, perbarui]);
 
   const masuk = useCallback(
     async (nis: string, password: string) => {
@@ -82,13 +84,13 @@ export function SesiProvider({ children }: { children: ReactNode }) {
   );
 
   const isi = useMemo(
-    () => ({ siswa, siap, pesan, masuk, keluar }),
-    [siswa, siap, pesan, masuk, keluar],
+    () => ({ siswa, siap, pesan, masuk, keluar, perbarui }),
+    [siswa, siap, pesan, masuk, keluar, perbarui],
   );
   return <KonteksSesi.Provider value={isi}>{children}</KonteksSesi.Provider>;
 }
 
-/** Mengambil siswa yang sedang masuk beserta fungsi masuk dan keluar. */
+/** Mengambil siswa yang sedang masuk beserta fungsi masuk, keluar, dan perbarui. */
 export function useSesi(): IsiSesi {
   const isi = useContext(KonteksSesi);
   if (!isi) throw new Error("useSesi harus dipakai di dalam SesiProvider");
