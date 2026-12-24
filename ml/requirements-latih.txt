@@ -1,0 +1,7 @@
+# Untuk menyiapkan dataset, melatih, mengevaluasi, dan mengekspor model. Python 3.12.
+-r requirements.txt
+tensorflow==2.21.0
+keras==3.13.2
+matplotlib==3.10.0
+onnx==1.23.2
+tf2onnx==1.17.0

@@ -1,0 +1,11 @@
+# Untuk menjalankan server tebakan dan test-nya. Python 3.12.
+fastapi==0.162.0
+uvicorn==0.54.0
+python-multipart==0.0.33
+pillow==13.0.0
+numpy==2.5.4
+onnxruntime==1.31.1
+
+# Test
+pytest==9.2.0
+httpx==0.28.1
