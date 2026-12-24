@@ -1,35 +1,85 @@
+import { cn } from "cn";
+import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import { Suspense } from "react";
+import { LabelStatus } from "@/components/label-status";
+import { MuatUlangSaatKembali } from "@/components/muat-ulang-saat-kembali";
 import { Memuat } from "@/components/pesan";
-import { TautanKembali } from "@/components/tautan-kembali";
-import { IsiAspirasi } from "@/features/aspirasi/isi-aspirasi";
+import { GarisWaktu } from "@/features/aspirasi/garis-waktu";
+import { catatanTerakhir, susunLangkah } from "@/features/aspirasi/langkah";
+import { Penilaian } from "@/features/umpan-balik/penilaian";
 import { ambil } from "@/lib/api-server";
 import type { DetailAspirasi } from "@/lib/tipe";
 
-export const metadata: Metadata = { title: "Detail aspirasi" };
+export const metadata: Metadata = { title: "Progres" };
 
 type Props = { params: Promise<{ id: string }> };
 
-async function Detail({ params }: Props) {
+async function Progres({ params }: Props) {
   const { id } = await params;
   const { data } = await ambil<{ data: DetailAspirasi }>(`/aspirasi/${encodeURIComponent(id)}`);
+  const catatan = catatanTerakhir(data.histori);
+  const belumDinilai = data.status === "Selesai" && !data.dinilai_beres_pada;
   return (
-    <>
-      <h1 className="mb-1 text-2xl font-bold">
-        {data.ket_kategori}, {data.lokasi}
-      </h1>
-      <IsiAspirasi aspirasi={data} />
-    </>
+    // Tiap bagian menumpuk sedikit di atas bagian sebelumnya, jadi sudut bulatnya terlihat.
+    <div className="-mx-4.5 -mt-6">
+      <div className={cn("relative bg-tua-terang", data.ada_foto ? "h-62.5" : "h-24")}>
+        {data.ada_foto && (
+          <Image
+            src={`/api/v1/aspirasi/${data.id_aspirasi}/foto`}
+            alt={`Foto dari ${data.lokasi}`}
+            fill
+            unoptimized
+            className="object-cover"
+          />
+        )}
+        <Link
+          href="/siswa/riwayat"
+          aria-label="Kembali ke riwayat"
+          className="absolute top-4.5 left-3.5 grid size-11.5 place-items-center rounded-full border bg-permukaan hover:bg-lembut"
+        >
+          <ChevronLeft aria-hidden="true" className="size-5.5" />
+        </Link>
+      </div>
+      {catatan && (
+        <p className="relative -mt-4.5 rounded-t-xl bg-tua px-4.5 pt-3 pb-7 text-center text-[13px] text-permukaan">
+          <span className="line-clamp-2 wrap-anywhere">{catatan}</span>
+        </p>
+      )}
+      <div className="relative -mt-4 flex flex-col gap-3.5 rounded-t-xl bg-permukaan px-4.5 pt-3">
+        <span aria-hidden="true" className="h-1 w-9 self-center rounded-full bg-garis-tombol" />
+        <div className="flex flex-wrap items-start justify-between gap-2.5">
+          <h1 className="max-w-full text-[22px] leading-tight font-semibold tracking-tight wrap-anywhere">
+            {data.ket_kategori}, {data.nama_ruangan ?? data.lokasi}
+          </h1>
+          <LabelStatus status={data.status} />
+        </div>
+        <p className="whitespace-pre-line text-redup wrap-anywhere">
+          {data.ket}
+          {data.jumlah_dukungan > 0 && (
+            <>
+              {"\n"}
+              <strong className="font-semibold text-teks">{data.jumlah_dukungan} siswa lain</strong>{" "}
+              mengalami hal yang sama.
+            </>
+          )}
+        </p>
+        <Penilaian aspirasi={belumDinilai ? data : null} />
+        <GarisWaktu langkah={susunLangkah(data, "Kamu akan diminta menilai hasilnya")} />
+      </div>
+    </div>
   );
 }
 
-/** Detail aspirasi untuk siswa pemiliknya. Input: id dari alamat. */
-export default function HalamanDetail({ params }: Props) {
+/** Progres satu laporan untuk siswa pemiliknya. Input: id dari alamat. */
+export default function HalamanProgres({ params }: Props) {
   return (
     <>
-      <TautanKembali href="/siswa" teks="Kembali ke aspirasi saya" />
+      <MuatUlangSaatKembali />
       <Suspense fallback={<Memuat />}>
-        <Detail params={params} />
+        <Progres params={params} />
       </Suspense>
     </>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { Camera } from "lucide-react";
 import Image from "next/image";
 import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import { PesanGagal } from "@/components/pesan";
@@ -65,30 +66,36 @@ export function PilihFoto() {
 
   return (
     <div className="space-y-2">
-      <label className="block">
-        <span className="mb-1 block font-semibold">Foto (opsional)</span>
+      <label className="relative grid h-67.5 cursor-pointer place-items-center overflow-hidden rounded-xl bg-lembut px-6 text-center has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-aksi">
         <input
           ref={input}
           type="file"
           name="foto"
           accept={TIPE_FOTO.join(",")}
           onChange={pilih}
-          className="block w-full text-sm file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-garis-isian file:bg-permukaan file:px-4 file:font-semibold file:text-teks"
+          className="sr-only"
         />
-        <span className="mt-1 block text-sm text-redup">JPG, PNG, atau WebP, maksimal 8 MB.</span>
+        <span>
+          <Camera aria-hidden="true" className="mx-auto mb-1.5 size-7" />
+          <span className="block font-semibold">{file ? "Ganti foto" : "Tambah foto"}</span>
+          <span className="block text-[13px] text-redup">
+            Boleh dikosongkan. JPG, PNG, atau WebP, maksimal 8 MB.
+          </span>
+        </span>
+        {pratinjau && (
+          <Image
+            src={pratinjau}
+            alt="Pratinjau foto yang dipilih"
+            fill
+            unoptimized
+            className="bg-lembut object-contain"
+          />
+        )}
       </label>
       <PesanGagal pesan={gagal} />
-      {pratinjau && (
-        <div className="space-y-2">
-          <div className="relative h-60 rounded-md border border-garis bg-permukaan">
-            <Image
-              src={pratinjau}
-              alt="Pratinjau foto yang dipilih"
-              fill
-              unoptimized
-              className="object-contain"
-            />
-          </div>
+      {file && (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[13px] text-redup">Tekan fotonya untuk mengganti.</p>
           <Button variant="outline" onClick={hapus}>
             Hapus foto
           </Button>
