@@ -13,7 +13,7 @@ import uvicorn
 from fastapi import FastAPI, HTTPException, UploadFile
 from PIL import Image
 
-from gambar import siapkan_gambar
+from gambar import BENDA_LAIN, siapkan_gambar
 
 MODEL = Path(__file__).parent / "model"
 UKURAN_MAKS = 8 * 1024 * 1024
@@ -52,11 +52,12 @@ def predict(file: UploadFile) -> dict:
     gambar = np.asarray(buka_foto(file.file.read()), dtype=np.float32)
     # Model menerima sekumpulan gambar, jadi satu foto dikirim sebagai kumpulan berisi satu.
     nilai = sesi.run(None, {nama_input: gambar[None]})[0][0]
+    kelas = pengaturan["kelas"][nilai.argmax()]
     keyakinan = float(nilai.max())
     return {
-        "kelas": pengaturan["kelas"][nilai.argmax()],
+        "kelas": kelas,
         "keyakinan": round(keyakinan, 4),
-        "yakin": keyakinan >= pengaturan["batas_ragu"],
+        "yakin": kelas != BENDA_LAIN and keyakinan >= pengaturan["batas_ragu"],
     }
 
 
