@@ -39,8 +39,9 @@ export function KeadaanMuat({ muat }: { muat: Muat<unknown> }) {
     );
   }
   if (muat.data) return null;
+  // Tingginya sama dengan satu baris isi, supaya halaman tidak bergeser setelah datanya datang.
   return (
-    <Text role="status" className="py-8 text-redup">
+    <Text role="status" className="py-3 text-redup">
       Memuat...
     </Text>
   );

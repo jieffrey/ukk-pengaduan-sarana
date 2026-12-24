@@ -70,3 +70,22 @@ export type Kabar = {
 };
 
 export type DaftarKabar = { data: Kabar[]; meta: { belum_dibaca: number } };
+
+export type Kategori = { id_kategori: number; ket_kategori: string };
+
+/** Satu petak di denah beserta keadaannya. `nama` dan `label` kosong berarti lorong. */
+export type RuanganDenah = {
+  id_ruangan: number;
+  lantai: number;
+  sisi: "atas" | "kanan" | "bawah" | "kiri" | "tengah" | "luar";
+  urutan: number;
+  nama: string | null;
+  label: string | null;
+  datar: boolean;
+  /** Kosong berarti tidak ada laporan aktif. */
+  status: Exclude<Status, "Selesai"> | null;
+  jumlah_aktif: number;
+  hari_terlama: number | null;
+};
+
+export type Gedung = { id_gedung: number; nama: string; ruangan: RuanganDenah[] };

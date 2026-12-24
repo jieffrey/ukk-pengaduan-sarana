@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import ArrowLeft from "lucide-react-native/icons/arrow-left";
+import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import { Pressable } from "react-native";
 import { cn } from "@/lib/utils";
 import { warna } from "@/lib/warna";
@@ -10,19 +10,16 @@ function kembali() {
   else router.replace("/");
 }
 
-/** Tombol bulat untuk kembali ke halaman sebelumnya. */
+/** Tombol panah untuk kembali ke halaman sebelumnya. */
 export function TombolKembali({ className }: { className?: string }) {
   return (
     <Pressable
       role="button"
       aria-label="Kembali"
       onPress={kembali}
-      className={cn(
-        "size-[46px] items-center justify-center rounded-full border border-garis bg-permukaan active:bg-lembut",
-        className,
-      )}
+      className={cn("size-11 items-center justify-center rounded-full active:bg-lembut", className)}
     >
-      <ArrowLeft size={21} color={warna.teks} />
+      <ChevronLeft size={24} color={warna.teks} />
     </Pressable>
   );
 }
