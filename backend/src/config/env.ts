@@ -29,5 +29,6 @@ export const env = {
   databaseUrl: required("DATABASE_URL"),
   port: port("PORT", 4000),
   jwtSecret: secret("JWT_SECRET"),
+  mlUrl: process.env.ML_URL || "http://127.0.0.1:8000",
   uploadDir: process.env.UPLOAD_DIR || `${import.meta.dir}/../../uploads`,
 };
