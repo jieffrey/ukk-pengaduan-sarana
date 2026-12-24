@@ -1,5 +1,5 @@
-import { useFocusEffect } from "expo-router";
-import { useCallback, useRef, useState } from "react";
+import { useIsFocused } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { pesanError } from "@/lib/api";
 
@@ -37,14 +37,16 @@ export function useMuat<T>(ambil: () => Promise<T>): Muat<T> {
     }
   }, [ambil]);
 
-  const saatDibuka = useCallback(() => {
+  // Bukan useFocusEffect, karena di expo-router 58 tidak jalan di halaman pertama setelah login.
+  const dibuka = useIsFocused();
+  useEffect(() => {
+    if (!dibuka) return;
     muatUlang();
     const pemantau = AppState.addEventListener("change", (keadaan) => {
       if (keadaan === "active") muatUlang();
     });
     return () => pemantau.remove();
-  }, [muatUlang]);
-  useFocusEffect(saatDibuka);
+  }, [dibuka, muatUlang]);
 
   async function onRefresh() {
     setRefreshing(true);
