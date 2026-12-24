@@ -3,6 +3,7 @@ import { type ReactNode, Suspense } from "react";
 import { ID_ISI, LewatiMenu } from "@/components/lewati-menu";
 import { DaftarMenu, MenuAdmin } from "@/features/admin/menu-admin";
 import { MenuGeser } from "@/features/admin/menu-geser";
+import { PantauPerubahan } from "@/features/admin/pantau-perubahan";
 import { TombolKeluar } from "@/features/auth/tombol-keluar";
 import { wajibRole } from "@/lib/api-server";
 import { inisial } from "@/lib/format";
@@ -47,6 +48,7 @@ export default function LayoutAdmin({ children }: { children: ReactNode }) {
   return (
     <div className="text-sm lg:flex">
       <LewatiMenu />
+      <PantauPerubahan />
       <header className="sticky top-0 z-30 flex items-center gap-1 border-b bg-permukaan px-2 py-1.5 lg:hidden print:hidden">
         <MenuGeser akun={<AkunAdmin />} />
         <p className="text-lg font-bold tracking-tight">Pengaduan Sarana</p>

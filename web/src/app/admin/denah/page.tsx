@@ -9,6 +9,7 @@ import { KeteranganWarna } from "@/features/denah/keterangan-warna";
 import { PanelRuangan } from "@/features/denah/panel-ruangan";
 import { PetaDenah } from "@/features/denah/peta-denah";
 import { alamatDenah, type ParamDenah, pilihDenah } from "@/features/denah/pilihan";
+import { TulisAlamat } from "@/features/denah/tulis-alamat";
 import { ambil } from "@/lib/api-server";
 import type { Gedung, RuanganDenah } from "@/lib/tipe";
 
@@ -32,7 +33,8 @@ function BelumAdaRuangan() {
 
 async function Isi({ searchParams }: Props) {
   const { data: daftarGedung } = await ambil<{ data: Gedung<RuanganDenah>[] }>("/ruangan/denah");
-  const pilihan = pilihDenah(daftarGedung, await searchParams);
+  const params = await searchParams;
+  const pilihan = pilihDenah(daftarGedung, params);
   if (!pilihan) {
     return (
       <>
@@ -58,6 +60,9 @@ async function Isi({ searchParams }: Props) {
           }))}
         />
       </KepalaHalaman>
+      {ruangan && ruangan.id_ruangan !== Number(params.ruangan) && (
+        <TulisAlamat alamat={alamatDenah(HALAMAN, gedung.id_gedung, lantai, ruangan.id_ruangan)} />
+      )}
       {ruangan ? (
         // Di layar lebar tingginya pas satu layar dan panel kanan digulir sendiri, supaya denah selalu
         // terlihat walaupun laporannya banyak.
