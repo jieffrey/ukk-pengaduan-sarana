@@ -9,10 +9,10 @@ sampai selesai. Masalah yang mau diselesaikan ada di
 
 Satu laporan disebut **aspirasi**, mengikuti istilah di soal.
 
-| Role  | Siapa          | Yang bisa dilakukan                                                                                                                        |
-| ----- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Siswa | Siswa sekolah  | Memilih ruangan di denah, mengirim laporan, melihat progresnya, ikut di laporan siswa lain ("Saya juga"), dan menilai hasil perbaikan      |
-| Admin | Petugas sarana | Melihat dan menyaring laporan, mengubah status, memberi umpan balik, mencetak laporan bulanan, dan mengatur ruangan, kategori, serta siswa |
+| Role  | Siapa          | Yang bisa dilakukan                                                                                                                                                                          |
+| ----- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Siswa | Siswa sekolah  | Memilih ruangan di denah, mengirim laporan, melihat progresnya, ikut di laporan siswa lain ("Saya juga"), dan menilai hasil perbaikan. Dengan kartu, bisa juga melapor dari panel di ruangan |
+| Admin | Petugas sarana | Melihat dan menyaring laporan, mengubah status, memberi umpan balik, mencetak laporan bulanan, dan mengatur ruangan, kategori, siswa, serta panel                                            |
 
 Daftar lengkapnya ada di [kebutuhan fungsional](analisis.md#kebutuhan-fungsional).
 
@@ -48,6 +48,7 @@ halaman admin bisa digabung, misalnya kategori AC di bulan Desember.
 flowchart LR
   HP["Aplikasi HP siswa<br>Expo, port 8081"]
   B["Browser siswa atau admin"]
+  P["Panel di ruangan<br>untuk sementara panel tiruan"]
   W["Web<br>Next.js, port 3000"]
   A["Backend<br>Bun dan Hono, port 4000"]
   D[("Database<br>PostgreSQL, port 5432")]
@@ -57,6 +58,7 @@ flowchart LR
   B -- "membuka halaman" --> W
   W -- "/api/v1" --> A
   HP -- "/api/v1" --> A
+  P -- "/api/v1/panel" --> A
   A -- "query SQL" --> D
   A -- "simpan dan baca" --> F
   A -- "foto untuk ditebak" --> M
@@ -70,6 +72,10 @@ Panah menunjuk ke yang dipanggil. Jawabannya kembali lewat jalan yang sama.
   yang sama.
 - **Server ML** (machine learning, program yang belajar dari contoh) menebak kategori
   dari foto. Kalau mati, siswa memilih kategorinya sendiri.
+- **Panel** adalah alat ESP32 dengan pembaca kartu, tombol, dan lampu. Panel tidak login,
+  tapi dikenali dari kunci alatnya, dan hanya bisa melapor dan membaca status untuk
+  ruangannya sendiri. Alatnya belum ada, jadi untuk sementara ditiru
+  `iot/panel-tiruan.ts`. Tanpa panel, semua bagian lain tetap jalan.
 - Port 8081 hanya dipakai untuk membuka aplikasi HP lewat Expo Go. Datanya langsung
   dari port 4000.
 
@@ -115,6 +121,10 @@ Contoh: siswa mengirim laporan AC di Ruang 4 dari web.
 Dari aplikasi HP, langkah 1 terjadi di `mobile/src/app/lapor.tsx`. Langkah 2 tidak ada,
 karena `panggil` di `mobile/src/lib/api.ts` langsung memanggil port 4000. Sesudahnya
 sama persis.
+
+Dari panel, langkah 1 sampai 4 diganti `wajibAlat` dan `laporDariPanel`. Siswanya dikenali
+dari kartu, dan ruangannya dari kunci alat. Sesudahnya sama, kecuali di langkah 6: panelnya
+hanya dibalas hasil dan jumlah siswanya.
 
 Kalau ada langkah yang gagal, lihat [flowchart kirim aspirasi](flowchart.md#kirim-aspirasi).
 
@@ -198,10 +208,11 @@ if (DAFTAR_STATUS.indexOf(statusBaru) <= DAFTAR_STATUS.indexOf(statusLama)) {
 
 Object menyimpan pasangan nama dan nilai. Di
 `backend/src/modules/tebakan/tebakan.service.ts`, object dipakai sebagai kamus dari
-nama kelas di model ke nama kategori di database:
+nama kelas di model ke nama kategori di database. Tombol di panel memakai kamus yang
+sama:
 
 ```ts
-const NAMA_KATEGORI: Record<string, string> = {
+export const NAMA_KATEGORI: Record<string, string> = {
   ac: "AC",
   lampu: "Lampu",
   meja_kursi: "Meja/Kursi",

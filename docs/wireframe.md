@@ -73,6 +73,7 @@ Gedung 1 dari `gambarDenah`, dengan data contoh yang tetap.
 | `/admin/ruangan`       | Kelola gedung dan ruangan                   |
 | `/admin/kategori`      | Kelola kategori                             |
 | `/admin/siswa`         | Kelola siswa                                |
+| `/admin/panel`         | Kelola panel di ruangan                     |
 | `/admin/laporan`       | Laporan bulanan untuk dicetak di kertas A4  |
 
 Menu ada di kiri. Di layar kecil, menu jadi panel geser yang dibuka lewat tombol.
@@ -137,7 +138,26 @@ membuka daftar aspirasi yang sudah disaring ke ruangan dan kategori itu.
 | 0051234501 | Adi Pratama   | XII RPL 1 | [Ubah] [Hapus]          |
 ```
 
-Form tambah dan ubah muncul di dialog. Hapus selalu meminta konfirmasi.
+Form tambah dan ubah muncul di dialog. Hapus selalu meminta konfirmasi. Form siswa punya
+isian Kartu yang boleh kosong, untuk siswa yang melapor dari panel.
+
+### Panel
+
+```
+| Panel                                             [Tambah panel] |
+|                                                                  |
+| Perpustakaan, Gedung 1 lantai 1            [Ganti kunci] [Hapus] |
+| Terakhir aktif 24 Des 2026, 14.30 WIB                            |
+|------------------------------------------------------------------|
+| Ruang 13, Gedung 1 lantai 3                [Ganti kunci] [Hapus] |
+| Tersambung                                                       |
+| Kartu belum terdaftar: AA:BB:CC:DD  [Salin]                      |
+| Ditempelkan 25 Des 2026, 10.00 WIB                               |
+```
+
+Setelah panel ditambah atau kuncinya diganti, kuncinya tampil di dialog yang sama dengan
+tombol Salin dan peringatan bahwa kunci itu tidak bisa dilihat lagi. Daftarnya diperiksa
+tiap 10 detik, jadi keadaan dan kartu yang baru ditempelkan muncul tanpa memuat ulang.
 
 ### Laporan cetak
 
