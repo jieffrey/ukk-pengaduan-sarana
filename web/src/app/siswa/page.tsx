@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { LabelStatus } from "@/components/label-status";
 import { Memuat } from "@/components/pesan";
 import { bacaHalaman, PindahHalaman } from "@/components/pindah-halaman";
 import { buttonVariants } from "@/components/ui/button";
-import { JejakRingkas } from "@/features/aspirasi/jejak";
 import { ambil } from "@/lib/api-server";
 import { formatTanggal } from "@/lib/format";
 import type { DaftarAspirasi } from "@/lib/tipe";
@@ -46,7 +46,7 @@ async function Daftar({ searchParams }: Props) {
               </span>
               <span className="line-clamp-2">{aspirasi.ket}</span>
               <span className="flex flex-wrap items-center justify-between gap-x-4 pt-1 text-sm">
-                <JejakRingkas status={aspirasi.status} />
+                <LabelStatus status={aspirasi.status} />
                 <span className="text-redup">{formatTanggal(aspirasi.dibuat_pada)}</span>
               </span>
             </Link>

@@ -1,16 +1,6 @@
 import type { ReactNode } from "react";
 import { TombolMuatUlang } from "@/components/tombol-muat-ulang";
 
-/** Kotak putih dengan judul, untuk satu bagian dasbor. */
-export function Kartu({ judul, children }: { judul: string; children: ReactNode }) {
-  return (
-    <section className="flex min-w-0 flex-col gap-3.5 rounded-xl border bg-permukaan px-5.5 py-5">
-      <h2 className="text-base font-semibold">{judul}</h2>
-      {children}
-    </section>
-  );
-}
-
 const TENGAH =
   "grid min-h-57.5 grow content-center justify-items-center gap-3 text-center text-redup";
 

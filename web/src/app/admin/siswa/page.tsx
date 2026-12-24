@@ -20,11 +20,12 @@ async function Isi({ searchParams }: Props) {
   const nilai = (await searchParams).cari;
   const cari = (Array.isArray(nilai) ? nilai[0] : nilai)?.trim() ?? "";
   const hasil = await ambilAtauPesan<{ data: Siswa[] }>(`/siswa?cari=${encodeURIComponent(cari)}`);
+  const gagal = "message" in hasil ? hasil.message : null;
 
   return (
-    <>
-      <Form key={cari} action="/admin/siswa" className="mb-6 flex flex-wrap items-end gap-3">
-        <div className="w-full sm:w-72">
+    <KelolaSiswa daftar={"data" in hasil ? hasil.data : []} cari={cari}>
+      <Form key={cari} action="/admin/siswa" className="flex flex-wrap items-end gap-2">
+        <div className="grow sm:max-w-72">
           <Isian label="Cari NIS, nama, atau kelas">
             <Input name="cari" type="search" defaultValue={cari} maxLength={100} />
           </Isian>
@@ -36,23 +37,23 @@ async function Isi({ searchParams }: Props) {
           </Link>
         )}
       </Form>
-      {"message" in hasil ? (
-        <PesanGagal pesan={hasil.message} />
-      ) : (
-        <KelolaSiswa daftar={hasil.data} cari={cari} />
-      )}
-    </>
+      <PesanGagal pesan={gagal} />
+    </KelolaSiswa>
   );
 }
 
 /** Halaman kelola siswa. Input: kata pencarian dari alamat. */
 export default function HalamanSiswaAdmin({ searchParams }: Props) {
   return (
-    <>
-      <KepalaHalaman judul="Siswa" />
-      <Suspense fallback={<Memuat />}>
-        <Isi searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense
+      fallback={
+        <>
+          <KepalaHalaman judul="Siswa" />
+          <Memuat />
+        </>
+      }
+    >
+      <Isi searchParams={searchParams} />
+    </Suspense>
   );
 }

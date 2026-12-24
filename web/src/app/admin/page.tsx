@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Kartu } from "@/components/kartu";
 import { KepalaHalaman } from "@/components/kepala-halaman";
 import { SegmenTautan } from "@/components/segmen";
 import { buttonVariants } from "@/components/ui/button";
@@ -11,7 +12,7 @@ import {
   IsiTerbaru,
   IsiTersering,
 } from "@/features/dashboard/isi-kartu";
-import { Kartu, KartuMemuat } from "@/features/dashboard/kartu";
+import { KartuMemuat } from "@/features/dashboard/kartu";
 
 export const metadata: Metadata = { title: "Dasbor" };
 
