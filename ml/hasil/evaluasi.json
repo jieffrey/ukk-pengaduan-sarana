@@ -1,0 +1,81 @@
+{
+  "jumlah": 143,
+  "akurasi": 0.986,
+  "per_kelas": {
+    "ac": {
+      "jumlah": 40,
+      "precision": 1.0,
+      "recall": 0.975,
+      "f1": 0.9873
+    },
+    "lampu": {
+      "jumlah": 32,
+      "precision": 0.9697,
+      "recall": 1.0,
+      "f1": 0.9846
+    },
+    "meja_kursi": {
+      "jumlah": 37,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "proyektor": {
+      "jumlah": 34,
+      "precision": 0.9706,
+      "recall": 0.9706,
+      "f1": 0.9706
+    }
+  },
+  "confusion_matrix": [
+    [
+      39,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      32,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      37,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      33
+    ]
+  ],
+  "batas_ragu": 0.94,
+  "ditampilkan": 136,
+  "ditampilkan_dan_benar": 136,
+  "salah_tebak": [
+    {
+      "file": "ac/e-waste-ac-006.jpg",
+      "ditebak": "proyektor",
+      "keyakinan": 0.91
+    },
+    {
+      "file": "proyektor/e-waste-proyektor-032.jpg",
+      "ditebak": "lampu",
+      "keyakinan": 0.57
+    }
+  ],
+  "benda_lain": {
+    "jumlah": 34,
+    "dapat_tebakan": 14,
+    "ditebak": {
+      "ac": 5,
+      "lampu": 0,
+      "meja_kursi": 2,
+      "proyektor": 7
+    }
+  }
+}
