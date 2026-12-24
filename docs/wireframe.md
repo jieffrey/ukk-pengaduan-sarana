@@ -211,8 +211,8 @@ Judul di atas pilihan kategori mengikuti keadaan tebakannya:
 | Ragu, server ML mati, terlalu lama | Apa yang rusak?       | -                        | Belum terpilih |
 | Siswa memilih sebelum tebakan jadi | Apa yang rusak?       | -                        | Pilihan siswa  |
 
-- Judul dan keterangannya ada di satu baris, jadi kotak kategori tidak bergeser
-  saat tulisannya berganti.
+- Judul dan keterangannya ada di satu baris. Di HP yang sempit, keterangan untuk
+  nama yang panjang seperti Meja/Kursi pindah ke baris kedua.
 - Kalau fotonya dihapus atau diganti, tebakan yang lama dibatalkan. Pilihan yang
   dibuat siswa tidak ikut hilang.
 - Tombol "Kirim laporan" tidak menunggu tebakan.
