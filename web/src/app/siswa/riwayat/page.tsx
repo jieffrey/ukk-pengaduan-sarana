@@ -22,15 +22,15 @@ async function Daftar({ searchParams }: Props) {
 
   return (
     <>
-      <ul>
+      <ul className="md:rounded-xl md:border md:bg-permukaan md:px-5.5 md:py-2 md:empty:hidden">
         {data.map((aspirasi) => (
-          <li key={aspirasi.id_aspirasi} className="border-b">
+          <li key={aspirasi.id_aspirasi} className="border-b md:last:border-0">
             <Link
               href={`/siswa/aspirasi/${aspirasi.id_aspirasi}`}
-              className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-latar"
+              className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-latar md:gap-4 md:py-3"
             >
               <PetakRuangan label={aspirasi.label_ruangan} className="bg-lembut" />
-              <span className="min-w-0 grow">
+              <span className="min-w-0 grow lg:w-64 lg:shrink-0 lg:grow-0">
                 <strong className="block font-semibold wrap-break-word">
                   {aspirasi.ket_kategori}, {aspirasi.nama_ruangan ?? aspirasi.lokasi}
                 </strong>
@@ -38,6 +38,7 @@ async function Daftar({ searchParams }: Props) {
                   {formatTanggal(aspirasi.dibuat_pada)}
                 </span>
               </span>
+              <span className="hidden min-w-0 grow text-redup lg:line-clamp-1">{aspirasi.ket}</span>
               <LabelStatus status={aspirasi.status} />
             </Link>
           </li>
@@ -62,7 +63,9 @@ export default function HalamanRiwayat({ searchParams }: Props) {
   return (
     <>
       <MuatUlangSaatKembali />
-      <h1 className="text-2xl leading-tight font-semibold tracking-tight">Riwayat</h1>
+      <h1 className="text-2xl leading-tight font-semibold tracking-tight md:text-[28px]">
+        Riwayat
+      </h1>
       <Suspense fallback={<Memuat />}>
         <Daftar searchParams={searchParams} />
       </Suspense>

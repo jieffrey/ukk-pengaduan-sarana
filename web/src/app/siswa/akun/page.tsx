@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Akun" };
 async function DataSiswa() {
   const { nama, nis, kelas } = await wajibRole("siswa");
   return (
-    <div className="flex items-center gap-3.5 rounded-xl border p-4">
+    <div className="flex items-center gap-3.5 rounded-xl border bg-permukaan p-4 md:max-w-xl md:p-5">
       <span
         aria-hidden="true"
         className="grid size-13 shrink-0 place-items-center rounded-full bg-tua text-lg font-semibold text-permukaan"
@@ -31,7 +31,7 @@ async function DataSiswa() {
 export default function HalamanAkun() {
   return (
     <>
-      <h1 className="text-2xl leading-tight font-semibold tracking-tight">Akun</h1>
+      <h1 className="text-2xl leading-tight font-semibold tracking-tight md:text-[28px]">Akun</h1>
       <Suspense fallback={<Memuat />}>
         <DataSiswa />
       </Suspense>

@@ -8,7 +8,8 @@ const PILIHAN =
   "flex min-h-11 grow items-center justify-center rounded-[7px] px-4 whitespace-nowrap";
 const AKTIF = "bg-permukaan font-semibold shadow-segmen";
 
-type Tautan = { teks: string; href: string; aktif: boolean };
+/** `singkat` menggantikan `teks` di HP, supaya semua pilihan muat satu baris. */
+type Tautan = { teks: string; singkat?: string; href: string; aktif: boolean };
 
 /**
  * Deretan pilihan yang mengubah alamat halaman, jadi pilihannya tetap ada saat di-refresh.
@@ -17,7 +18,7 @@ type Tautan = { teks: string; href: string; aktif: boolean };
 export function SegmenTautan({ label, daftar }: { label: string; daftar: Tautan[] }) {
   return (
     <nav aria-label={label} className={WADAH}>
-      {daftar.map(({ teks, href, aktif }) => (
+      {daftar.map(({ teks, singkat, href, aktif }) => (
         <Link
           key={href}
           href={href}
@@ -25,7 +26,14 @@ export function SegmenTautan({ label, daftar }: { label: string; daftar: Tautan[
           aria-current={aktif ? "true" : undefined}
           className={cn(PILIHAN, aktif && AKTIF)}
         >
-          {teks}
+          {singkat ? (
+            <>
+              <span className="md:hidden">{singkat}</span>
+              <span className="hidden md:inline">{teks}</span>
+            </>
+          ) : (
+            teks
+          )}
         </Link>
       ))}
     </nav>

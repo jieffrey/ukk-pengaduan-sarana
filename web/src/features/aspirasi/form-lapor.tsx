@@ -46,24 +46,29 @@ export function FormLapor({ idRuangan, daftarKategori }: Props) {
   }
 
   return (
-    <form onSubmit={kirimLaporan} className="-mb-28 flex grow flex-col gap-4.5">
+    <form
+      onSubmit={kirimLaporan}
+      className="-mb-28 flex grow flex-col gap-4.5 md:mb-0 md:grow-0 md:rounded-xl md:border md:bg-permukaan md:p-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8"
+    >
       <PilihFoto key={urutanKirim} />
-      <PilihKategori daftar={daftarKategori} />
-      <Isian label="Ceritakan singkat">
-        <Textarea
-          name="ket"
-          rows={4}
-          maxLength={500}
-          required
-          placeholder="Contoh: AC menyala tapi tidak dingin"
-          className="text-base"
-        />
-      </Isian>
-      <div className="sticky bottom-0 -mx-4.5 mt-auto space-y-2.5 border-t bg-permukaan px-4.5 pt-3.5 pb-6">
-        <PesanGagal pesan={gagal} />
-        <Button type="submit" disabled={memproses} className="min-h-13 w-full text-[15px]">
-          {memproses ? "Mengirim..." : "Kirim laporan"}
-        </Button>
+      <div className="flex grow flex-col gap-4.5 md:gap-5">
+        <PilihKategori daftar={daftarKategori} />
+        <Isian label="Ceritakan singkat">
+          <Textarea
+            name="ket"
+            rows={4}
+            maxLength={500}
+            required
+            placeholder="Contoh: AC menyala tapi tidak dingin"
+            className="text-base"
+          />
+        </Isian>
+        <div className="sticky bottom-0 -mx-4.5 mt-auto space-y-2.5 border-t bg-permukaan px-4.5 pt-3.5 pb-6 md:static md:m-0 md:border-0 md:p-0">
+          <PesanGagal pesan={gagal} />
+          <Button type="submit" disabled={memproses} className="min-h-13 w-full text-[15px]">
+            {memproses ? "Mengirim..." : "Kirim laporan"}
+          </Button>
+        </div>
       </div>
     </form>
   );

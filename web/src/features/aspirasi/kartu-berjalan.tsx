@@ -16,7 +16,7 @@ export async function KartuBerjalan({ aspirasi }: { aspirasi: Aspirasi }) {
   return (
     <section
       aria-label="Laporanmu yang berjalan"
-      className="flex gap-3.5 rounded-xl bg-tua p-4 text-permukaan"
+      className="flex gap-3.5 rounded-xl bg-tua p-4 text-permukaan md:gap-5 md:p-5"
     >
       {aspirasi.ada_foto && (
         <Image
@@ -47,7 +47,7 @@ export async function KartuBerjalan({ aspirasi }: { aspirasi: Aspirasi }) {
 /** Pengganti kartu biru tua untuk siswa yang belum pernah melapor. */
 export function AjakanLapor() {
   return (
-    <section className="flex flex-col items-start gap-1 rounded-xl bg-tua p-4 text-permukaan">
+    <section className="flex flex-col items-start gap-1 rounded-xl bg-tua p-4 text-permukaan md:p-5">
       <h2 className="text-lg leading-snug font-semibold">Kamu belum pernah melapor</h2>
       <p className="mb-3 text-[13px] text-tua-redup">
         Pilih ruangannya di denah, lalu ceritakan apa yang rusak.

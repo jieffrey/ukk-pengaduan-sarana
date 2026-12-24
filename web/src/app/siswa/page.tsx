@@ -2,6 +2,7 @@ import { Bell } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { BINGKAI } from "@/components/kartu";
 import { MuatUlangSaatKembali } from "@/components/muat-ulang-saat-kembali";
 import { Memuat } from "@/components/pesan";
 import { AjakanLapor, KartuBerjalan } from "@/features/aspirasi/kartu-berjalan";
@@ -45,23 +46,29 @@ async function Isi() {
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-redup wrap-anywhere">Halo, {siswa.nama.split(" ")[0]}</p>
-          <h1 className="text-2xl leading-tight font-semibold tracking-tight">Ada yang rusak?</h1>
+          <h1 className="text-2xl leading-tight font-semibold tracking-tight md:text-[28px]">
+            Ada yang rusak?
+          </h1>
         </div>
         <Lonceng belumDibaca={kabar.meta.belum_dibaca} />
       </div>
-      {saya.meta.total === 0 && <AjakanLapor />}
-      {berjalan && <KartuBerjalan aspirasi={berjalan} />}
-      <Penilaian aspirasi={belumDinilai ?? null} />
-      {sekitar.data.length > 0 && (
-        <section>
-          <h2 className="mb-1 text-base font-semibold">Ngalamin ini juga?</h2>
-          <ul>
-            {sekitar.data.map((aspirasi) => (
-              <BarisSekitar key={aspirasi.id_aspirasi} aspirasi={aspirasi} />
-            ))}
-          </ul>
-        </section>
-      )}
+      <div className="grid gap-4.5 md:gap-5 lg:grid-cols-2 lg:items-start">
+        <div className="flex min-w-0 flex-col gap-4.5 md:gap-5">
+          {saya.meta.total === 0 && <AjakanLapor />}
+          {berjalan && <KartuBerjalan aspirasi={berjalan} />}
+          <Penilaian aspirasi={belumDinilai ?? null} />
+        </div>
+        {sekitar.data.length > 0 && (
+          <section className={BINGKAI}>
+            <h2 className="mb-1 text-base font-semibold">Ngalamin ini juga?</h2>
+            <ul>
+              {sekitar.data.map((aspirasi) => (
+                <BarisSekitar key={aspirasi.id_aspirasi} aspirasi={aspirasi} />
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     </>
   );
 }

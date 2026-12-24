@@ -66,7 +66,7 @@ export function PilihFoto() {
 
   return (
     <div className="space-y-2">
-      <label className="relative grid h-67.5 cursor-pointer place-items-center overflow-hidden rounded-xl bg-lembut px-6 text-center has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-aksi">
+      <label className="relative grid h-67.5 lg:h-85 cursor-pointer place-items-center overflow-hidden rounded-xl bg-lembut px-6 text-center has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-aksi">
         <input
           ref={input}
           type="file"

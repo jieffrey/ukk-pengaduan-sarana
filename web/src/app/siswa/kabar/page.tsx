@@ -20,7 +20,7 @@ async function Daftar() {
     <>
       {/* Ditaruh setelah datanya diambil, supaya kabar baru sempat tampil dengan tandanya. */}
       <TandaiDibaca />
-      <ul>
+      <ul className="md:rounded-xl md:border md:bg-permukaan md:px-5.5 md:py-2">
         {data.map((kabar) => (
           <BarisKabar key={kabar.id_histori} kabar={kabar} />
         ))}
@@ -34,8 +34,12 @@ export default function HalamanKabar() {
   return (
     <>
       <div>
-        <TautanKembali href="/siswa" teks="Beranda" />
-        <h1 className="text-2xl leading-tight font-semibold tracking-tight">Kabar</h1>
+        <div className="md:hidden">
+          <TautanKembali href="/siswa" teks="Beranda" />
+        </div>
+        <h1 className="text-2xl leading-tight font-semibold tracking-tight md:text-[28px]">
+          Kabar
+        </h1>
       </div>
       <Suspense fallback={<Memuat />}>
         <Daftar />
