@@ -8,7 +8,8 @@ import { hapusDukungan, hitungDukungan, simpanDukungan } from "./dukungan.reposi
  * Mengatur ikut atau tidaknya seorang siswa mendukung aspirasi siswa lain, dalam satu transaksi.
  * Hasil akhirnya sama walaupun dikirim dua kali.
  * Input: id_aspirasi, NIS, dan true untuk ikut atau false untuk batal.
- * Output: jumlah dukungan terbaru. Gagal: 404, atau 409 kalau milik sendiri atau sudah Selesai.
+ * Output: id_aspirasi, jumlah dukungan terbaru, dan sudah ikut atau belum.
+ * Gagal: 401 kalau akunnya sudah dihapus, 404, atau 409 kalau milik sendiri atau sudah Selesai.
  */
 export async function aturDukungan(idAspirasi: number, nis: string, ikut: boolean) {
   try {

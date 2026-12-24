@@ -85,7 +85,8 @@ async function tambahPetak(letak: Letak, petak: PetakBaru[]) {
 
 /**
  * Menambah satu ruangan di urutan terakhir sebuah sisi.
- * Input: letak dan data ruangan. Output: ruangan baru. Gagal: 400, atau 409 kalau namanya dobel.
+ * Input: letak dan data ruangan. Output: ruangan baru. Gagal: 400 kalau gedungnya tidak ada, atau
+ * 409 kalau namanya dobel atau bagian tengah gedung sudah terisi.
  */
 export async function tambahRuangan(letak: Letak, ruangan: PetakBaru) {
   const [baru] = await tambahPetak(letak, [ruangan]);
@@ -95,7 +96,8 @@ export async function tambahRuangan(letak: Letak, ruangan: PetakBaru) {
 /**
  * Menambah kelas bernomor sekaligus dalam satu transaksi, bernama "Ruang 28", "Ruang 29", dst.
  * Input: letak, nomor awal, dan nomor akhir. Output: daftar ruangan baru.
- * Gagal: 409 menyebut semua nomor yang sudah ada, dan tidak ada yang disimpan.
+ * Gagal: 400 kalau gedungnya tidak ada, atau 409 menyebut semua nomor yang sudah ada. Kalau gagal,
+ * tidak ada yang disimpan.
  */
 export async function tambahKelas(letak: Letak, dari: number, sampai: number) {
   const nomor = Array.from({ length: sampai - dari + 1 }, (_, indeks) => String(dari + indeks));

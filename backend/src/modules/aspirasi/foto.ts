@@ -37,7 +37,10 @@ export const batasiUkuranFoto = bodyLimit({
   },
 });
 
-/** Mengambil foto dari isian form. Output: file, atau null kalau tidak diisi. Gagal: 400. */
+/**
+ * Mengambil foto dari isian form.
+ * Input: nilai isian. Output: file, atau null kalau tidak diisi. Gagal: 400 kalau bukan file.
+ */
 export function bacaFoto(nilai: unknown): File | null {
   if (nilai === undefined || nilai === "") return null;
   if (!(nilai instanceof File)) throw inputSalah("Foto harus berupa file");

@@ -140,7 +140,10 @@ export async function cariAspirasi(filter: FilterAspirasi, halaman: number, perH
   return { baris, total: jumlah?.total ?? 0 };
 }
 
-/** Mengambil semua aspirasi yang cocok sekaligus, untuk diunduh atau dicetak. Input: filter. */
+/**
+ * Mengambil semua aspirasi yang cocok sekaligus, untuk diunduh atau dicetak.
+ * Input: filter. Output: daftar aspirasi dari yang terbaru.
+ */
 export async function ambilSemuaAspirasi(filter: FilterAspirasi) {
   return sql<Aspirasi[]>`${pilihAspirasi()} ${syaratFilter(filter)} ${terbaruDulu()}`;
 }

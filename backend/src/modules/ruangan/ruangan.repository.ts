@@ -138,7 +138,10 @@ export async function cariNamaDobel(
   return baris.map((ruangan) => ruangan.nama);
 }
 
-/** Menyimpan petak baru berurutan. Input: transaksi, letak, urutan pertama, dan daftar petak. */
+/**
+ * Menyimpan petak baru berurutan.
+ * Input: transaksi, letak, urutan pertama, dan daftar petak. Output: petak yang tersimpan.
+ */
 export async function simpanPetak(
   tx: TransactionSql,
   letak: Letak,
@@ -156,7 +159,10 @@ export async function simpanPetak(
   `;
 }
 
-/** Mengganti nama dan label. Input: transaksi, id, nama, dan label. Output: ruangan. */
+/**
+ * Mengganti nama dan label.
+ * Input: transaksi, id, nama, dan label. Output: ruangan, atau undefined kalau tidak ada.
+ */
 export async function perbaruiNama(
   tx: TransactionSql,
   idRuangan: number,

@@ -60,14 +60,14 @@ export async function cariSekitar(
   return { baris, total: jumlah?.total ?? 0 };
 }
 
-/** Mencatat dukungan. Kalau sudah ada, tidak terjadi apa-apa. */
+/** Mencatat dukungan, kalau memang belum ada. Input: transaksi, id_aspirasi, dan NIS. */
 export async function simpanDukungan(tx: TransactionSql, idAspirasi: number, nis: string) {
   await tx`
     INSERT INTO dukungan (id_aspirasi, nis) VALUES (${idAspirasi}, ${nis}) ON CONFLICT DO NOTHING
   `;
 }
 
-/** Menghapus dukungan. Kalau memang tidak ada, tidak terjadi apa-apa. */
+/** Menghapus dukungan, kalau memang ada. Input: transaksi, id_aspirasi, dan NIS. */
 export async function hapusDukungan(tx: TransactionSql, idAspirasi: number, nis: string) {
   await tx`DELETE FROM dukungan WHERE id_aspirasi = ${idAspirasi} AND nis = ${nis}`;
 }
