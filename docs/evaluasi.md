@@ -70,4 +70,4 @@ dilatih sebelum itu, jadi 13 foto latih dan validasinya mirip dengan foto uji.
    sebagai data uji baru. Kalau hasilnya jauh lebih rendah, sebagian foto lain ditambahkan
    ke data latih.
 2. **Panel laporan di ruangan (IoT, alat yang tersambung ke jaringan).** Alat kecil di
-   kelas untuk mengirim laporan tanpa membuka HP. Bagian ini belum dikerjakan.
+   kelas untuk mengirim laporan tanpa membuka HP. Bagian ini belum ada di aplikasi.

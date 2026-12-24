@@ -1,0 +1,69 @@
+APLIKASI PENGADUAN SARANA SEKOLAH
+UKK Rekayasa Perangkat Lunak, Paket 3
+
+ISI PAKET
+
+  1-kode-program       Backend, web, aplikasi HP, dan server tebakan kategori
+  2-database           database.sql, berisi tabel dan data demo
+  3-dokumentasi        Mulai dari README.md, lalu deskripsi.md
+  4-laporan-evaluasi   evaluasi.md
+
+YANG HARUS TERPASANG
+
+  Bun 1.3, Node.js 20.9 ke atas, dan PostgreSQL yang sedang berjalan.
+  Memasang dependency (langkah 2) butuh internet. Sesudah itu tidak.
+
+MENJALANKAN
+
+Semua perintah diketik di PowerShell atau Git Bash, dari folder pengaduan-sarana ini.
+
+1. Buat database dan isi datanya. Password yang diminta adalah password PostgreSQL.
+
+     psql -h localhost -U postgres -c "CREATE DATABASE pengaduan_sarana;"
+     psql -h localhost -U postgres -d pengaduan_sarana -f 2-database/database.sql
+
+   Kalau psql tidak dikenali, buat database pengaduan_sarana di pgAdmin, buka Query Tool,
+   lalu buka dan jalankan 2-database/database.sql.
+
+2. Pasang dependency.
+
+     cd 1-kode-program/backend
+     bun install
+     cd ../web
+     bun install
+     cd ../..
+
+3. Buat file .env dari contohnya.
+
+     cp 1-kode-program/backend/.env.example 1-kode-program/backend/.env
+     cp 1-kode-program/web/.env.example 1-kode-program/web/.env
+
+   Buka 1-kode-program/backend/.env. Ganti ganti_password dengan password PostgreSQL,
+   dan isi JWT_SECRET dengan teks acak minimal 32 karakter.
+
+4. Jalankan backend di terminal pertama.
+
+     cd 1-kode-program/backend
+     bun run start
+
+5. Jalankan web di terminal kedua.
+
+     cd 1-kode-program/web
+     bun run build
+     bun run start
+
+6. Buka http://localhost:3000 dan tekan Masuk.
+
+     Admin   admin        admin123
+     Siswa   0051234501   siswa123
+
+CATATAN
+
+- Data demonya bertanggal November dan Desember 2026. Di bulan lain, Dasbor menampilkan
+  angka 0 sampai ada laporan baru.
+- Kategori yang terisi sendiri dari foto butuh server tebakan. Tanpa server itu, siswa
+  memilih kategorinya sendiri.
+- Cara menjalankan server tebakan, aplikasi HP, dan test ada di 1-kode-program/README.md.
+  Kalau ada langkah yang gagal, lihat bagian "Kalau bermasalah" di file yang sama.
+- Folder docs/ yang disebut di dokumen adalah 3-dokumentasi/ di paket ini, dan
+  docs/database.sql adalah 2-database/database.sql.
