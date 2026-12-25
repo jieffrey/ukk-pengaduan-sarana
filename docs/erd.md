@@ -6,6 +6,7 @@ erDiagram
   kategori ||--o{ input_aspirasi : mengelompokkan
   gedung ||--o{ ruangan : berisi
   ruangan |o--o{ input_aspirasi : "tempat kerusakan"
+  ruangan ||--o| perangkat : "dipasangi panel"
   input_aspirasi ||--|| aspirasi : ditindaklanjuti
   admin |o--o{ aspirasi : menangani
   aspirasi ||--|{ histori_aspirasi : mencatat
@@ -25,6 +26,7 @@ erDiagram
     varchar(10) kelas
     varchar(255) password
     timestamptz kabar_dibaca_pada
+    varchar(29) uid_kartu UK "boleh kosong"
   }
   kategori {
     int id_kategori PK
@@ -76,6 +78,15 @@ erDiagram
     varchar(10) nis PK, FK
     timestamptz dibuat_pada
   }
+  perangkat {
+    int id_perangkat PK
+    int id_ruangan FK, UK
+    char(64) kunci_hash UK
+    timestamptz terakhir_aktif "boleh kosong"
+    varchar(29) kartu_asing "boleh kosong"
+    timestamptz kartu_asing_pada "boleh kosong"
+    timestamptz dibuat_pada
+  }
 ```
 
 `status_aspirasi` adalah ENUM berisi `Menunggu`, `Proses`, dan `Selesai`.
@@ -84,17 +95,18 @@ erDiagram
 
 ## Penjelasan tabel
 
-| Tabel              | Isi                                                                                                                |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `admin`            | Akun petugas sarana. Password berupa hash                                                                          |
-| `siswa`            | Akun siswa. NIS dipakai untuk login. `kabar_dibaca_pada` menandai kabar mana yang sudah dibaca                     |
-| `kategori`         | Jenis sarana, misalnya AC atau Lampu                                                                               |
-| `gedung`           | Gedung di sekolah                                                                                                  |
-| `ruangan`          | Satu petak di denah. `sisi` dan `urutan` menentukan letaknya. Petak tanpa nama adalah lorong                       |
-| `input_aspirasi`   | Isi laporan yang ditulis siswa. Tidak berubah setelah terkirim                                                     |
-| `aspirasi`         | Tindak lanjut laporan: status, umpan balik **terbaru**, dan penilaian siswa. Tepat satu baris untuk tiap laporan   |
-| `histori_aspirasi` | Jejak **setiap** perubahan status dan catatan. Isinya hanya ditambah, ini yang jadi progres perbaikan dan kabar    |
-| `dukungan`         | Siswa yang menekan "Saya juga". Primary key gabungan, jadi satu siswa hanya bisa mendukung satu aspirasi satu kali |
+| Tabel              | Isi                                                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `admin`            | Akun petugas sarana. Password berupa hash                                                                                                               |
+| `siswa`            | Akun siswa. NIS dipakai untuk login. `kabar_dibaca_pada` menandai kabar mana yang sudah dibaca. `uid_kartu` adalah nomor kartu untuk melapor dari panel |
+| `kategori`         | Jenis sarana, misalnya AC atau Lampu                                                                                                                    |
+| `gedung`           | Gedung di sekolah                                                                                                                                       |
+| `ruangan`          | Satu petak di denah. `sisi` dan `urutan` menentukan letaknya. Petak tanpa nama adalah lorong                                                            |
+| `input_aspirasi`   | Isi laporan yang ditulis siswa. Tidak berubah setelah terkirim                                                                                          |
+| `aspirasi`         | Tindak lanjut laporan: status, umpan balik **terbaru**, dan penilaian siswa. Tepat satu baris untuk tiap laporan                                        |
+| `histori_aspirasi` | Jejak **setiap** perubahan status dan catatan. Isinya hanya ditambah, ini yang jadi progres perbaikan dan kabar                                         |
+| `dukungan`         | Siswa yang menekan "Saya juga". Primary key gabungan, jadi satu siswa hanya bisa mendukung satu aspirasi satu kali                                      |
+| `perangkat`        | Panel lapor di ruangan. Yang disimpan hanya hash kuncinya. `kartu_asing` adalah kartu terakhir yang ditempelkan tapi belum terdaftar                    |
 
 Status terbaru disimpan di `aspirasi` walaupun bisa dihitung dari histori,
 supaya daftar aspirasi cukup membaca satu baris per laporan.
@@ -104,6 +116,10 @@ lama tidak berubah kalau nama ruangan diganti.
 
 Kabar tidak punya tabel sendiri. Isinya sama dengan `histori_aspirasi`, jadi
 cukup dibaca dari sana.
+
+Laporan dari panel juga tidak punya tabel sendiri. Isinya masuk ke `input_aspirasi`,
+`aspirasi`, dan `dukungan` seperti laporan dari aplikasi, jadi admin menanganinya
+dengan cara yang sama.
 
 Di database ada satu tabel lagi yang tidak digambar, yaitu `migrasi`. Isinya nama
 file di `backend/src/db/migrations/` yang sudah dijalankan dan waktunya, supaya file
@@ -136,6 +152,7 @@ sisi, dan urutannya di sisi itu, lalu bentuknya dihitung saat digambar.
 | Tidak ada tabel histori  | Tabel `histori_aspirasi`                              | Soal meminta histori dan progres perbaikan, sedangkan `aspirasi` hanya menyimpan kondisi terbaru                                                    |
 | `lokasi` diketik bebas   | Tabel `gedung` dan `ruangan`, `lokasi` ditulis server | Nama tempat yang diketik bebas bisa berbeda-beda untuk ruangan yang sama, jadi tidak bisa dihitung atau ditampilkan di denah                        |
 | Tidak ada dukungan       | Tabel `dukungan`                                      | Kerusakan yang sama tidak perlu dilaporkan berkali-kali, dan petugas tahu mana yang paling banyak dialami                                           |
+| Tidak ada panel          | Tabel `perangkat` dan kolom `siswa.uid_kartu`         | Siswa bisa melapor dari panel di ruangan tanpa membuka aplikasi                                                                                     |
 
 ## Index
 
@@ -149,6 +166,9 @@ sisi, dan urutannya di sisi itu, lalu bentuknya dihitung saat digambar.
 | `idx_histori_aspirasi` | Mengambil histori satu aspirasi secara berurutan       |
 | `idx_dukungan_siswa`   | Mencari aspirasi yang didukung satu siswa              |
 
+Kolom `kunci_hash` dan `uid_kartu` sering dicari, tapi tidak butuh index tambahan.
+PostgreSQL sudah membuatnya untuk kolom yang `UNIQUE`.
+
 Tidak semua query jadi lebih cepat dengan index. Hasil pengukurannya ada di
 [performa.md](performa.md).
 
@@ -157,14 +177,16 @@ Tidak semua query jadi lebih cepat dengan index. Hasil pengukurannya ada di
 Selain ENUM, primary key, dan foreign key, database menolak data yang melanggar
 aturan ini, walaupun kodenya salah:
 
-| Tabel      | Aturan                                                              |
-| ---------- | ------------------------------------------------------------------- |
-| `siswa`    | `nis` hanya berisi angka                                            |
-| `ruangan`  | `lantai` 1 sampai 10, dan `urutan` mulai dari 1                     |
-| `ruangan`  | `nama` dan `label` terisi dua-duanya, atau kosong dua-duanya        |
-| `ruangan`  | `nama` tidak dobel dalam satu gedung                                |
-| `ruangan`  | Tidak ada dua ruangan di gedung, lantai, sisi, dan urutan yang sama |
-| `aspirasi` | `dinilai_beres_pada` hanya bisa terisi kalau statusnya `Selesai`    |
+| Tabel       | Aturan                                                                                            |
+| ----------- | ------------------------------------------------------------------------------------------------- |
+| `siswa`     | `nis` hanya berisi angka                                                                          |
+| `siswa`     | `uid_kartu` berisi 4 sampai 10 pasang angka atau huruf A-F, contoh `01:02:03:04`, dan tidak dobel |
+| `ruangan`   | `lantai` 1 sampai 10, dan `urutan` mulai dari 1                                                   |
+| `ruangan`   | `nama` dan `label` terisi dua-duanya, atau kosong dua-duanya                                      |
+| `ruangan`   | `nama` tidak dobel dalam satu gedung                                                              |
+| `ruangan`   | Tidak ada dua ruangan di gedung, lantai, sisi, dan urutan yang sama                               |
+| `aspirasi`  | `dinilai_beres_pada` hanya bisa terisi kalau statusnya `Selesai`                                  |
+| `perangkat` | Satu ruangan paling banyak punya satu panel, dan `kunci_hash` tidak dobel                         |
 
 Aturan urutan ruangan diperiksa di akhir transaksi (`DEFERRABLE INITIALLY DEFERRED`),
 karena menggeser ruangan membuat dua ruangan sempat memakai urutan yang sama.
@@ -172,3 +194,6 @@ karena menggeser ruangan membuat dua ruangan sempat memakai urutan yang sama.
 Kalau satu baris `input_aspirasi` dihapus lewat SQL, tindak lanjut, histori, dan
 dukungannya ikut terhapus (`ON DELETE CASCADE`). Di aplikasi tidak ada tombol untuk
 menghapus laporan.
+
+Panel ikut terhapus kalau ruangannya dihapus, karena panel tanpa ruangan tidak bisa
+dipakai melapor.

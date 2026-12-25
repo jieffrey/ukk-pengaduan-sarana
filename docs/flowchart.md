@@ -83,6 +83,38 @@ flowchart TD
 Laporan yang sudah Selesai tidak pernah ikut diambil. Jadi barang yang rusak lagi
 dilaporkan seperti biasa, tanpa pengingat.
 
+## Lapor lewat panel
+
+```mermaid
+flowchart TD
+  A([Mulai]) --> B[/Siswa menempelkan kartu/]
+  B --> C[(Cari siswa dari nomor kartu)]
+  C --> D{Kartunya terdaftar?}
+  D -- Tidak --> E[(Simpan nomornya di kartu_asing)]
+  E --> F[/Lampu merah menyala sebentar/] --> Z([Selesai])
+  D -- Ya --> G[/Lampu hijau menyala, siswa menekan tombol barang/]
+  G --> H{Kategorinya masih ada?}
+  H -- Tidak --> N[/Lampu merah menyala sebentar/]
+  H -- Ya --> I[(Ambil laporan aktif barang itu di ruangan panel)]
+  I --> J{Siswa sudah melapor atau ikut?}
+  J -- Ya --> N
+  J -- Tidak --> K{Ada laporan aktif?}
+  K -- Tidak --> L[(Simpan laporan baru berstatus Menunggu)]
+  K -- Ya --> M[(Simpan dukungan di laporan yang Proses, atau yang paling lama)]
+  L --> O[/Lampu barang itu menyala/]
+  M --> O
+  N --> P{Tombol ditekan lagi dalam 15 detik?}
+  O --> P
+  P -- Ya --> H
+  P -- Tidak --> Q[/Lampu hijau mati/] --> Z
+```
+
+Backend memeriksa kunci alat di setiap permintaan, dan ruangannya diambil dari kunci
+itu. Kalau kuncinya salah, balasannya 401 dan tidak ada yang tersimpan.
+
+Panel juga mengambil status tiap 5 detik. Jadi lampunya ikut berubah saat admin
+memproses laporan, atau saat siswa lain melapor lewat aplikasi.
+
 ## Tebakan kategori
 
 ```mermaid

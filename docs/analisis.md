@@ -24,6 +24,10 @@ halaman depan (landing), dan tidak bisa membaca data sekolah.
 Web siswa punya fitur yang sama dengan aplikasi HP. Gunanya sebagai cadangan
 kalau aplikasi HP tidak bisa dipakai.
 
+Di ruangan bisa dipasang **panel**: alat kecil berisi pembaca kartu, empat tombol,
+dan lampu. Panel bukan role dan tidak punya akun. Panel dikenali dari kunci alatnya,
+dan hanya bisa melapor dan membaca status untuk ruangannya sendiri.
+
 ## Kebutuhan fungsional
 
 ### Pengunjung
@@ -53,23 +57,27 @@ kalau aplikasi HP tidak bisa dipakai.
 | S11  | Melihat pengenalan tiga langkah saat aplikasi HP pertama dibuka, dan membukanya dari Akun   |
 | S12  | Mendapat tebakan kategori dari foto, dan bisa menggantinya                                  |
 | S13  | Diingatkan di form lapor kalau kerusakan yang sama sudah dilaporkan                         |
+| S14  | Melapor dari panel di ruangan: menempelkan kartu, lalu menekan tombol barang yang rusak     |
+| S15  | Melihat dari lampu panel apakah barang di ruangan itu sudah dilaporkan atau sedang diproses |
 
 ### Admin
 
-| Kode | Kebutuhan                                                                             |
-| ---- | ------------------------------------------------------------------------------------- |
-| A1   | Login memakai username dan logout                                                     |
-| A2   | Melihat semua aspirasi, disaring per tanggal, bulan, siswa, kategori, ruangan, status |
-| A3   | Mengubah status penyelesaian                                                          |
-| A4   | Mengisi umpan balik                                                                   |
-| A5   | Menambah catatan progres tanpa mengubah status                                        |
-| A6   | Melihat histori tiap aspirasi                                                         |
-| A7   | Mengelola data kategori dan siswa                                                     |
-| A8   | Melihat dashboard: jumlah, tren per bulan, kategori, dan ruangan yang sering rusak    |
-| A9   | Melihat denah sekolah dan menangani laporan langsung dari denah                       |
-| A10  | Mengelola gedung dan ruangan, termasuk letaknya di denah                              |
-| A11  | Mencetak laporan bulanan dan mengunduh daftar aspirasi sebagai CSV                    |
-| A12  | Mengetahui kalau barang yang sama di ruangan yang sama sudah beberapa kali dilaporkan |
+| Kode | Kebutuhan                                                                                |
+| ---- | ---------------------------------------------------------------------------------------- |
+| A1   | Login memakai username dan logout                                                        |
+| A2   | Melihat semua aspirasi, disaring per tanggal, bulan, siswa, kategori, ruangan, status    |
+| A3   | Mengubah status penyelesaian                                                             |
+| A4   | Mengisi umpan balik                                                                      |
+| A5   | Menambah catatan progres tanpa mengubah status                                           |
+| A6   | Melihat histori tiap aspirasi                                                            |
+| A7   | Mengelola data kategori dan siswa                                                        |
+| A8   | Melihat dashboard: jumlah, tren per bulan, kategori, dan ruangan yang sering rusak       |
+| A9   | Melihat denah sekolah dan menangani laporan langsung dari denah                          |
+| A10  | Mengelola gedung dan ruangan, termasuk letaknya di denah                                 |
+| A11  | Mencetak laporan bulanan dan mengunduh daftar aspirasi sebagai CSV                       |
+| A12  | Mengetahui kalau barang yang sama di ruangan yang sama sudah beberapa kali dilaporkan    |
+| A13  | Mengelola panel: memasang di ruangan, mengganti kunci, dan melihat tersambung atau tidak |
+| A14  | Mendaftarkan kartu siswa, dan menyalin nomor kartu yang belum terdaftar dari panel       |
 
 ## Kebutuhan nonfungsional
 
@@ -89,6 +97,9 @@ kalau aplikasi HP tidak bisa dipakai.
 - Laporan tetap bisa dikirim saat server ML mati, dan tidak pernah menunggu
   tebakan.
 - Pengingat laporan yang sama tidak pernah menahan pengiriman laporan.
+- Aplikasi tetap jalan tanpa satu pun panel.
+- Kunci alat disimpan sebagai hash, dan hanya dikirim sekali saat dibuat atau diganti.
+- Balasan untuk panel tidak memuat data siswa selain nama pemilik kartunya.
 
 ## Aturan bisnis
 
@@ -198,27 +209,52 @@ Di database nilainya `Proses`, di tampilan tertulis **Diproses**.
     karena isinya bisa barang apa saja. Laporan lama tanpa ruangan juga tidak
     dihitung berulang.
 
+### Panel di ruangan
+
+38. Satu ruangan paling banyak punya satu panel. Lorong tidak bisa dipasangi panel.
+39. Kunci alat dibuat server dan hanya tampil sekali. Kalau diganti, kunci yang
+    lama langsung ditolak.
+40. Ruangan di laporan selalu ruangan tempat panelnya didaftarkan, bukan yang
+    disebut alatnya.
+41. Siswa dikenali dari nomor kartunya (UID). Satu kartu hanya untuk satu siswa.
+    Siswa tanpa kartu tetap melapor lewat aplikasi.
+42. Kartu yang belum terdaftar ditolak. Nomornya dicatat di panel itu, supaya admin
+    bisa menyalinnya ke data siswa.
+43. Tombolnya hanya AC, Lampu, Proyektor, dan Meja/Kursi, sama dengan yang bisa
+    ditebak dari foto. Kalau admin menghapus kategorinya atau mengganti namanya,
+    lampunya mati dan laporannya ditolak.
+44. Kalau belum ada laporan aktif untuk barang itu, tombolnya membuat laporan baru
+    dengan keterangan "Dilaporkan lewat panel di ruangan." Kalau sudah ada, siswa
+    ikut di laporan itu dengan aturan "Saya juga".
+45. Kalau ada beberapa laporan aktif untuk barang yang sama, yang dipakai satu:
+    yang Proses dulu, lalu yang paling lama. Laporan itu juga yang menentukan
+    lampunya.
+46. Siswa yang sudah melapor atau ikut di salah satu laporan aktif barang itu
+    ditolak. Jadi permintaan yang terkirim dua kali tidak membuat laporan dobel.
+47. Panel disebut tersambung kalau menghubungi backend dalam 30 detik terakhir.
+
 ## Metode pengembangan
 
 Memakai **Waterfall**. Kebutuhannya sudah ditentukan di awal, dan pengerjanya
 satu orang, jadi tahap yang berurutan cukup.
 
-| Tahap        | Kegiatan                                            | Hasil                                                   |
-| ------------ | --------------------------------------------------- | ------------------------------------------------------- |
-| Analisis     | Menentukan role, kebutuhan, dan aturan bisnis       | `docs/analisis.md`                                      |
-| Desain       | Merancang database, alur program, API, dan tampilan | `docs/erd.md`, `flowchart.md`, `api.md`, `wireframe.md` |
-| Implementasi | Membuat database, backend, web, HP, lalu model ML   | Kode di `backend/`, `web/`, `mobile/`, dan `ml/`        |
-| Pengujian    | Test otomatis backend dan uji alur tiap aplikasi    | `docs/pengujian.md`, `docs/performa.md`                 |
-| Pemeliharaan | Memperbaiki bug yang ditemukan saat pengujian       | Commit perbaikan, `docs/debugging.md`                   |
+| Tahap        | Kegiatan                                                 | Hasil                                                    |
+| ------------ | -------------------------------------------------------- | -------------------------------------------------------- |
+| Analisis     | Menentukan role, kebutuhan, dan aturan bisnis            | `docs/analisis.md`                                       |
+| Desain       | Merancang database, alur program, API, dan tampilan      | `docs/erd.md`, `flowchart.md`, `api.md`, `wireframe.md`  |
+| Implementasi | Membuat database, backend, web, HP, model ML, lalu panel | Kode di `backend/`, `web/`, `mobile/`, `ml/`, dan `iot/` |
+| Pengujian    | Test otomatis backend dan uji alur tiap aplikasi         | `docs/pengujian.md`, `docs/performa.md`                  |
+| Pemeliharaan | Memperbaiki bug yang ditemukan saat pengujian            | Commit perbaikan, `docs/debugging.md`                    |
 
-Tahapan ini dijalankan lima kali, dan tiap putaran dimulai lagi dari analisis:
+Tahapan ini dijalankan enam kali, dan tiap putaran dimulai lagi dari analisis:
 
 1. Versi 1.0 dengan semua fitur yang diminta soal.
 2. Denah, "Saya juga", penilaian, kabar, dan aplikasi HP.
 3. Halaman depan web dan pengenalan di aplikasi HP.
 4. Tebakan kategori dari foto.
 5. Pengingat laporan yang sama, kerusakan yang berulang, dan latihan ulang model.
+6. Panel lapor di ruangan.
 
-Sesudah putaran kelima tidak ada fitur baru. Aplikasinya dicoba di HP sungguhan, kecepatan
-query diukur, semua test dijalankan ulang, lalu dokumentasinya dilengkapi. Hasil akhirnya
-ada di [evaluasi.md](evaluasi.md).
+Sesudah putaran kelima, aplikasinya dicoba di HP sungguhan, kecepatan query diukur, dan
+dokumentasinya dilengkapi. Di putaran keenam alatnya belum ada, jadi panelnya diuji dengan
+program tiruan di laptop. Hasil akhirnya ada di [evaluasi.md](evaluasi.md).
