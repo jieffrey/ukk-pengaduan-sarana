@@ -5,7 +5,7 @@
 | [deskripsi.md](deskripsi.md) | Kegunaan program, permintaan soal dan letaknya, bagian program, tools |
 | [analisis.md](analisis.md)   | Kebutuhan tiap role, aturan bisnis, metode pengembangan               |
 | [erd.md](erd.md)             | ERD, penjelasan tabel, perbedaan dari gambar soal                     |
-| [flowchart.md](flowchart.md) | Alur login, lapor, pengingat, tebakan, umpan balik, penilaian         |
+| [flowchart.md](flowchart.md) | Alur login, lapor, pengingat, tebakan, umpan balik, penilaian, panel  |
 | [fungsi.md](fungsi.md)       | Input, proses, dan output tiap fungsi                                 |
 | [api.md](api.md)             | Endpoint, role, contoh request dan response                           |
 | [wireframe.md](wireframe.md) | Aturan tampilan dan susunan tiap halaman                              |
@@ -17,6 +17,9 @@
 | [evaluasi.md](evaluasi.md)   | Laporan evaluasi: hasil, kelemahan, kesulitan, dan rencana            |
 | [database.sql](database.sql) | Skema dan data demo                                                   |
 
+Cara memasang panel di ruangan dan menjalankan panel tiruan ada di
+[iot/README.md](../iot/README.md).
+
 ## Memakai Postman collection
 
 1. Jalankan backend dan isi data demo (`bun run seed`).
@@ -25,8 +28,12 @@
 3. Jalankan request dari atas ke bawah. Cookie login dan id yang dibutuhkan
    request berikutnya disimpan otomatis.
 
-Folder "Siswa mengirim aspirasi" menambah satu aspirasi ke database setiap kali
-dijalankan. Kategori, siswa, dan ruangan yang dibuat dihapus lagi.
+Folder "Siswa mengirim aspirasi" dan "Panel di ruangan" masing-masing menambah satu
+aspirasi ke database setiap kali dijalankan. Kategori, siswa, ruangan, dan panel yang
+dibuat dihapus lagi.
+
+Folder "Panel di ruangan" memakai kartu demo milik Adi dan Bunga. Kunci alatnya disimpan
+di variabel saat panelnya dibuat, jadi tidak ada di file ini.
 
 ## Memulihkan database.sql
 

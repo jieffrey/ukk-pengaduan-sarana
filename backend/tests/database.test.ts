@@ -194,6 +194,21 @@ describe("seed", () => {
     expect(hasil).toEqual({ dukungan: 18, dari_pemilik: 0, belum_dinilai: 1 });
   });
 
+  test("kartu demo sama dengan kartu di simulasi, dan tidak menimpa kartu dari admin", async () => {
+    await isiDataDemo(sql);
+    const kartu = () =>
+      sql`SELECT nama, uid_kartu FROM siswa WHERE uid_kartu IS NOT NULL ORDER BY nis`;
+    expect([...(await kartu())]).toEqual([
+      { nama: "Adi Pratama", uid_kartu: "01:02:03:04" },
+      { nama: "Bunga Lestari", uid_kartu: "11:22:33:44" },
+    ]);
+
+    // Admin menghapus kartu Adi, lalu seed dijalankan lagi.
+    await sql`UPDATE siswa SET uid_kartu = NULL WHERE nama = 'Adi Pratama'`;
+    await isiDataDemo(sql);
+    expect([...(await kartu())]).toEqual([{ nama: "Bunga Lestari", uid_kartu: "11:22:33:44" }]);
+  });
+
   test("password disimpan sebagai hash", async () => {
     await isiDataDemo(sql);
     const [admin] = await sql<{ password: string }[]>`SELECT password FROM admin`;
@@ -208,6 +223,7 @@ describe("seed di database berisi demo versi lama", () => {
     await isiDataDemo(sql);
     // Mengembalikan keadaan sebelum ada ruangan: lokasi masih teks bebas.
     await sql`TRUNCATE dukungan`;
+    await sql`UPDATE siswa SET uid_kartu = NULL`;
     await sql`UPDATE aspirasi SET dinilai_beres_pada = NULL`;
     for (const [lama, nama] of Object.entries(LOKASI_LAMA)) {
       await sql`
@@ -234,8 +250,10 @@ describe("seed di database berisi demo versi lama", () => {
     expect(tanpaRuangan.map((baris) => baris.lokasi)).toEqual(["Koridor lantai 1"]);
   });
 
-  test("dukungan dan penilaian demo ikut terisi, sekali saja", async () => {
+  test("kartu, dukungan, dan penilaian demo ikut terisi, sekali saja", async () => {
     await isiDataDemo(sql);
+    const [siswa] = await sql`SELECT count(uid_kartu)::int AS punya_kartu FROM siswa`;
+    expect(siswa?.punya_kartu).toBe(2);
     const jumlah = async () => (await sql`SELECT count(*)::int AS n FROM dukungan`)[0]?.n;
     expect(await jumlah()).toBe(18);
     // Siswa membatalkan dukungannya, lalu seed dijalankan lagi.

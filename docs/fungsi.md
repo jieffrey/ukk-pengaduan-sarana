@@ -5,9 +5,9 @@ yang dihasilkan disebut output.
 
 Isi dokumen ini:
 
-1. [Sepuluh fungsi inti](#sepuluh-fungsi-inti), dijelaskan langkah demi langkah
+1. [Sebelas fungsi inti](#sebelas-fungsi-inti), dijelaskan langkah demi langkah
 2. [Semua fungsi backend](#semua-fungsi-backend), dalam tabel
-3. [Fungsi penting di web, HP, dan ML](#fungsi-penting-di-web-hp-dan-ml)
+3. [Fungsi penting di web, HP, ML, dan panel tiruan](#fungsi-penting-di-web-hp-ml-dan-panel-tiruan)
 
 Pembagian `routes`, `service`, dan `repository` dijelaskan di
 [deskripsi.md](deskripsi.md#bagian-program). Contoh permintaan dan jawabannya ada di
@@ -18,14 +18,14 @@ Kalau gagal, backend membalas satu kode dan satu pesan:
 | Kode | Artinya                                                           |
 | ---- | ----------------------------------------------------------------- |
 | 400  | Isiannya salah                                                    |
-| 401  | Belum login, sesinya habis, atau password salah                   |
+| 401  | Belum login, sesinya habis, password salah, atau kunci alat salah |
 | 403  | Sudah login, tapi bukan role yang boleh                           |
 | 404  | Datanya tidak ada                                                 |
 | 409  | Isiannya benar, tapi bertabrakan dengan keadaan data sekarang     |
 | 413  | Fotonya terlalu besar                                             |
 | 500  | Kesalahan di server. Rinciannya hanya ditulis di terminal backend |
 
-## Sepuluh fungsi inti
+## Sebelas fungsi inti
 
 Semua letak file di bagian ini dihitung dari `backend/src/`.
 
@@ -247,6 +247,30 @@ Selesai atau sudah dinilai beres.
 
 Ini satu-satunya jalan status bergerak mundur.
 
+### 11. Laporan dari panel: `laporDariPanel`
+
+- **Letak:** `modules/panel/panel.service.ts`. Dipanggil `POST /panel/laporan`
+- **Input:** panel yang dikenali dari kuncinya, nomor kartu, dan kategori barangnya
+
+Proses:
+
+1. Tunggu laporan panel sebelumnya selesai. Laporan dikerjakan satu per satu, supaya
+   permintaan yang terkirim dua kali karena WiFi putus tidak diperiksa bersamaan.
+2. Cari pemilik kartunya. Kalau belum terdaftar, simpan nomornya di panel itu supaya
+   bisa disalin admin.
+3. Pastikan kategorinya masih ada, karena admin bisa menghapus atau mengganti namanya.
+4. Ambil laporan aktif untuk barang itu di ruangan panel. Yang Proses paling depan,
+   lalu yang paling lama.
+5. Tolak kalau siswa itu sudah melapor atau ikut di salah satunya.
+6. Kalau belum ada laporan, buat yang baru lewat `kirimAspirasi`. Kalau sudah ada,
+   ikut di laporan yang paling depan lewat `aturDukungan`. Jadi aturannya sama dengan
+   laporan dari aplikasi.
+
+**Output:** `dilaporkan` atau `ikut`, dan jumlah siswanya termasuk pelapor.
+
+**Kalau gagal:** 404 kalau kartunya belum terdaftar. 400 kalau kategorinya sudah tidak
+ada. 409 kalau siswa itu sudah melapor atau ikut.
+
 ## Semua fungsi backend
 
 Tabel ini memuat semua fungsi yang diekspor di `backend/src`, artinya yang bisa dipakai
@@ -258,38 +282,43 @@ daftar itu digabung di `app.ts`.
 
 ### `lib`: pembantu yang dipakai banyak modul
 
-| Fungsi          | Input                               | Output                                      | Gunanya                                           |
-| --------------- | ----------------------------------- | ------------------------------------------- | ------------------------------------------------- |
-| `susunCsv`      | Judul kolom, isi baris              | Teks CSV                                    | Membuat file yang bisa dibuka di Excel            |
-| `errorDatabase` | Error, kode PostgreSQL              | `true` kalau cocok                          | Mengenali data dobel atau data yang masih dipakai |
-| `buatToken`     | Role dan id, masa berlaku           | Token                                       | Tanda pengenal setelah login                      |
-| `bacaToken`     | Token                               | Role dan id, atau `null`                    | Memeriksa tanda tangan dan masa berlaku token     |
-| `inputSalah`    | Pesan                               | Error 400                                   | Menolak isian yang salah                          |
-| `bentrok`       | Pesan                               | Error 409                                   | Menolak yang bertabrakan dengan data sekarang     |
-| `bacaJson`      | Permintaan                          | Object, gagal 400                           | Membaca isi permintaan JSON                       |
-| `bacaForm`      | Permintaan                          | Isi form, gagal 400                         | Membaca form yang bisa membawa foto               |
-| `teksOpsional`  | Nilai, nama isian, panjang maksimal | Teks tanpa spasi di ujung, gagal 400        | Memeriksa teks yang boleh kosong                  |
-| `teksWajib`     | Nilai, nama isian, panjang maksimal | Teks tanpa spasi di ujung, gagal 400        | Memeriksa teks yang harus diisi                   |
-| `passwordWajib` | Nilai, panjang minimal              | Password, gagal 400                         | Memeriksa password tanpa mengubah isinya          |
-| `idDariPath`    | Permintaan, nama data               | Id, gagal 404                               | Membaca id dari alamat, misalnya `/kategori/3`    |
-| `angkaWajib`    | Nilai, nama isian, nilai maksimal   | Bilangan bulat mulai 1, gagal 400           | Memeriksa isian angka                             |
-| `bacaHalaman`   | Permintaan                          | Nomor halaman, baris per halaman, gagal 400 | Membagi daftar jadi beberapa halaman              |
-| `tanggalWib`    | Waktu                               | `YYYY-MM-DD`                                | Tanggal menurut WIB                               |
-| `waktuWib`      | Waktu                               | `YYYY-MM-DD HH:MM`                          | Tanggal dan jam WIB untuk file CSV                |
-| `rentangHari`   | `YYYY-MM-DD`                        | Waktu mulai dan akhir, atau `null`          | Filter per tanggal                                |
-| `rentangBulan`  | `YYYY-MM`                           | Waktu mulai dan akhir, atau `null`          | Filter per bulan                                  |
-| `bulanTerakhir` | Waktu sekarang, jumlah bulan        | Daftar `YYYY-MM`                            | Bulan-bulan di grafik dashboard                   |
-| `rentangMinggu` | Waktu sekarang                      | Waktu mulai dan akhir, mulai Senin          | Angka "selesai minggu ini"                        |
+| Fungsi          | Input                               | Output                                              | Gunanya                                           |
+| --------------- | ----------------------------------- | --------------------------------------------------- | ------------------------------------------------- |
+| `susunCsv`      | Judul kolom, isi baris              | Teks CSV                                            | Membuat file yang bisa dibuka di Excel            |
+| `errorDatabase` | Error, kode PostgreSQL              | `true` kalau cocok                                  | Mengenali data dobel atau data yang masih dipakai |
+| `buatToken`     | Role dan id, masa berlaku           | Token                                               | Tanda pengenal setelah login                      |
+| `bacaToken`     | Token                               | Role dan id, atau `null`                            | Memeriksa tanda tangan dan masa berlaku token     |
+| `inputSalah`    | Pesan                               | Error 400                                           | Menolak isian yang salah                          |
+| `bentrok`       | Pesan                               | Error 409                                           | Menolak yang bertabrakan dengan data sekarang     |
+| `bacaJson`      | Permintaan                          | Object, gagal 400                                   | Membaca isi permintaan JSON                       |
+| `bacaForm`      | Permintaan                          | Isi form, gagal 400                                 | Membaca form yang bisa membawa foto               |
+| `teksOpsional`  | Nilai, nama isian, panjang maksimal | Teks tanpa spasi di ujung, gagal 400                | Memeriksa teks yang boleh kosong                  |
+| `teksWajib`     | Nilai, nama isian, panjang maksimal | Teks tanpa spasi di ujung, gagal 400                | Memeriksa teks yang harus diisi                   |
+| `passwordWajib` | Nilai, panjang minimal              | Password, gagal 400                                 | Memeriksa password tanpa mengubah isinya          |
+| `idDariPath`    | Permintaan, nama data               | Id, gagal 404                                       | Membaca id dari alamat, misalnya `/kategori/3`    |
+| `angkaWajib`    | Nilai, nama isian, nilai maksimal   | Bilangan bulat mulai 1, gagal 400                   | Memeriksa isian angka                             |
+| `kartuOpsional` | Nilai                               | Nomor seperti `01:02:03:04`, atau `null`, gagal 400 | Merapikan nomor kartu yang boleh kosong           |
+| `kartuWajib`    | Nilai                               | Nomor seperti `01:02:03:04`, gagal 400              | Merapikan nomor kartu yang harus diisi            |
+| `buatKunci`     | Tidak ada                           | 64 karakter acak                                    | Membuat kunci alat                                |
+| `hitungHash`    | Kunci alat                          | Hash SHA-256                                        | Kunci disimpan dan dicari lewat hash-nya          |
+| `bacaHalaman`   | Permintaan                          | Nomor halaman, baris per halaman, gagal 400         | Membagi daftar jadi beberapa halaman              |
+| `tanggalWib`    | Waktu                               | `YYYY-MM-DD`                                        | Tanggal menurut WIB                               |
+| `waktuWib`      | Waktu                               | `YYYY-MM-DD HH:MM`                                  | Tanggal dan jam WIB untuk file CSV                |
+| `rentangHari`   | `YYYY-MM-DD`                        | Waktu mulai dan akhir, atau `null`                  | Filter per tanggal                                |
+| `rentangBulan`  | `YYYY-MM`                           | Waktu mulai dan akhir, atau `null`                  | Filter per bulan                                  |
+| `bulanTerakhir` | Waktu sekarang, jumlah bulan        | Daftar `YYYY-MM`                                    | Bulan-bulan di grafik dashboard                   |
+| `rentangMinggu` | Waktu sekarang                      | Waktu mulai dan akhir, mulai Senin                  | Angka "selesai minggu ini"                        |
 
 ### `middleware` dan `db`
 
-| Fungsi            | Input                             | Output                             | Gunanya                                                  |
-| ----------------- | --------------------------------- | ---------------------------------- | -------------------------------------------------------- |
-| `wajibLogin`      | Role yang boleh                   | Middleware, gagal 401 atau 403     | [Fungsi inti nomor 2](#2-memeriksa-hak-akses-wajiblogin) |
-| `lokasiRuangan`   | Tidak ada                         | Potongan SQL                       | Menulis lokasi seperti "Ruang 4, Gedung 1 lantai 1"      |
-| `jalankanMigrasi` | Koneksi database                  | Nama file yang baru dijalankan     | Membuat dan mengubah tabel lewat file migrasi            |
-| `waktuDemo`       | Bulan, posisi hari, jam, sekarang | Waktu                              | Tanggal data demo, tidak pernah di masa depan            |
-| `isiDataDemo`     | Koneksi database                  | Jumlah yang ditambah dan ditautkan | Mengisi akun, kategori, ruangan, dan laporan demo        |
+| Fungsi            | Input                             | Output                             | Gunanya                                                                 |
+| ----------------- | --------------------------------- | ---------------------------------- | ----------------------------------------------------------------------- |
+| `wajibLogin`      | Role yang boleh                   | Middleware, gagal 401 atau 403     | [Fungsi inti nomor 2](#2-memeriksa-hak-akses-wajiblogin)                |
+| `wajibAlat`       | Tidak ada                         | Middleware, gagal 401              | Hanya meloloskan panel yang kuncinya benar, dan mencatat waktu aktifnya |
+| `lokasiRuangan`   | Tidak ada                         | Potongan SQL                       | Menulis lokasi seperti "Ruang 4, Gedung 1 lantai 1"                     |
+| `jalankanMigrasi` | Koneksi database                  | Nama file yang baru dijalankan     | Membuat dan mengubah tabel lewat file migrasi                           |
+| `waktuDemo`       | Bulan, posisi hari, jam, sekarang | Waktu                              | Tanggal data demo, tidak pernah di masa depan                           |
+| `isiDataDemo`     | Koneksi database                  | Jumlah yang ditambah dan ditautkan | Mengisi akun, kartu, kategori, ruangan, dan laporan demo                |
 
 ### Modul `auth`
 
@@ -365,22 +394,22 @@ daftar itu digabung di `app.ts`.
 
 ### Modul `kategori` dan `siswa`
 
-| Fungsi               | Input                            | Output                            | Gunanya                                            |
-| -------------------- | -------------------------------- | --------------------------------- | -------------------------------------------------- |
-| `tambahKategori`     | Nama                             | Kategori baru, gagal 409          | Menambah kategori yang namanya belum ada           |
-| `ubahKategori`       | Id, nama                         | Kategori, gagal 404 atau 409      | Mengganti nama kategori                            |
-| `hapusKategori`      | Id                               | Tidak ada, gagal 404 atau 409     | Menghapus kategori yang belum dipakai              |
-| `ambilSemuaKategori` | Tidak ada                        | Daftar kategori                   | Pilihan di form dan filter                         |
-| `simpanKategori`     | Nama                             | Kategori baru                     | Query untuk `tambahKategori`                       |
-| `perbaruiKategori`   | Id, nama                         | Kategori, atau kosong             | Query untuk `ubahKategori`                         |
-| `hapusBarisKategori` | Id                               | `true` kalau ada yang terhapus    | Query untuk `hapusKategori`                        |
-| `tambahSiswa`        | Data siswa, password             | Siswa tanpa password, gagal 409   | Menambah siswa dan mengacak password-nya           |
-| `ubahSiswa`          | Data siswa, password atau `null` | Siswa tanpa password, gagal 404   | Mengubah data siswa. `null` berarti password tetap |
-| `hapusSiswa`         | NIS                              | Tidak ada, gagal 404 atau 409     | Menghapus siswa yang belum pernah melapor          |
-| `ambilSemuaSiswa`    | Kata pencarian                   | Daftar siswa tanpa password       | Halaman Siswa dan filter siswa                     |
-| `simpanSiswa`        | Data siswa, hash password        | Siswa tanpa password              | Query untuk `tambahSiswa`                          |
-| `perbaruiSiswa`      | Data siswa, hash atau `null`     | Siswa tanpa password, atau kosong | Query untuk `ubahSiswa`                            |
-| `hapusBarisSiswa`    | NIS                              | `true` kalau ada yang terhapus    | Query untuk `hapusSiswa`                           |
+| Fungsi               | Input                            | Output                                   | Gunanya                                            |
+| -------------------- | -------------------------------- | ---------------------------------------- | -------------------------------------------------- |
+| `tambahKategori`     | Nama                             | Kategori baru, gagal 409                 | Menambah kategori yang namanya belum ada           |
+| `ubahKategori`       | Id, nama                         | Kategori, gagal 404 atau 409             | Mengganti nama kategori                            |
+| `hapusKategori`      | Id                               | Tidak ada, gagal 404 atau 409            | Menghapus kategori yang belum dipakai              |
+| `ambilSemuaKategori` | Tidak ada                        | Daftar kategori                          | Pilihan di form dan filter                         |
+| `simpanKategori`     | Nama                             | Kategori baru                            | Query untuk `tambahKategori`                       |
+| `perbaruiKategori`   | Id, nama                         | Kategori, atau kosong                    | Query untuk `ubahKategori`                         |
+| `hapusBarisKategori` | Id                               | `true` kalau ada yang terhapus           | Query untuk `hapusKategori`                        |
+| `tambahSiswa`        | Data siswa, password             | Siswa tanpa password, gagal 409          | Menambah siswa dan mengacak password-nya           |
+| `ubahSiswa`          | Data siswa, password atau `null` | Siswa tanpa password, gagal 404 atau 409 | Mengubah data siswa. `null` berarti password tetap |
+| `hapusSiswa`         | NIS                              | Tidak ada, gagal 404 atau 409            | Menghapus siswa yang belum pernah melapor          |
+| `ambilSemuaSiswa`    | Kata pencarian                   | Daftar siswa tanpa password              | Halaman Siswa dan filter siswa                     |
+| `simpanSiswa`        | Data siswa, hash password        | Siswa tanpa password                     | Query untuk `tambahSiswa`                          |
+| `perbaruiSiswa`      | Data siswa, hash atau `null`     | Siswa tanpa password, atau kosong        | Query untuk `ubahSiswa`                            |
+| `hapusBarisSiswa`    | NIS                              | `true` kalau ada yang terhapus           | Query untuk `hapusSiswa`                           |
 
 ### Modul `ruangan`
 
@@ -412,6 +441,27 @@ daftar itu digabung di `app.ts`.
 | `cariTerpakai`      | `tx`, daftar id                                 | Nama ruangan yang pernah dilaporkan     | Mencegah ruangan yang punya laporan terhapus    |
 | `hapusPetak`        | `tx`, daftar id                                 | Tidak ada                               | Query untuk menghapus ruangan                   |
 
+### Modul `perangkat` dan `panel`
+
+Modul `perangkat` dipakai admin untuk mengelola panel. Modul `panel` dipanggil alatnya.
+
+| Fungsi                | Input                        | Output                                            | Gunanya                                                       |
+| --------------------- | ---------------------------- | ------------------------------------------------- | ------------------------------------------------------------- |
+| `tambahPerangkat`     | Id ruangan                   | Id panel dan kuncinya, gagal 400 atau 409         | Mendaftarkan panel di satu ruangan                            |
+| `gantiKunci`          | Id panel                     | Id panel dan kunci baru, gagal 404                | Membuat kunci lama langsung ditolak                           |
+| `hapusPerangkat`      | Id panel                     | Tidak ada, gagal 404                              | Menghapus panel. Laporannya tetap ada                         |
+| `ambilSemuaPerangkat` | Tidak ada                    | Daftar panel, tanpa hash kuncinya                 | Halaman Panel                                                 |
+| `simpanPerangkat`     | Id ruangan, hash kunci       | Id panel, atau kosong                             | Query untuk `tambahPerangkat`                                 |
+| `perbaruiKunci`       | Id panel, hash kunci         | `true` kalau panelnya ada                         | Query untuk `gantiKunci`                                      |
+| `hapusBarisPerangkat` | Id panel                     | `true` kalau ada yang terhapus                    | Query untuk `hapusPerangkat`                                  |
+| `catatAktif`          | Hash kunci                   | Panel dan ruangannya, atau kosong                 | Dipakai `wajibAlat`                                           |
+| `simpanKartuAsing`    | Id panel, nomor kartu        | Tidak ada                                         | Mencatat kartu terakhir yang belum terdaftar                  |
+| `statusPanel`         | Panel                        | Nama ruangan dan status tiap barang               | Bahan lampu di panel                                          |
+| `kenaliKartu`         | Panel, nomor kartu           | NIS dan nama, gagal 404                           | Mencari pemilik kartu                                         |
+| `laporDariPanel`      | Panel, nomor kartu, kategori | Hasil dan jumlah siswa, gagal 400, 404, atau 409  | [Fungsi inti nomor 11](#11-laporan-dari-panel-lapordaripanel) |
+| `ambilLaporanAktif`   | Id ruangan                   | Laporan yang belum Selesai, beserta NIS yang ikut | Dipakai `statusPanel` dan `laporDariPanel`                    |
+| `cariPemilikKartu`    | Nomor kartu                  | NIS dan nama, atau kosong                         | Dipakai `kenaliKartu`                                         |
+
 ### Modul `dashboard` dan `health`
 
 "Rentang" adalah waktu mulai dan waktu akhir.
@@ -430,7 +480,7 @@ daftar itu digabung di `app.ts`.
 | `ambilRuanganTersering` | Rentang, jumlah baris        | Ruangan dan jumlah laporannya         | Ruangan yang paling sering dilaporkan |
 | `pingDatabase`          | Tidak ada                    | Tidak ada, gagal kalau database mati  | Dipakai `GET /health`                 |
 
-## Fungsi penting di web, HP, dan ML
+## Fungsi penting di web, HP, ML, dan panel tiruan
 
 Komponen yang hanya mengatur tampilan tidak ditulis di sini.
 
@@ -438,22 +488,24 @@ Komponen yang hanya mengatur tampilan tidak ditulis di sini.
 
 Letak file dihitung dari `web/src/`.
 
-| Fungsi              | Letak                                 | Input                          | Output                                      | Gunanya                                                          |
-| ------------------- | ------------------------------------- | ------------------------------ | ------------------------------------------- | ---------------------------------------------------------------- |
-| `ambil`             | `lib/api-server.ts`                   | Alamat API                     | Isi jawaban                                 | Mengambil data di server web, sebelum halaman dikirim ke browser |
-| `wajibRole`         | `lib/api-server.ts`                   | Role                           | Akun yang login                             | Mengalihkan yang belum login atau salah role                     |
-| `kirim`             | `lib/api-browser.ts`                  | Method, alamat API, isi        | Isi `data`, atau error `GagalApi`           | Mengirim perubahan dari browser                                  |
-| `pesanError`        | `lib/api-browser.ts`                  | Error                          | Pesan                                       | Tulisan error di form                                            |
-| `kirimLaporan`      | `features/aspirasi/form-lapor.tsx`    | Form yang dikirim              | Pindah ke halaman progres                   | Tombol Kirim. Kalau gagal, isiannya tetap ada                    |
-| `useTebakan`        | `features/aspirasi/use-tebakan.ts`    | Foto                           | Kategori tebakan, masih menunggu atau tidak | Meminta tebakan tiap kali foto berganti                          |
-| `ambilLaporanAktif` | `features/aspirasi/laporan-aktif.ts`  | Id ruangan                     | Laporan sendiri dan milik siswa lain        | Bahan pengingat laporan yang sama                                |
-| `useDukungan`       | `features/dukungan/use-dukungan.ts`   | Laporan siswa lain             | Jumlah, sudah ikut, fungsi tekan            | Tombol "Saya juga"                                               |
-| `susunLangkah`      | `features/aspirasi/langkah.ts`        | Laporan dan historinya         | Daftar langkah                              | Garis waktu di halaman progres                                   |
-| `bacaFilter`        | `features/aspirasi/filter.ts`         | Alamat halaman                 | Filter yang terisi                          | Filter tetap ada saat halaman dimuat ulang                       |
-| `susunQuery`        | `features/aspirasi/filter.ts`         | Filter, nomor halaman          | Teks alamat                                 | Tautan halaman berikutnya dan unduhan                            |
-| `PantauPerubahan`   | `features/admin/pantau-perubahan.tsx` | Tidak ada                      | Tidak ada tampilan                          | Memeriksa laporan baru tiap 10 detik                             |
-| `gambarDenah`       | `features/denah/denah.ts`             | Ruangan, lantai, ukuran gambar | Bidang dan letak label                      | Menghitung bentuk gedung dari urutan ruangan                     |
-| `pilihDenah`        | `features/denah/pilihan.ts`           | Semua gedung, alamat halaman   | Gedung, lantai, dan ruangan terpilih        | Menentukan denah yang tampil                                     |
+| Fungsi              | Letak                                   | Input                            | Output                                      | Gunanya                                                                |
+| ------------------- | --------------------------------------- | -------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------- |
+| `ambil`             | `lib/api-server.ts`                     | Alamat API                       | Isi jawaban                                 | Mengambil data di server web, sebelum halaman dikirim ke browser       |
+| `wajibRole`         | `lib/api-server.ts`                     | Role                             | Akun yang login                             | Mengalihkan yang belum login atau salah role                           |
+| `kirim`             | `lib/api-browser.ts`                    | Method, alamat API, isi          | Isi `data`, atau error `GagalApi`           | Mengirim perubahan dari browser                                        |
+| `pesanError`        | `lib/api-browser.ts`                    | Error                            | Pesan                                       | Tulisan error di form                                                  |
+| `kirimLaporan`      | `features/aspirasi/form-lapor.tsx`      | Form yang dikirim                | Pindah ke halaman progres                   | Tombol Kirim. Kalau gagal, isiannya tetap ada                          |
+| `useTebakan`        | `features/aspirasi/use-tebakan.ts`      | Foto                             | Kategori tebakan, masih menunggu atau tidak | Meminta tebakan tiap kali foto berganti                                |
+| `ambilLaporanAktif` | `features/aspirasi/laporan-aktif.ts`    | Id ruangan                       | Laporan sendiri dan milik siswa lain        | Bahan pengingat laporan yang sama                                      |
+| `useDukungan`       | `features/dukungan/use-dukungan.ts`     | Laporan siswa lain               | Jumlah, sudah ikut, fungsi tekan            | Tombol "Saya juga"                                                     |
+| `susunLangkah`      | `features/aspirasi/langkah.ts`          | Laporan dan historinya           | Daftar langkah                              | Garis waktu di halaman progres                                         |
+| `bacaFilter`        | `features/aspirasi/filter.ts`           | Alamat halaman                   | Filter yang terisi                          | Filter tetap ada saat halaman dimuat ulang                             |
+| `susunQuery`        | `features/aspirasi/filter.ts`           | Filter, nomor halaman            | Teks alamat                                 | Tautan halaman berikutnya dan unduhan                                  |
+| `PantauPerubahan`   | `features/admin/pantau-perubahan.tsx`   | Alamat API                       | Tidak ada tampilan                          | Memuat ulang halaman kalau jawabannya berubah, diperiksa tiap 10 detik |
+| `FormPerangkat`     | `features/perangkat/form-perangkat.tsx` | Panel atau `null`, daftar gedung | Kunci baru, tampil sekali                   | Dialog tambah panel dan ganti kunci                                    |
+| `TeksSalin`         | `components/teks-salin.tsx`             | Teks                             | Teks dan tombol salin                       | Menyalin kunci dan nomor kartu, juga kalau web dibuka lewat alamat IP  |
+| `gambarDenah`       | `features/denah/denah.ts`               | Ruangan, lantai, ukuran gambar   | Bidang dan letak label                      | Menghitung bentuk gedung dari urutan ruangan                           |
+| `pilihDenah`        | `features/denah/pilihan.ts`             | Semua gedung, alamat halaman     | Gedung, lantai, dan ruangan terpilih        | Menentukan denah yang tampil                                           |
 
 ### Aplikasi HP
 
@@ -487,3 +539,20 @@ Letak file dihitung dari `ml/`. Cara melatih dan hasilnya ada di
 | `pilih_batas_ragu` | `latih.py`           | Keyakinan dan jawaban benar | Batas keyakinan                      | Tebakan yang ditampilkan paling sedikit 95% benar di data validasi |
 | `hitung`           | `evaluasi.py`        | Jawaban dan tebakan         | Akurasi, precision, recall, F1       | Menilai model                                                      |
 | `periksa_syarat`   | `bandingkan.py`      | Hasil model lama dan baru   | Empat syarat, terpenuhi atau tidak   | Memutuskan model baru dipakai atau tidak                           |
+
+### Panel tiruan
+
+Semuanya ada di `iot/panel-tiruan.ts`. Cara menjalankannya ada di
+[iot/README.md](../iot/README.md#menjalankan-panel-tiruan).
+
+| Fungsi           | Input           | Output                        | Gunanya                                                         |
+| ---------------- | --------------- | ----------------------------- | --------------------------------------------------------------- |
+| `bacaEnv`        | Nama variabel   | Isinya, atau program berhenti | Membaca alamat backend dan kunci alat                           |
+| `minta`          | Alamat API, isi | Data, atau pesan gagal        | Semua permintaan ke backend, dengan kunci alat dan batas waktu  |
+| `ambilStatus`    | Tidak ada       | Tidak ada                     | Mengambil status untuk lampu, dan menulis tersambung atau tidak |
+| `pantauStatus`   | Tidak ada       | Tidak pernah selesai          | Memanggil `ambilStatus` tiap 5 detik                            |
+| `tempelKartu`    | Nomor kartu     | Tidak ada                     | Mencari pemilik kartu, lalu memberi waktu untuk menekan tombol  |
+| `tekanTombol`    | Tombol          | Tidak ada                     | Mengirim laporan untuk barang itu                               |
+| `mulaiSesi`      | Nomor kartu     | Tidak ada                     | Menyalakan lampu hijau selama 15 detik                          |
+| `tolak`          | Alasannya       | Tidak ada                     | Menyalakan lampu merah selama 1 detik                           |
+| `tampilkanLampu` | Tidak ada       | Tidak ada                     | Menulis keadaan semua lampu kalau ada yang berubah              |

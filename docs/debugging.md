@@ -40,8 +40,10 @@ Detail tiap perbaikan bisa dilihat dengan `git show <commit>`.
 | 31  | Foto yang sama ada di data latih dan data uji           | ML      | Membandingkan sidik gambar | `2e610e4`            |
 | 32  | Geser tabel laporan lewat keyboard bergantung browser   | Web     | Pemeriksaan aksesibilitas  | `0f415bd`            |
 | 33  | Nama petak ruangan berbeda dari tulisan di layar        | Web     | Pemeriksaan aksesibilitas  | `49297fb`            |
+| 34  | Fokus keyboard hilang setelah dialog ditutup            | Web     | Pemeriksaan keyboard       | `b83e314`            |
+| 35  | Nama ruangan kosong di pesan panel tiruan               | Panel   | Tes alur penuh             | `f1113ce`            |
 
-Bug nomor 1, 3, 5, 11 sampai 15, 18 sampai 22, dan 26 sampai 29 diperbaiki sebelum
+Bug nomor 1, 3, 5, 11 sampai 15, 18 sampai 22, 26 sampai 29, dan 35 diperbaiki sebelum
 kodenya di-commit, jadi commit yang ditulis sudah berisi versi yang benar.
 
 ## 1. `bun test` tidak selesai
@@ -348,3 +350,22 @@ kodenya di-commit, jadi commit yang ditulis sudah berisi versi yang benar.
   memilih petak itu.
 - **Sebab:** `aria-label` hanya berisi nama lengkap, tanpa label singkat yang tampil.
 - **Solusi:** namanya diawali label yang terlihat, menjadi "Perpus, Perpustakaan".
+
+## 34. Fokus keyboard hilang setelah dialog ditutup
+
+- **Gejala:** setelah dialog tambah, ubah, atau hapus ditutup, fokusnya hilang ke awal
+  halaman. Pengguna keyboard harus menekan Tab lagi dari menu paling atas. Ini terjadi
+  juga di halaman Kategori, Ruangan, dan Siswa.
+- **Sebab:** komponen dialognya hanya mengembalikan fokus ke tombol yang dipasang sebagai
+  `DialogTrigger`. Dialog di sini dibuka lewat state, jadi tombol itu tidak dikenal.
+- **Solusi:** saat dibuka, dialognya mencatat elemen yang sedang fokus. Saat ditutup,
+  fokusnya dikembalikan ke elemen itu.
+
+## 35. Nama ruangan kosong di pesan panel tiruan
+
+- **Gejala:** panel dinyalakan saat backend mati, lalu tombolnya ditekan begitu backend
+  hidup lagi. Laporannya terkirim, tapi pesannya "Proyektor di dilaporkan." tanpa nama
+  ruangan.
+- **Sebab:** nama ruangan datang bersama status, yang diambil tiap 5 detik. Tombolnya
+  ditekan sebelum status pertama datang.
+- **Solusi:** setelah laporannya terkirim, statusnya diambil dulu, baru pesannya ditulis.

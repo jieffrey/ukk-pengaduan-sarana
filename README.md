@@ -4,24 +4,24 @@ Aplikasi untuk melaporkan kerusakan atau masalah sarana sekolah dan memantau
 penanganannya. Dibuat untuk Uji Kompetensi Keahlian (UKK) Rekayasa Perangkat
 Lunak, Paket 3.
 
-| Pengguna | Aplikasi                                                          |
-| -------- | ----------------------------------------------------------------- |
-| Admin    | Web: dasbor, denah sekolah, laporan, ruangan, kategori, dan siswa |
-| Siswa    | Aplikasi HP. Web dengan fitur yang sama ada sebagai cadangan      |
+| Pengguna | Aplikasi                                                                 |
+| -------- | ------------------------------------------------------------------------ |
+| Admin    | Web: dasbor, denah sekolah, laporan, ruangan, kategori, siswa, dan panel |
+| Siswa    | Aplikasi HP. Web dengan fitur yang sama ada sebagai cadangan             |
 
 Dokumen analisis dan desain ada di folder `docs/`.
 
 ## Struktur
 
-| Folder     | Isi                                                        |
-| ---------- | ---------------------------------------------------------- |
-| `backend/` | REST API: Bun, Hono, TypeScript, raw SQL lewat postgres-js |
-| `web/`     | Aplikasi web: Next.js, TypeScript, Tailwind CSS            |
-| `mobile/`  | Aplikasi HP siswa: Expo, TypeScript, NativeWind            |
-| `ml/`      | Server yang menebak kategori dari foto: Python, FastAPI    |
-| `iot/`     | Simulasi panel lapor di ruangan: ESP32, tombol, dan RFID   |
-| `docs/`    | Dokumentasi project                                        |
-| `scripts/` | Script bantu untuk pengembangan                            |
+| Folder     | Isi                                                                  |
+| ---------- | -------------------------------------------------------------------- |
+| `backend/` | REST API: Bun, Hono, TypeScript, raw SQL lewat postgres-js           |
+| `web/`     | Aplikasi web: Next.js, TypeScript, Tailwind CSS                      |
+| `mobile/`  | Aplikasi HP siswa: Expo, TypeScript, NativeWind                      |
+| `ml/`      | Server yang menebak kategori dari foto: Python, FastAPI              |
+| `iot/`     | Panel lapor di ruangan: panel tiruan di terminal, dan simulasi ESP32 |
+| `docs/`    | Dokumentasi project                                                  |
+| `scripts/` | Script bantu untuk pengembangan                                      |
 
 ## Menjalankan dari nol
 
@@ -124,6 +124,9 @@ cd ml
 
 Server ini boleh tidak dijalankan. Tanpa server ini, siswa memilih kategorinya
 sendiri. Cara melatih modelnya ada di [ml/README.md](ml/README.md).
+
+Panel lapor di ruangan juga boleh tidak ada. Cara mencobanya tanpa alat ada di
+[iot/README.md](iot/README.md).
 
 Buka <http://localhost:3000>. Yang tampil adalah halaman depan untuk pengunjung.
 Tekan **Masuk**, lalu pakai akun demo admin. Kalau berhasil, Dasbor menampilkan
@@ -257,6 +260,9 @@ yang sama di `biome.json`. Jalankan dari folder `backend/`, `web/`, atau `mobile
 | `bun run lint`      | Cek lint, format, dan urutan import              |
 | `bun run format`    | Rapikan format dan perbaiki yang aman diperbaiki |
 | `bun run typecheck` | Cek tipe TypeScript                              |
+
+`iot/panel-tiruan.ts` diperiksa dari folder `backend/` dengan
+`bunx biome check ../iot/panel-tiruan.ts`.
 
 ## Paket untuk penguji
 

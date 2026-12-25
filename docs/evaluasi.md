@@ -1,6 +1,7 @@
 # Laporan Evaluasi
 
-Ditulis 24 Desember 2026, setelah semua test dijalankan ulang.
+Diperbarui 25 Desember 2026, setelah panel lapor ditambahkan dan semua test dijalankan
+ulang.
 
 ## Dibanding permintaan soal
 
@@ -16,16 +17,19 @@ Semua permintaan soal sudah berjalan di web. Letak halamannya ada di
 | Database sesuai gambar di soal                        | Diikuti, dengan [beberapa perbedaan yang ada alasannya](erd.md#perbedaan-dari-gambar-soal) |
 
 Yang ditambahkan di luar soal: denah sekolah, "Saya juga", penilaian siswa, kabar,
-aplikasi HP, tebakan kategori dari foto, dan keterangan laporan yang berulang.
+aplikasi HP, tebakan kategori dari foto, keterangan laporan yang berulang, dan panel
+lapor di ruangan. Alat untuk panelnya belum ada, jadi untuk sementara ditiru program di
+laptop.
 
 ## Hasil pengujian
 
 | Yang diuji                | Hasil                                                                            |
 | ------------------------- | -------------------------------------------------------------------------------- |
-| Test otomatis backend     | 182 dari 182 lolos                                                               |
-| Semua endpoint di Postman | 74 permintaan, 100 dari 100 pemeriksaan lolos                                    |
+| Test otomatis backend     | 221 dari 221 lolos                                                               |
+| Semua endpoint di Postman | 91 permintaan, 125 dari 125 pemeriksaan lolos                                    |
 | Test server ML            | 17 dari 17 lolos                                                                 |
-| Aksesibilitas (axe)       | 17 halaman web dan 9 layar aplikasi HP, tidak ada pelanggaran setelah diperbaiki |
+| Aksesibilitas (axe)       | 18 halaman web dan 9 layar aplikasi HP, tidak ada pelanggaran setelah diperbaiki |
+| Panel lapor               | 31 kasus dengan panel tiruan, semuanya lolos. Belum dengan alat sungguhan        |
 | Build tanpa internet      | Web dan aplikasi HP berhasil                                                     |
 | HP sungguhan              | 12 hal dicoba, semuanya berhasil                                                 |
 | Kecepatan query           | Paling lama 9,58 ms pada 5.000 laporan                                           |
@@ -35,7 +39,7 @@ Aksesibilitas artinya bisa dipakai lewat keyboard dan pembaca layar. Rinciannya 
 [pengujian.md](pengujian.md), [performa.md](performa.md), dan
 [ml/README.md](../ml/README.md#hasil).
 
-Selama pengerjaan tercatat 33 bug di [debugging.md](debugging.md), dan semuanya sudah
+Selama pengerjaan tercatat 35 bug di [debugging.md](debugging.md), dan semuanya sudah
 diperbaiki. Bug 31 hanya diperbaiki di data latih yang baru. Model yang dipakai sekarang
 dilatih sebelum itu, jadi 13 foto latih dan validasinya mirip dengan foto uji.
 
@@ -47,11 +51,18 @@ dilatih sebelum itu, jadi 13 foto latih dan validasinya mirip dengan foto uji.
   tetap ditebak. Siswa harus membetulkannya sendiri.
 - **Aplikasi HP hanya untuk siswa**, dan dibuka lewat Expo Go. Belum ada file APK yang
   bisa dipasang langsung.
+- **Panel baru diuji dengan panel tiruan.** Alat ESP32-nya belum ada, jadi pembaca kartu,
+  tombol, lampu, dan WiFi-nya belum pernah dicoba.
+- **Panel tidak bisa memastikan siapa yang menempelkan kartu.** Yang dibaca hanya nomor
+  kartunya, dan nomor itu bisa disalin ke kartu lain.
+- **Kunci alat dikirim lewat HTTP tanpa enkripsi.** Orang di jaringan yang sama bisa
+  membacanya, lalu mengirim laporan seolah-olah dari ruangan itu. Kuncinya bisa langsung
+  diganti di web.
 - **Kabar harus dibuka dulu.** Belum ada notifikasi di HP saat status berubah.
 - **Akun siswa ditambahkan satu per satu**, dan siswa tidak bisa mengganti password
   sendiri.
-- **Baru dicoba di satu laptop.** Banyak pengguna bersamaan dan browser selain Microsoft
-  Edge belum diuji. Daftar lengkapnya ada di
+- **Baru dicoba di satu laptop.** Banyak pengguna bersamaan, dan browser selain Microsoft
+  Edge dan Chromium, belum diuji. Daftar lengkapnya ada di
   [Yang belum diuji](pengujian.md#yang-belum-diuji).
 
 ## Kesulitan dan cara mengatasinya
@@ -69,6 +80,7 @@ dilatih sebelum itu, jadi 13 foto latih dan validasinya mirip dengan foto uji.
 1. **Menguji model dengan foto sekolah.** Foto diambil sendiri di kelas, lalu dipakai
    sebagai data uji baru. Kalau hasilnya jauh lebih rendah, sebagian foto lain ditambahkan
    ke data latih.
-2. **Panel lapor di ruangan (IoT, alat yang tersambung ke jaringan).** Alat kecil di kelas
-   untuk mengirim laporan tanpa membuka HP. Baru ada [simulasinya](../iot/README.md), dan
-   belum tersambung ke backend.
+2. **Membuat alat untuk panel lapor.** Backend, halaman admin, dan panel tiruannya sudah
+   jadi. Berikutnya program untuk ESP32, lalu dicoba dengan kartu dan WiFi sungguhan. Yang
+   masih kurang ditulis di
+   [iot/README.md](../iot/README.md#yang-masih-kurang-untuk-alat-sungguhan).

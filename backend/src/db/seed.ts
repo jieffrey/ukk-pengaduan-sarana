@@ -14,6 +14,12 @@ const SISWA_DEMO = [
   { nis: "0051234505", nama: "Eka Saputra", kelas: "X RPL 1", password: "siswa123" },
 ];
 
+// Kartu per NIS, sama dengan kartu di simulasi Wokwi.
+const KARTU_DEMO = {
+  "0051234501": "01:02:03:04",
+  "0051234502": "11:22:33:44",
+};
+
 const KATEGORI_DEMO = ["AC", "Lampu", "Proyektor", "Meja/Kursi", "Lainnya"];
 
 type Status = "Menunggu" | "Proses" | "Selesai";
@@ -251,6 +257,16 @@ async function isiAkunDanKategori(db: Sql): Promise<void> {
   }
 }
 
+// Hanya jalan kalau belum ada kartu sama sekali, supaya kartu yang diatur admin tidak berubah.
+async function isiKartu(db: Sql): Promise<void> {
+  const [ada] = await db`SELECT 1 FROM siswa WHERE uid_kartu IS NOT NULL LIMIT 1`;
+  if (ada) return;
+
+  for (const [nis, uid] of Object.entries(KARTU_DEMO)) {
+    await db`UPDATE siswa SET uid_kartu = ${uid} WHERE nis = ${nis}`;
+  }
+}
+
 // Meratakan data ruangan-demo.ts menjadi satu baris per petak.
 function susunPetak(semuaLantai: (typeof GEDUNG_DEMO)[number]["lantai"]) {
   return Object.entries(semuaLantai).flatMap(([lantai, semuaSisi]) =>
@@ -379,12 +395,13 @@ async function isiDukunganDanPenilaian(db: Sql): Promise<void> {
 }
 
 /**
- * Mengisi akun, kategori, ruangan, dan aspirasi demo. Aman dijalankan berulang: data yang sudah ada
- * tidak ditimpa dan tidak dihapus. Aspirasi demo versi lama ditautkan ke ruangannya.
+ * Mengisi akun, kartu, kategori, ruangan, dan aspirasi demo. Aman dijalankan berulang: data yang
+ * sudah ada tidak ditimpa dan tidak dihapus. Aspirasi demo versi lama ditautkan ke ruangannya.
  * Input: koneksi database. Output: jumlah aspirasi yang ditambahkan dan yang ditautkan.
  */
 export async function isiDataDemo(db: Sql): Promise<{ ditambah: number; ditautkan: number }> {
   await isiAkunDanKategori(db);
+  await isiKartu(db);
   await isiRuangan(db);
   const ditautkan = await tautkanLokasiLama(db);
 
