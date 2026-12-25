@@ -80,7 +80,7 @@ dilatih sebelum itu, jadi 13 foto latih dan validasinya mirip dengan foto uji.
 1. **Menguji model dengan foto sekolah.** Foto diambil sendiri di kelas, lalu dipakai
    sebagai data uji baru. Kalau hasilnya jauh lebih rendah, sebagian foto lain ditambahkan
    ke data latih.
-2. **Membuat alat untuk panel lapor.** Backend, halaman admin, dan panel tiruannya sudah
-   jadi. Berikutnya program untuk ESP32, lalu dicoba dengan kartu dan WiFi sungguhan. Yang
-   masih kurang ditulis di
-   [iot/README.md](../iot/README.md#yang-masih-kurang-untuk-alat-sungguhan).
+2. **Merakit alat untuk panel lapor.** Backend, halaman admin, panel tiruan, dan program
+   ESP32-nya sudah jadi. Berikutnya dirakit sesuai
+   [panduannya](../iot/README.md#merakit-alat), lalu dicoba dengan kartu dan WiFi
+   sungguhan.
