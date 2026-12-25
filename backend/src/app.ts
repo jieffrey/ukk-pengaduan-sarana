@@ -9,7 +9,9 @@ import { healthRoutes } from "./modules/health/health.routes";
 import { historiRoutes } from "./modules/histori/histori.routes";
 import { kabarRoutes } from "./modules/kabar/kabar.routes";
 import { kategoriRoutes } from "./modules/kategori/kategori.routes";
+import { panelRoutes } from "./modules/panel/panel.routes";
 import { penilaianRoutes } from "./modules/penilaian/penilaian.routes";
+import { perangkatRoutes } from "./modules/perangkat/perangkat.routes";
 import { ruanganRoutes } from "./modules/ruangan/ruangan.routes";
 import { siswaRoutes } from "./modules/siswa/siswa.routes";
 import { tebakanRoutes } from "./modules/tebakan/tebakan.routes";
@@ -42,6 +44,8 @@ app.route("/aspirasi", historiRoutes);
 app.route("/kabar", kabarRoutes);
 app.route("/dashboard", dashboardRoutes);
 app.route("/tebakan", tebakanRoutes);
+app.route("/perangkat", perangkatRoutes);
+app.route("/panel", panelRoutes);
 
 app.notFound((c) => c.json({ message: "Endpoint tidak ditemukan" }, 404));
 

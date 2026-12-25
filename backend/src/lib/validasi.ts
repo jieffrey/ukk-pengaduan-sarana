@@ -67,6 +67,33 @@ export function teksWajib(nilai: unknown, label: string, maks: number): string {
   return teks;
 }
 
+// Empat sampai sepuluh pasang heksadesimal. Di antaranya boleh ada satu spasi, titik dua, atau strip.
+const POLA_KARTU = /^[0-9A-F]{2}([ :-]?[0-9A-F]{2}){3,9}$/;
+
+/**
+ * Memeriksa nomor kartu (UID) yang boleh kosong, sekaligus merapikannya.
+ * Contoh `0a 1b 2c 3d` dan `0A1B2C3D` sama-sama menjadi `0A:1B:2C:3D`.
+ * Input: nilai mentah. Output: nomor yang rapi, atau null kalau tidak diisi. Gagal: 400.
+ */
+export function kartuOpsional(nilai: unknown): string | null {
+  const teks = teksOpsional(nilai, "Kartu", 40).toUpperCase();
+  if (teks === "") return null;
+  if (!POLA_KARTU.test(teks)) {
+    throw inputSalah("Kartu harus 4 sampai 10 pasang angka atau huruf A-F, contoh 01:02:03:04");
+  }
+  return (teks.match(/[0-9A-F]{2}/g) ?? []).join(":");
+}
+
+/**
+ * Memeriksa nomor kartu yang wajib diisi, dengan aturan yang sama seperti kartuOpsional.
+ * Input: nilai mentah. Output: nomor yang rapi. Gagal: 400.
+ */
+export function kartuWajib(nilai: unknown): string {
+  const uid = kartuOpsional(nilai);
+  if (uid === null) throw inputSalah("Kartu wajib diisi");
+  return uid;
+}
+
 /**
  * Memeriksa password tanpa mengubah isinya, karena spasi di password bisa disengaja.
  * Input: nilai mentah dan panjang minimal. Output: password. Gagal: 400.

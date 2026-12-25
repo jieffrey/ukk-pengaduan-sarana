@@ -1,6 +1,13 @@
 import { type Context, Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
-import { bacaJson, inputSalah, passwordWajib, teksOpsional, teksWajib } from "../../lib/validasi";
+import {
+  bacaJson,
+  inputSalah,
+  kartuOpsional,
+  passwordWajib,
+  teksOpsional,
+  teksWajib,
+} from "../../lib/validasi";
 import { type EnvSesi, wajibLogin } from "../../middleware/wajib-login";
 import { ambilSemuaSiswa } from "./siswa.repository";
 import { hapusSiswa, tambahSiswa, ubahSiswa } from "./siswa.service";
@@ -32,6 +39,7 @@ siswaRoutes.post("/", async (c) => {
     nis,
     nama: teksWajib(body.nama, "Nama", 100),
     kelas: teksWajib(body.kelas, "Kelas", 10),
+    uid_kartu: kartuOpsional(body.uid_kartu),
   };
   const password = passwordWajib(body.password, PASSWORD_MINIMAL);
   return c.json({ data: await tambahSiswa(siswa, password) }, 201);
@@ -43,6 +51,7 @@ siswaRoutes.put("/:nis", async (c) => {
     nis: nisDariPath(c),
     nama: teksWajib(body.nama, "Nama", 100),
     kelas: teksWajib(body.kelas, "Kelas", 10),
+    uid_kartu: kartuOpsional(body.uid_kartu),
   };
   // Password kosong berarti tidak diganti.
   const password = body.password ? passwordWajib(body.password, PASSWORD_MINIMAL) : null;

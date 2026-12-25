@@ -4,12 +4,16 @@ import { sql } from "../src/db/client";
 import { jalankanMigrasi } from "../src/db/migrate";
 import { LOKASI_LAMA } from "../src/db/ruangan-demo";
 import { isiDataDemo, waktuDemo } from "../src/db/seed";
-import { kosongkanDatabase } from "./bantu";
+import { isiRuanganTes, kosongkanDatabase } from "./bantu";
 
 describe("migrasi", () => {
   test("mencatat file yang sudah jalan dan tidak menjalankannya lagi", async () => {
     const tercatat = await sql`SELECT nama_file FROM migrasi ORDER BY nama_file`;
-    expect(tercatat.map((baris) => baris.nama_file)).toEqual(["001_init.sql", "002_ruangan.sql"]);
+    expect(tercatat.map((baris) => baris.nama_file)).toEqual([
+      "001_init.sql",
+      "002_ruangan.sql",
+      "003_panel.sql",
+    ]);
     expect(await jalankanMigrasi(sql)).toEqual([]);
   });
 
@@ -24,6 +28,46 @@ describe("migrasi", () => {
       INSERT INTO siswa (nis, nama, kelas, password) VALUES ('12a', 'Tes', 'X', 'x')
     `.catch((e: PostgresError) => e);
     expect(error).toMatchObject({ code: "23514", constraint_name: "siswa_nis_check" });
+  });
+
+  test("kartu siswa harus rapi, tidak dobel, dan boleh kosong", async () => {
+    await kosongkanDatabase();
+    await sql`
+      INSERT INTO siswa (nis, nama, kelas, password, uid_kartu)
+      VALUES ('1', 'A', 'X', 'x', '01:02:03:04'), ('2', 'B', 'X', 'x', NULL), ('3', 'C', 'X', 'x', NULL)
+    `;
+    const ubah = (uid: string) =>
+      sql`UPDATE siswa SET uid_kartu = ${uid} WHERE nis = '2'`.catch((e: PostgresError) => e);
+
+    for (const uid of ["", "01020304", "0a:1b:2c:3d", "01:02:03", "01:02:03:04:", "01:02:03:0G"]) {
+      expect(await ubah(uid)).toMatchObject({
+        code: "23514",
+        constraint_name: "siswa_uid_kartu_check",
+      });
+    }
+    expect(await ubah("01:02:03:04")).toMatchObject({
+      code: "23505",
+      constraint_name: "siswa_uid_kartu_key",
+    });
+    // Kartu berisi 4, 7, atau 10 byte.
+    for (const uid of ["0A:1B:2C:3D", "04:A2:2B:11:22:33:44", "01:02:03:04:05:06:07:08:09:0A"]) {
+      expect(await ubah(uid)).toMatchObject({ count: 1 });
+    }
+  });
+
+  test("satu ruangan satu panel, dan panelnya ikut terhapus bersama ruangannya", async () => {
+    await kosongkanDatabase();
+    await isiRuanganTes();
+    const pasang = (hash: string) =>
+      sql`INSERT INTO perangkat (id_ruangan, kunci_hash) VALUES (1, ${hash.repeat(64)})`;
+
+    await pasang("a");
+    expect(await pasang("b").catch((e: PostgresError) => e)).toMatchObject({
+      code: "23505",
+      constraint_name: "perangkat_id_ruangan_key",
+    });
+    await sql`DELETE FROM ruangan WHERE id_ruangan = 1`;
+    expect(await sql`SELECT * FROM perangkat`).toHaveLength(0);
   });
 
   test("hanya aspirasi Selesai yang bisa dinilai beres", async () => {
