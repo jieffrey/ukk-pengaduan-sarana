@@ -77,7 +77,22 @@ export type Gedung<R extends Ruangan = Ruangan> = {
   ruangan: R[];
 };
 
-export type Siswa = { nis: string; nama: string; kelas: string };
+/** `uid_kartu` kosong berarti siswanya belum punya kartu untuk panel. */
+export type Siswa = { nis: string; nama: string; kelas: string; uid_kartu: string | null };
+
+/** Panel lapor di sebuah ruangan. */
+export type Perangkat = {
+  id_perangkat: number;
+  id_ruangan: number;
+  nama_ruangan: string;
+  lokasi: string;
+  /** Aktif dalam 30 detik terakhir, dihitung backend. */
+  tersambung: boolean;
+  terakhir_aktif: string | null;
+  /** Kartu terakhir yang ditempelkan tapi belum terdaftar, beserta waktunya. */
+  kartu_asing: string | null;
+  kartu_asing_pada: string | null;
+};
 
 type JumlahKategori = { id_kategori: number; ket_kategori: string; jumlah: number };
 

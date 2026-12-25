@@ -89,6 +89,17 @@ export function FormSiswa({ siswa, tutup, selesai }: Props) {
               required={!siswa}
             />
           </Isian>
+          <Isian
+            label="Kartu (opsional)"
+            petunjuk="Nomornya muncul di menu Panel setelah kartunya ditempelkan. Contoh: 01:02:03:04"
+          >
+            <Input
+              name="uid_kartu"
+              defaultValue={siswa?.uid_kartu ?? ""}
+              maxLength={29}
+              autoComplete="off"
+            />
+          </Isian>
           <PesanGagal pesan={gagal} />
           <div className="flex flex-wrap justify-end gap-3">
             <Button variant="outline" onClick={tutup}>

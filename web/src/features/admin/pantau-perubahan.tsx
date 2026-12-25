@@ -5,22 +5,22 @@ import { useEffect } from "react";
 
 const JEDA = 10_000;
 
-async function ambilPenanda(): Promise<string | null> {
+async function ambilBalasan(path: string): Promise<string | null> {
   try {
-    const res = await fetch("/api/v1/aspirasi/penanda");
-    const { data } = (await res.json()) as { data: { penanda: string } };
-    return data.penanda;
-  } catch {
+    const res = await fetch(`/api/v1${path}`);
     // Backend mati atau sesi habis. Dicoba lagi di putaran berikutnya.
+    return res.ok ? await res.text() : null;
+  } catch {
     return null;
   }
 }
 
 /**
- * Memeriksa tiap 10 detik apakah ada aspirasi yang baru atau berubah. Kalau ada, data halaman
+ * Memeriksa tiap 10 detik apakah balasan sebuah path API berubah. Kalau berubah, data halaman
  * diambil ulang. router.refresh() tidak mengosongkan isian, jadi teks yang sedang diketik tetap ada.
+ * Input: path API, misalnya "/aspirasi/penanda".
  */
-export function PantauPerubahan() {
+export function PantauPerubahan({ path }: { path: string }) {
   const router = useRouter();
 
   useEffect(() => {
@@ -28,10 +28,10 @@ export function PantauPerubahan() {
 
     async function periksa() {
       if (document.hidden) return;
-      const penanda = await ambilPenanda();
-      if (penanda === null) return;
-      if (terakhir !== null && penanda !== terakhir) router.refresh();
-      terakhir = penanda;
+      const balasan = await ambilBalasan(path);
+      if (balasan === null) return;
+      if (terakhir !== null && balasan !== terakhir) router.refresh();
+      terakhir = balasan;
     }
 
     periksa();
@@ -42,7 +42,7 @@ export function PantauPerubahan() {
       clearInterval(pengatur);
       document.removeEventListener("visibilitychange", periksa);
     };
-  }, [router]);
+  }, [router, path]);
 
   return null;
 }
