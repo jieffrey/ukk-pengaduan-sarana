@@ -34,3 +34,6 @@ uploads/
 
 # Hasil scripts/paket.sh
 paket/
+
+# WiFi dan kunci alat di program ESP32
+iot/panel/rahasia.h
