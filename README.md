@@ -13,15 +13,15 @@ Dokumen analisis dan desain ada di folder `docs/`.
 
 ## Struktur
 
-| Folder     | Isi                                                                  |
-| ---------- | -------------------------------------------------------------------- |
-| `backend/` | REST API: Bun, Hono, TypeScript, raw SQL lewat postgres-js           |
-| `web/`     | Aplikasi web: Next.js, TypeScript, Tailwind CSS                      |
-| `mobile/`  | Aplikasi HP siswa: Expo, TypeScript, NativeWind                      |
-| `ml/`      | Server yang menebak kategori dari foto: Python, FastAPI              |
-| `iot/`     | Panel lapor di ruangan: panel tiruan di terminal, dan simulasi ESP32 |
-| `docs/`    | Dokumentasi project                                                  |
-| `scripts/` | Script bantu untuk pengembangan                                      |
+| Folder     | Isi                                                               |
+| ---------- | ----------------------------------------------------------------- |
+| `backend/` | REST API: Bun, Hono, TypeScript, raw SQL lewat postgres-js        |
+| `web/`     | Aplikasi web: Next.js, TypeScript, Tailwind CSS                   |
+| `mobile/`  | Aplikasi HP siswa: Expo, TypeScript, NativeWind                   |
+| `ml/`      | Server yang menebak kategori dari foto: Python, FastAPI           |
+| `iot/`     | Panel lapor di ruangan: program ESP32, panel tiruan, dan simulasi |
+| `docs/`    | Dokumentasi project                                               |
+| `scripts/` | Script bantu untuk pengembangan                                   |
 
 ## Menjalankan dari nol
 
